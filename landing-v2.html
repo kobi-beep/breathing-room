@@ -1252,7 +1252,6 @@
   .footer .case p + p { margin-top: 4px; }
   .footer .case strong { color: var(--white); font-weight: 600; }
   .footer .text-link { margin-top: 6px; font-size: 15px; }
-  /* SCORECARD ROUND 2026-12-01: A3 interim – heading + quiet "coming soon" (plain text, not a link) */
   .footer .case { scroll-margin-top: 24px; }
   .footer .case-h {
     margin: 0 0 8px;
@@ -1261,12 +1260,6 @@
     letter-spacing: .02em;
     line-height: 1.4;
     color: var(--white);
-  }
-  .footer .case p.case-soon {
-    margin-top: 10px;
-    font-size: 14px;
-    font-style: italic;
-    color: #A9B4D6;                      /* 8.6:1 on navy, same as the legal line */
   }
   .footer a:focus-visible { outline-color: var(--white); }
   /* PO REVIEW 2026-12-17: the "Guidance, not financial advice" line moved here
@@ -1399,12 +1392,12 @@
         Breathing Room
       </a>
       <!-- LP-07/LP-08: text links only, one label "Case study" (kept on mobile).
-           Case study has no real URL yet: #case-study (footer block) until the PO supplies it. -->
+           Case study opens the portfolio page in a new tab (2026-12-22). -->
       <nav aria-label="Main">
         <ul class="nav-links">
           <li><a href="#how">How it works</a></li>
           <li><a href="#about-demo">Privacy</a><!-- PO REVIEW 2026-12-17: the Privacy section is gone; points to the data note in How it works --></li>
-          <li class="keep-sm"><a href="#case-study">Case study</a></li>
+          <li class="keep-sm"><a href="https://kobi.bolt.host/build/breathing-room" target="_blank" rel="noopener" aria-label="Case study (opens in a new tab)">Case study</a></li>
           <li><a href="sign-up.html">Walk through the setup</a><!-- PO REVIEW 2026-12-17: S3 (was "Try the setup") --></li>
         </ul>
       </nav>
@@ -1840,14 +1833,12 @@
       <!-- PO REVIEW 2026-12-17: disclaimer moved here from the deleted Trust section (replaces CS-06) -->
       <p class="advice"><strong>Guidance, not financial advice.</strong> We're not licensed advisors, and we don't recommend, sell or arrange any financial product.</p>
     </div>
-    <!-- SCORECARD ROUND 2026-12-01: A3 interim (D22). The block gets a small heading;
-         the self-pointing "Case study →" link becomes quiet plain text (no link styling,
-         no arrow, not focusable) until stage 4 supplies the real URL. -->
+    <!-- 2026-12-22: the real case study link replaces the interim text. -->
     <section class="case" id="case-study" aria-labelledby="case-title">
       <h2 class="case-h" id="case-title">Case study</h2>
       <p><strong>Breathing Room was designed and built by a team of AI agents, directed by Kobi, a UX lead.</strong></p>
       <p>The plan itself doesn't use AI. It runs on fixed rules.</p>
-      <p class="case-soon">Full case study coming soon.</p>
+      <a class="text-link" href="https://kobi.bolt.host/build/breathing-room" target="_blank" rel="noopener" aria-label="Read the case study (opens in a new tab)">Read the case study <span aria-hidden="true">→</span></a>
     </section>
     <p class="legal">© 2026 Kobi. A portfolio project.</p>
   </div>

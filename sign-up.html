@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your account – Breathing Room</title><!-- PO REVIEW 2026-12-17 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  /* Motion is opt-in: JS + no reduced-motion. Without .motion everything renders final. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+</script>
+<!--
+  SIGN-UP (simulated) · Stage 3 hi-fi · ui · 2026-11-01, fix round 2026-11-22, NOA ROUND 2026-11-22
+  Side of the boundary: APP. UI blue #0064E0, light canvas, no brand cobalt.
+  Fix round (docs/review/critic-landing-signup.md, ux D20):
+    SU-01 demo-account button removed: two actions only (Try the setup → onboarding, Skip → Overview)
+    SU-02 no horizontal overflow at 320/375: halo sized to the viewport and clipped; buttons wrap
+    SU-04 Skip directly under the primary, soft, no "or" divider
+    SU-05 logo is a link to the landing; back link sits on the card's left edge
+    SU-06 halo: arc fragment and white ring removed; ring starts at the card top, never crosses text
+  NOA ROUND 2026-11-22 (ux D21 + sign-up.md, content sign-up.md "Noa round"):
+    A02 h1 + primary button "Try the setup"; one honest line ABOVE the form (read before the field)
+    A03 email field removed; one OPTIONAL name field; no error state any more (nothing to reject)
+    B21 the name is stored for this visit: sessionStorage 'br-name' (empty or Skip → "Noa"),
+        read by the app menu as "Signed in as {name}"
+  PO REVIEW 2026-12-17 (docs/review/po-review-2026-12-17-shared.md, S1/S2):
+    · Realistic account creation: First name · Email · Password (Show/Hide) → [Create account] · "or" ·
+      [Continue with Google] (outline, generic G mark) · "Already have an account? Log in".
+      Still a demo: novalidate, nothing blocks; Create account and Google go to household-step.html#step-1; Log in goes to overview.html (stage 4).
+      First name → sessionStorage 'br-name' (empty → "Noa"), as before.
+    · One meaning per action: the card = start your setup. The old soft "Skip and see the sample household" button is
+      replaced by a quiet text link below the card, "Just looking? Explore the demo" → overview.html.
+    · Demo honesty lives in the S2 note bar above the card; the old "No password, and nothing is kept" line is removed.
+  Review states via hash:
+    #loading  Create account in its busy state (held)
+  Flow: Create account / Continue with Google → household-step.html#step-1 (onboarding mode) · Log in → overview.html (stage 4, decision #4)
+        · Explore the demo → overview.html · Logo / Back → landing-v2.html
+-->
+<style>
+/* ===== TOKENS (same names and values as overview.html / design-system.md) ===== */
+:root {
+  --background:#F6F8FB; --card:#FFFFFF; --border:#E4E9F2; --border-strong:#CED7E6; --muted:#F1F5FB;
+  --foreground:#0B1230; --text:#2B3550; --muted-foreground:#5B6785; --disabled-foreground:#8792AB;
+  --primary:#0064E0; --primary-hover:#0457CB; --primary-deep:#0049B0; --primary-foreground:#FFFFFF;
+  --primary-tint:#EBF3FE; --primary-tint-2:#D4E5FC; --primary-mid:#8DB8F2; --ring:#1876F2;
+  --font:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card:20px; --radius-inner:14px; --radius-control:12px; --radius-pill:100px;
+  --shadow-card:0 1px 2px rgba(11,18,48,.04);
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-7:28px; --s-8:32px; --s-10:40px; --s-12:48px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/* SU-02: belt and braces against sideways scroll (clip where supported) */
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+body {
+  font-family: var(--font); font-size: 16px; line-height: 1.5; color: var(--text); -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  /* A soft light from above: the "surface" the landing's bubble rises to. Calm, no second blue. */
+  background: radial-gradient(ellipse 60% 420px at 50% 0%, #E4EEFD 0%, rgba(228,238,253,0) 100%), var(--background);
+}
+h1, p { margin: 0; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 10px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+/* ===== Buttons (design system) ===== */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:10px 20px; border-radius:var(--radius-pill); border:0; cursor:pointer; font-size:15px; font-weight:700; line-height:1.3; text-align:center; text-decoration:none; transition:background-color .15s, border-color .15s; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-soft { background:var(--primary-tint); color:var(--primary-deep); }
+.btn-soft:hover { background:var(--primary-tint-2); }
+.btn[aria-busy="true"] { cursor:progress; }
+.btn-block { width:100%; }
+.spin { flex:0 0 auto; width:16px; height:16px; border-radius:50%; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ===== Form field ===== */
+.field { display:grid; gap:6px; margin-top:var(--s-5); }
+.field > label { font-size:14px; font-weight:700; color:var(--foreground); }
+.field > label .opt { font-weight:500; color:var(--muted-foreground); }
+.input { width:100%; min-height:48px; padding:0 14px; border:1px solid var(--border-strong); border-radius:var(--radius-control); background:#fff; color:var(--foreground); font-size:16px; font-weight:600; transition:border-color .15s, box-shadow .15s; }
+.input:hover { border-color:#A9B6CE; }
+.input:focus-visible { outline:3px solid var(--ring); outline-offset:1px; border-color:var(--primary); border-radius:var(--radius-control); }
+.help { font-size:13px; font-weight:500; color:var(--muted-foreground); }
+
+/* ===== Page ===== */
+.stage { position:relative; overflow:hidden; display:grid; justify-items:center; align-content:start; min-height:100vh; padding:var(--s-6) var(--s-4) var(--s-12); }
+@supports (overflow: clip) { .stage { overflow:clip; } }
+
+.brand { position:relative; z-index:1; display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 8px; font-size:20px; font-weight:700; letter-spacing:-0.01em; color:var(--foreground); text-decoration:none; border-radius:12px; }
+.brand:hover { color:var(--primary-deep); }
+.logo-mark { position:relative; flex:0 0 26px; height:26px; border-radius:50%; border:2px solid var(--primary); }
+.logo-mark::after { content:""; position:absolute; width:8px; height:8px; border-radius:50%; background:var(--primary); top:3px; right:3px; }
+
+.col { position:relative; z-index:1; width:min(440px, 100%); margin-top:var(--s-4); }
+.back { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-left:-6px; padding:0 12px 0 6px; border-radius:12px; font-size:15px; font-weight:700; color:var(--primary); text-decoration:none; }
+.back:hover { text-decoration:underline; text-underline-offset:4px; }
+
+/* SU-06: one faint ring (the landing's bubble motif), top hidden behind the card */
+.card-wrap { position:relative; margin-top:var(--s-2); --hw:min(760px, 130vw); }
+.halo { position:absolute; z-index:0; left:50%; top:calc(var(--hw) * -0.0658); width:var(--hw); height:var(--hw); transform:translateX(-50%); pointer-events:none; }
+.card { position:relative; z-index:1; padding:36px 36px 32px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card); box-shadow:var(--shadow-card), 0 24px 48px -32px rgba(11,18,48,.18); }
+h1 { font-size:28px; font-weight:700; letter-spacing:-0.02em; line-height:1.2; color:var(--foreground); }
+h1:focus { outline:none; }
+/* NOA ROUND 2026-11-22 · A02: the honest line sits between h1 and the form, full body size and
+   body ink (not muted help text), so it reads as part of the screen's message, not small print. */
+.acts { display:grid; gap:10px; margin-top:var(--s-6); }
+
+/* ===== PO REVIEW 2026-12-17 · account form, demo note bar (S2), quiet links ===== */
+/* S2: identical on every in-product screen. Here: first element of the content column, above the card. */
+.demo-note { display:flex; gap:8px; align-items:flex-start; margin:var(--s-2) 0 var(--s-6); padding:8px 14px; border-radius:var(--radius-control);
+  background:var(--primary-tint); color:var(--text); font-size:13px; line-height:1.45; }
+.demo-note svg { flex:0 0 auto; margin-top:1px; color:var(--primary); }
+.demo-note b { font-weight:600; }
+/* One quiet line under the h1: what the form leads to (no explanation lines under the buttons) */
+.lead { margin-top:6px; font-size:15px; color:var(--muted-foreground); text-wrap:pretty; }
+.field:first-of-type { margin-top:var(--s-5); }
+.field + .field { margin-top:var(--s-4); }
+/* Password with Show/Hide: a real text button inside the field, 44px target, label changes with state */
+.pw { position:relative; }
+.pw .input { padding-right:84px; }
+.pw-toggle { position:absolute; top:50%; right:4px; transform:translateY(-50%); min-width:64px; min-height:44px; padding:0 12px; border:0; border-radius:10px; background:transparent; cursor:pointer; font-size:14px; font-weight:700; color:var(--primary); }
+.pw-toggle:hover { background:var(--primary-tint); }
+.pw-toggle:focus-visible { outline-offset:-2px; }
+/* "or" divider: hairlines either side, muted, not a heading */
+.or { display:flex; align-items:center; gap:12px; margin:2px 0; font-size:13px; font-weight:600; color:var(--muted-foreground); }
+.or::before, .or::after { content:""; flex:1 1 auto; height:1px; background:var(--border); }
+/* Secondary account route: outline, same width/height as the primary, quieter weight */
+.btn-outline { background:#fff; color:var(--foreground); border:1px solid var(--border-strong); font-weight:600; }
+.btn-outline:hover { background:var(--muted); border-color:#A9B6CE; }
+.btn-outline[aria-busy="true"] .spin { border-color:rgba(11,18,48,.18); border-top-color:var(--foreground); }
+.g-mark { flex:0 0 auto; }
+/* Small text lines with inline links (≥13px, 44px-tall link targets via padding) */
+.alt { margin-top:var(--s-5); font-size:14px; text-align:center; color:var(--muted-foreground); }
+.alt a, .explore a { display:inline-flex; align-items:center; min-height:44px; padding:0 6px; margin:-12px -6px; border-radius:8px; font-weight:700; color:var(--primary); text-decoration:none; }
+.alt a:hover, .explore a:hover { text-decoration:underline; text-underline-offset:4px; }
+/* The demo exit sits OUTSIDE the card: the card is "your account", the line below is "just looking" */
+.explore { position:relative; z-index:1; margin-top:var(--s-6); font-size:14px; text-align:center; color:var(--muted-foreground); }
+
+/* ===== Motion ===== */
+.motion .rise { opacity:0; transform:translateY(10px); animation:rise .5s var(--ease) forwards; animation-delay:calc(var(--i,0) * 70ms); }
+.motion .halo .float { animation:floaty 7s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+.settled .rise { animation:none !important; opacity:1 !important; transform:none !important; }
+@keyframes rise { to { opacity:1; transform:none; } }
+@keyframes floaty { from { transform:translateY(3px); } to { transform:translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+/* ===== Mobile (375 / 320) ===== */
+@media (max-width: 860px) {
+  .stage { padding:var(--s-3) var(--s-4) var(--s-10); }
+  .brand { font-size:18px; }
+  .col { margin-top:var(--s-2); }
+  .card { padding:24px 20px 20px; border-radius:18px; }
+  h1 { font-size:24px; }
+}
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+
+<main class="stage" id="main">
+  <!-- PO REVIEW 2026-12-17 · focus order: logo → back → first name → email → password → Show → Create account →
+       Continue with Google → Log in → Explore the demo -->
+  <a class="brand rise" style="--i:0" href="landing-v2.html" aria-label="Breathing Room homepage"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+
+  <div class="col">
+    <a class="back rise" style="--i:0" href="landing-v2.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      Back to the homepage</a>
+
+    <!-- PO REVIEW 2026-12-17 · S2 demo note bar: the one place that says "demo" -->
+    <p class="demo-note rise" style="--i:0" role="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span><b>Demo</b> · Any details work here. Nothing is sent, and it all resets when you close the tab.</span></p>
+
+    <div class="card-wrap">
+      <svg class="halo" viewBox="0 0 760 760" fill="none" aria-hidden="true">
+        <circle cx="380" cy="380" r="330" stroke="#DCE7F8" stroke-width="2"/>
+        <g class="float"><circle cx="704" cy="170" r="16" fill="#fff" stroke="#C9DCF8" stroke-width="2"/><circle cx="738" cy="128" r="7" fill="#fff" stroke="#C9DCF8" stroke-width="2"/></g>
+        <g class="float"><circle cx="58" cy="560" r="11" fill="#fff" stroke="#D4E2F7" stroke-width="2"/></g>
+      </svg>
+
+      <div class="card rise" style="--i:1">
+        <!-- PO REVIEW 2026-12-17: a real account-creation form (business-realistic), still non-blocking in the demo -->
+        <h1 id="title" tabindex="-1">Create your account</h1>
+        <p class="lead">Next, we'll set up your household together.</p><!-- PO REVIEW 2026-12-17 · placeholder copy, content to confirm -->
+
+        <!-- novalidate + no error states: any values (or none) continue, exactly like the old primary -->
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="f-name">First name</label>
+            <input class="input" id="f-name" name="name" autocomplete="given-name">
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input class="input" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="f-pw">Password</label>
+            <div class="pw">
+              <input class="input" id="f-pw" name="password" type="password" autocomplete="new-password">
+              <button class="pw-toggle" type="button" aria-controls="f-pw" aria-label="Show password" data-pw>Show</button>
+            </div>
+          </div>
+
+          <div class="acts">
+            <button class="btn btn-primary btn-block" type="submit" data-continue>Create account</button>
+            <p class="or" aria-hidden="true">or</p>
+            <button class="btn btn-outline btn-block" type="button" data-google>
+              <!-- generic G mark (not the Google logo artwork): a single-colour open ring with a bar -->
+              <svg class="g-mark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 8.5A8.5 8.5 0 1 0 20.5 12h-8"/></svg>
+              Continue with Google</button>
+          </div>
+        </form>
+
+        <p class="alt">Already have an account? <a href="overview.html" data-login>Log in</a></p>
+      </div>
+    </div>
+
+    <!-- PO REVIEW 2026-12-17 · replaces "Skip and see the sample household": a quiet exit, outside the account card -->
+    <p class="explore rise" style="--i:2">Just looking? <a href="overview.html" data-skip>Explore the demo</a></p>
+  </div>
+
+  <p class="sr-only" role="status" aria-live="polite" data-live></p>
+</main>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var form = $('#form'), fName = $('#f-name');
+  var btn = $('[data-continue]'), skip = $('[data-skip]'), live = $('[data-live]');
+  var NEXT = 'household-step.html#step-1';   /* onboarding mode: no ?mode=edit (B07) */
+
+  /* NOA ROUND 2026-11-22 · B21: the name lasts for this visit only (X1). Empty → "Noa". */
+  function saveName(n) {
+    /* STAGE 4: through the shared state (it keeps sessionStorage 'br-name'; empty -> Noa) */
+    if (window.BR && BR.state) { BR.state.setName(n); return; }
+    try { sessionStorage.setItem('br-name', (n || '').trim() || 'Noa'); } catch (e) { /* storage blocked: the menu falls back to "Noa" */ }
+  }
+  var IDLE = new Map();
+  function busy(b, label) {
+    if (!IDLE.has(b)) IDLE.set(b, b.innerHTML);
+    b.setAttribute('aria-busy', 'true');
+    b.innerHTML = '<i class="spin" aria-hidden="true"></i>' + label;
+    live.textContent = label;
+  }
+
+  /* PO REVIEW 2026-12-17: still no validation – any values (or none) continue (D21). Enter submits. */
+  var BUSY = 'Creating your account…';
+  function go(b, label) {
+    if (btn.getAttribute('aria-busy') || google.getAttribute('aria-busy')) return;
+    saveName(fName.value);
+    busy(b, label);
+    setTimeout(function () { location.href = NEXT; }, 800);
+  }
+  var google = $('[data-google]');
+  form.addEventListener('submit', function (e) { e.preventDefault(); go(btn, BUSY); });
+  /* PO REVIEW 2026-12-17: Google and Log in are simulated – same next step, typed name (if any) kept */
+  google.addEventListener('click', function () { go(google, 'Connecting…'); });
+  $('[data-login]').addEventListener('click', function () { saveName(fName.value); });
+  /* Explore the demo → the sample user */
+  skip.addEventListener('click', function () { saveName(''); });
+
+  /* PO REVIEW 2026-12-17: password Show/Hide (visible label + accessible name follow the state) */
+  var pw = $('#f-pw'), pwBtn = $('[data-pw]');
+  pwBtn.addEventListener('click', function () {
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    pwBtn.textContent = show ? 'Hide' : 'Show';
+    pwBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  /* FIX ROUND 1 · NOA-05: back from the next page (back/forward cache), the buttons are never left busy */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    IDLE.forEach(function (html, b) { b.removeAttribute('aria-busy'); b.innerHTML = html; });
+    live.textContent = '';
+  });
+
+  /* Review state */
+  if (location.hash.slice(1) === 'loading') { fName.value = 'Dana'; $('#f-email').value = 'dana@example.com'; pw.value = 'demo-password'; busy(btn, BUSY); }
+
+  /* Motion failsafe */
+  setTimeout(function () { document.documentElement.classList.add('settled'); }, 3200);
+})();
+</script>
+</body>
+</html>

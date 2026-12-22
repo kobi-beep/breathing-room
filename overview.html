@@ -1,0 +1,2032 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel sign only (U+20AA). It sits after Figtree in the stack,
+     so the browser uses it just for ₪, at the same size and weight as the digits. -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  /* Motion is opt-in: only when JS runs and the user hasn't asked for
+     reduced motion. Without this class everything renders in its final state. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+  }
+</script>
+<style>
+/* =====================================================================
+   TOKENS – Cobalt (direction D, Meta-derived) + navy ink from the landing.
+   Names follow the shadcn/Tailwind convention (background, foreground,
+   card, primary, muted-foreground, border, ring) plus product tokens.
+   ===================================================================== */
+:root {
+  /* surfaces */
+  --background:        #F6F8FB;
+  --card:              #FFFFFF;
+  --border:            #E4E9F2;
+  --border-strong:     #CED7E6;
+  --muted:             #F1F5FB;
+
+  /* text */
+  --foreground:        #0B1230;
+  --text:              #2B3550;
+  --muted-foreground:  #5B6785;
+
+  /* cobalt (Meta-derived) */
+  --primary:           #0064E0;
+  --primary-hover:     #0457CB;
+  --primary-deep:      #0049B0;
+  --primary-foreground:#FFFFFF;
+  --primary-tint:      #EBF3FE;
+  --primary-tint-2:    #D4E5FC;
+  --primary-mid:       #8DB8F2;
+  --ring:              #1876F2;
+
+  /* attention: the shortfall / "needs a look" marker only (amber diet). Never red. */
+  --attention:         #F2A918;
+  --attention-soft:    #F7D58A;
+  --attention-ink:     #8A5A00;
+  --attention-tint:    #FDF1D6;
+
+  /* chart */
+  --chart-in:          var(--primary);
+  --chart-out:         #1E2A55;
+  --chart-grid:        #EBEFF6;
+  --chart-limit:       #5B6785;
+
+  /* type – Heebo after Figtree: used only for ₪ (FX-04) */
+  --font: "Figtree", "Heebo", system-ui, sans-serif;
+  --text-xs: 13px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px;
+  --text-xl: 20px; --text-2xl: 28px; --text-kpi: 40px;
+
+  /* shape + depth */
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-control: 12px;
+  --radius-pill: 100px;
+  --shadow-card: 0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop: 0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+
+  /* spacing (4px base) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  --sidebar-w: 248px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+.nw { white-space: nowrap; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 10px; }
+main:focus { outline: none; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 95;
+  background: var(--foreground); color: #fff; padding: 12px 18px;
+  border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+/* =====================================================================
+   SHELL – minimal left rail (GA), mobile top bar + bottom tabs (IA)
+   ===================================================================== */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: var(--s-6);
+  padding: var(--s-6) var(--s-4);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 var(--s-3);
+  color: var(--foreground); text-decoration: none;
+  font-weight: 700; font-size: 18px; letter-spacing: -0.01em;
+}
+.logo-mark { position: relative; flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary); }
+.logo-mark::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); top: 3px; right: 3px; }
+
+.nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px;
+  color: var(--text); text-decoration: none;
+  font-size: 15px; font-weight: 600;
+  transition: background-color .15s;
+}
+.nav a svg { flex: 0 0 22px; color: var(--muted-foreground); }
+.nav a:hover { background: var(--muted); }
+.nav a[aria-current="page"] { background: var(--primary-tint); color: var(--primary-deep); }
+.nav a[aria-current="page"] svg { color: var(--primary); }
+
+.rail-action { padding: 0 var(--s-1); }
+.rail-action .btn { width: 100%; }
+.signed {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 var(--s-3);
+  font-size: 13px; font-weight: 600; color: var(--muted-foreground);
+}
+.signed .av {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary-tint); color: var(--primary-deep); font-size: 13px; font-weight: 800;
+}
+.signed b { color: var(--foreground); font-weight: 700; }
+.side-foot { margin-top: auto; display: grid; gap: 2px; padding-top: var(--s-4); border-top: 1px solid var(--border); }
+.side-foot a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-decoration: none;
+}
+.side-foot a:hover { background: var(--muted); color: var(--foreground); }
+
+.topbar, .monthbar, .tabbar { display: none; }
+
+/* =====================================================================
+   PAGE
+   ===================================================================== */
+main { padding: var(--s-8) var(--s-10) var(--s-12); }
+.page { max-width: 1160px; margin: 0 auto; }
+
+/* Page header (DB-13/PL-20): the action row sits on the h1 line on every screen */
+.page-head { margin-bottom: var(--s-6); }
+.head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-6); flex-wrap: wrap; }
+h1 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1.2; }
+.head-actions { display: flex; align-items: center; gap: var(--s-3); }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--primary); letter-spacing: .01em; }
+
+/* Month selector: one pill holding prev / name / next */
+.month-sel {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: var(--radius-pill);
+  background: var(--card); border: 1px solid var(--border-strong);
+}
+.ms-arrow {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; cursor: pointer; color: var(--foreground);
+}
+.ms-arrow:hover { background: var(--muted); }
+.ms-arrow[aria-disabled="true"] { color: #A9B3C8; cursor: default; }
+.ms-arrow[aria-disabled="true"]:hover { background: transparent; }
+.ms-name {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 var(--s-3);
+  border: 0; background: transparent; border-radius: var(--radius-pill); cursor: pointer;
+  font-size: 15px; font-weight: 700; color: var(--foreground); white-space: nowrap;
+}
+.ms-name:hover { background: var(--muted); }
+.ms-list {
+  position: absolute; z-index: 20; top: calc(100% + 8px); right: 0;
+  width: 240px; padding: var(--s-2);
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-pop);
+}
+.ms-list[hidden] { display: none; }
+.ms-list h3 { padding: 8px 12px 6px; font-size: 13px; font-weight: 700; color: var(--muted-foreground); letter-spacing: .02em; }
+.ms-list ul { list-style: none; margin: 0; padding: 0; }
+.ms-list button {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  min-height: 44px; padding: 0 12px; border: 0; background: transparent; border-radius: 10px;
+  font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; text-align: left;
+}
+.ms-list button:hover { background: var(--muted); }
+.ms-list button[aria-current="true"] { background: var(--primary-tint); color: var(--primary-deep); font-weight: 700; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius-pill); border: 0; cursor: pointer;
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, transform .15s var(--ease), box-shadow .15s;
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-soft { background: var(--primary-tint); color: var(--primary-deep); }
+.btn-soft:hover { background: var(--primary-tint-2); }
+.btn-white { background: #fff; color: var(--foreground); box-shadow: 0 8px 20px -10px rgba(0,20,70,.6); }
+.btn-white:hover { transform: translateY(-1px); }
+.btn-white svg { transition: transform .15s var(--ease); }
+.btn-white:hover svg { transform: translateX(3px); }
+.link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; font-weight: 700; color: var(--primary); text-decoration: none;
+}
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; flex: 0 0 auto;
+}
+.icon-btn:hover { background: var(--muted); color: var(--foreground); }
+
+/* Grid */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-6); }
+.span-8 { grid-column: span 8; } .span-4 { grid-column: span 4; }
+.span-12 { grid-column: span 12; }
+.span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--s-7);
+  min-width: 0;
+}
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+h2 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); line-height: 1.3; }
+
+/* Chips (X-07): at most ~3 words, no full stop. Sentences go in note lines;
+   factual deltas are grey text, never a chip. Blue = links to the plan only. */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.chip-blue { background: var(--primary-tint); color: var(--primary-deep); }
+.chip-amber { background: var(--attention-tint); color: var(--attention-ink); }
+.chip-grey { background: var(--muted); color: var(--muted-foreground); }
+.dia { display: inline-block; width: 9px; height: 9px; background: var(--attention); border-radius: 2px; transform: rotate(45deg); flex: 0 0 auto; }
+.delta { font-weight: 600; color: var(--muted-foreground); }
+
+/* ---------- 1. Month summary ---------- */
+.summary { display: flex; flex-direction: column; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 0; margin-top: var(--s-5); margin-bottom: var(--s-6); align-items: stretch; }
+.kpi { padding: var(--s-2) var(--s-6) var(--s-2) 0; }
+.kpi + .kpi { padding-left: var(--s-6); border-left: 1px solid var(--border); }
+.kpi-label { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: var(--muted-foreground); }
+/* OV-11: plain arrows (in = down-left, out = up-right), not tray icons */
+.kpi-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; }
+.kpi-ico.in  { background: var(--primary-tint); color: var(--primary); }
+.kpi-ico.out { background: #E9ECF4; color: var(--chart-out); }
+.kpi-val {
+  display: block; margin-top: 10px;
+  font-size: var(--text-kpi); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05;
+  color: var(--foreground);
+}
+/* The one amber marker on the summary: the shortfall itself */
+.kpi.short {
+  border-left: 0; margin-left: var(--s-2);
+  padding: var(--s-4) var(--s-5);
+  background: var(--attention-tint);
+  border-radius: var(--radius-inner);
+}
+.kpi.short .kpi-label { color: var(--attention-ink); font-weight: 700; }
+.kpi.short .kpi-ico { background: #FBE2A9; }
+.kpi.short .kpi-val { color: var(--attention-ink); font-size: 44px; }
+
+/* OV-04: one pattern sentence, no row of marks */
+.pattern { margin-top: auto; padding-top: var(--s-5); border-top: 1px solid var(--border); }
+.pattern p { font-size: 16px; font-weight: 600; color: var(--foreground); }
+/* STAGE 4: C1 note under the gap line (grey, 14px) */
+.pattern p.pattern-note { margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+/* FIX ROUND 1: NOA-03 "with interest" reminder · FIN-S6 category-move fallback note */
+.credit-todo { margin-top: var(--s-3); padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; color: var(--text); }
+.credit-todo li { display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.credit-todo .link { min-height: 0; font-size: inherit; }
+.cat-move-note { margin-top: var(--s-2); font-size: 13px; color: var(--muted-foreground); }
+[data-credit-todo][hidden], [data-cat-note][hidden], .upd-you[hidden], .pattern-note[hidden] { display: none; }
+
+/* ---------- 2. Plan bridge: this screen's one cobalt card (C-4) ---------- */
+.bridge {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(ellipse 80% 60% at 85% 0%, rgba(80,150,255,.55), rgba(80,150,255,0) 70%),
+    linear-gradient(160deg, #0064E0 0%, #0052C2 60%, #0A44A0 100%);
+  border: 0;
+  color: #fff;
+}
+.bridge-art { position: absolute; top: 8px; right: 6px; width: 160px; z-index: -1; }
+.bridge .eyebrow { color: #EAF2FF; }
+/* PO REVIEW 2026-12-17 (#4): "The main thing" is a real heading – larger than a card title (20px),
+   white on cobalt (contrast ~5.9:1 on the lightest part of the gradient). Width capped so it never
+   runs under the illustration on the right. */
+.bridge .bridge-h {
+  max-width: 11em;
+  font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  color: #fff;
+}
+.bridge-text {
+  margin-top: 96px;
+  font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -0.012em;
+  color: #fff; text-wrap: pretty;
+}
+.bridge-text .num { font-weight: 800; }
+.bridge .btn { margin-top: var(--s-6); align-self: flex-start; }
+.bridge :focus-visible { outline-color: #fff; }
+
+/* ---------- 3. Nudge ---------- */
+/* PO REVIEW 2026-12-17 (#2): no close X → three columns (art · text · button) */
+.nudge {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  background: linear-gradient(90deg, var(--primary-tint) 0%, #F7FAFF 40%, #fff 100%);
+}
+.nudge-art { width: 96px; height: 76px; }
+.nudge h3 { font-size: 17px; font-weight: 700; color: var(--foreground); letter-spacing: -0.01em; }
+.nudge p { margin-top: 2px; font-size: 15px; color: var(--text); }
+
+/* ---------- 4. Trend: GA-style tab card ---------- */
+.trend { padding: 0; overflow: hidden; }
+.trend-top { padding: var(--s-6) var(--s-7) 0; }
+.trend-top .card-head { align-items: center; }
+.trend-title { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
+.tbl-toggle {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--border-strong); background: #fff; border-radius: var(--radius-pill);
+  font-size: 14px; font-weight: 700; color: var(--foreground); cursor: pointer;
+}
+.tbl-toggle:hover { background: var(--muted); }
+
+/* OV-08: tabs read as controls. Unselected = muted fill + chevron cue,
+   selected = white + 3px primary bar. */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--s-5); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.tab {
+  position: relative;
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: var(--s-4);
+  padding: var(--s-5) var(--s-7) var(--s-5);
+  border: 0; background: #fff; text-align: left; cursor: pointer;
+  border-radius: 0; transition: background-color .15s;
+}
+.tab + .tab { border-left: 1px solid var(--border); }
+.tab::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px;
+  background: transparent; transition: background-color .2s;
+}
+.tab[aria-selected="true"]::before { background: var(--primary); }
+.tab[aria-selected="false"] { background: var(--muted); }
+.tab[aria-selected="false"]:hover { background: #E6EDF8; }
+.tab:focus-visible { outline-offset: -3px; border-radius: 0; }
+.tab-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--muted-foreground); }
+.tab[aria-selected="true"] .tab-label { color: var(--primary-deep); }
+.tab-cue {
+  display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; color: var(--primary); box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.tab[aria-selected="false"] .tab-cue { display: grid; }
+.tab[aria-selected="false"]:hover .tab-cue { background: var(--primary); color: #fff; box-shadow: none; }
+.tab-val { display: block; margin-top: 6px; font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--foreground); }
+.tab-sub { display: block; margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.spark { width: 128px; height: 44px; }
+
+.chart-wrap { padding: var(--s-5) var(--s-7) var(--s-6); }
+/* OV-01/OV-02: the readout lives above the plot, so it never covers a data point */
+.chart-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: var(--s-3); }
+.readout { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 28px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+.readout b { color: var(--foreground); font-weight: 700; }
+.readout span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.readout .v { color: var(--foreground); font-weight: 700; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend[hidden] { display: none; }
+.lg-in, .lg-out, .lg-od, .lg-limit { position: relative; width: 26px; height: 12px; }
+.lg-in::before, .lg-out::before, .lg-od::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 2.5px solid var(--chart-in); }
+.lg-out::before { border-color: var(--chart-out); }
+.lg-in::after { content: ""; position: absolute; left: 8px; top: 1px; width: 7px; height: 7px; border-radius: 50%; background: #fff; border: 2.5px solid var(--chart-in); }
+.lg-out::after { content: ""; position: absolute; left: 8.5px; top: 1.5px; width: 9px; height: 9px; border-radius: 2px; background: var(--chart-out); }
+.lg-od::after { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 5px; background: var(--primary-tint-2); }
+.lg-limit::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 2px dashed var(--chart-limit); }
+.lg-gap { width: 18px; height: 12px; border-radius: 3px; background: var(--attention-tint); }
+.k-in { width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid var(--chart-in); }
+.k-out { width: 9px; height: 9px; border-radius: 2px; background: var(--chart-out); }
+.k-od { width: 12px; height: 3px; border-radius: 2px; background: var(--chart-in); }
+
+/* The chart is drawn by JS at the frame's real width (1 unit = 1px), so
+   all 6 months always fit with no horizontal scroll (OV-02). */
+.frame { position: relative; min-width: 0; }
+.plot-box { position: relative; }
+.plot-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+.axis { font-family: var(--font); font-size: 13px; font-weight: 600; fill: var(--muted-foreground); }
+.lim-lbl { font-family: var(--font); font-size: 13px; font-weight: 700; fill: #3B4663; }
+.months { position: absolute; inset: 0; }
+.mbtn {
+  position: absolute; top: 0; bottom: 0;
+  border: 0; background: transparent; cursor: pointer; border-radius: 12px; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.mbtn:focus-visible { outline-offset: -3px; }
+a.mbtn { display: block; }
+.mlabels { position: relative; height: 44px; margin-top: 6px; }
+.mlabels > span {
+  position: absolute; top: 0; display: grid; justify-items: center; gap: 2px;
+  font-size: 13px; font-weight: 600; color: var(--muted-foreground); text-align: center; line-height: 1.3;
+}
+.mlabels b { font-weight: 700; color: var(--text); }
+/* OV-04: signed values as plain text with a true minus; no diamonds, no amber */
+.mlabels .v { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mlabels .sel b, .mlabels .sel .v { color: var(--primary-deep); font-weight: 800; }
+.mlabels .ghostlbl { color: var(--muted-foreground); font-weight: 600; white-space: nowrap; }
+
+.hl { transition: x .3s var(--ease); }
+
+/* table view */
+.dtable { width: 100%; border-collapse: collapse; font-size: 15px; }
+.dtable th { text-align: right; font-size: 13px; font-weight: 700; color: var(--muted-foreground); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.dtable th:first-child, .dtable td:first-child { text-align: left; }
+.dtable td { text-align: right; padding: 12px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; color: var(--foreground); white-space: nowrap; }
+.dtable tr.sel td { background: var(--primary-tint); font-weight: 700; }
+
+/* ---------- 5. Debts ---------- */
+/* minmax(0,1fr): an implicit auto column grows to the rows' nowrap min-content (375 overflow) */
+.stack-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: var(--s-5); }
+.row-link, .d-main, .d-l1, .d-l2 { min-width: 0; }
+.d-main { grid-template-columns: minmax(0, 1fr); }
+.d-l1 > * { max-width: 100%; }
+.row-link {
+  display: grid; grid-template-columns: 44px minmax(0,1fr) 20px; align-items: center; gap: var(--s-4);
+  padding: 14px var(--s-4); border-radius: var(--radius-inner);
+  border: 1px solid var(--border); background: #fff;
+  text-decoration: none; color: var(--foreground);
+  transition: border-color .15s, background-color .15s;
+}
+.row-link:hover { border-color: var(--border-strong); background: #FBFCFE; }
+.row-link .chev { color: #A9B3C8; transition: transform .15s var(--ease), color .15s; }
+.row-link:hover .chev { transform: translateX(2px); color: var(--primary); }
+.row-link > span { min-width: 0; }
+/* OV-13: the focus row is marked by its chip + a quiet blue border, not a filled icon */
+.row-link.focus { border-color: #B8D2F7; background: linear-gradient(90deg, #F5F9FF, #fff 70%); }
+.d-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--muted); color: var(--chart-out); }
+.d-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.d-main { display: grid; gap: 4px; }
+.d-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.d-l1 .chip { padding: 3px 9px; }
+.d-l2 { font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.d-l2 b { font-size: 16px; font-weight: 700; color: var(--foreground); letter-spacing: -0.01em; }
+.d-l2 .sep { margin: 0 8px; color: #A9B3C8; }
+.scope-chip { font-weight: 600; }
+.scope-chip svg { color: var(--muted-foreground); }
+
+/* X-05: compact "Pay going to debt" line. Name (link to the plan's Snapshot)
+   + band chip, the sentence, and the visible base line (X-01, C-1). */
+.ratio-line { margin-top: var(--s-5); padding: var(--s-4); border-radius: var(--radius-inner); background: var(--muted); }
+.rl-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.rl-name {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -10px 0;
+  font-size: 15px; font-weight: 700; color: var(--primary-deep); text-decoration: none;
+}
+.rl-name:hover { text-decoration: underline; text-underline-offset: 4px; }
+.rl-top .chip { margin-left: auto; }
+.rl-text { margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--text); }
+.rl-text b { color: var(--foreground); }
+.rl-base { margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+
+.tt-wrap { position: relative; display: inline-flex; }
+.info-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -8px -12px -6px;
+  border: 0; background: transparent; border-radius: 50%; color: var(--muted-foreground); cursor: pointer;
+}
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--primary); }
+.tt {
+  position: absolute; z-index: 15; left: 50%; bottom: calc(100% + 10px); transform: translateX(-30%);
+  width: 300px; padding: 12px 14px; border-radius: 12px;
+  background: var(--foreground); color: #fff;
+  font-size: 13px; font-weight: 500; line-height: 1.45;
+  box-shadow: var(--shadow-pop);
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+}
+.tt::after { content: ""; position: absolute; top: 100%; left: 30%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--foreground); }
+.tt-wrap:hover .tt, .tt-wrap:focus-within .tt, .tt.open { opacity: 1; visibility: visible; }
+
+/* ---------- 6. Where the money goes ---------- */
+.cat-cap { display: flex; justify-content: flex-end; margin-top: var(--s-3); font-size: 13px; font-weight: 700; color: var(--muted-foreground); letter-spacing: .01em; }
+/* OV-06/X-04 list-row divider: border-top on the li, inside the card padding.
+   No radius on the line; the radius belongs to the hover background only. */
+.cat-list { list-style: none; margin: 2px 0 0; padding: 0; }
+.cat-list li + li { border-top: 1px solid var(--border); }
+.cat {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) 84px 44px; align-items: center; column-gap: var(--s-4);
+  min-height: 52px; padding: 6px var(--s-3); margin: 0 calc(-1 * var(--s-3));
+  border-radius: var(--radius-control); text-decoration: none; color: var(--foreground);
+}
+.cat:hover { background: var(--muted); }
+.cat-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-note { grid-column: 1 / -1; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.cat-bar { height: 8px; border-radius: 99px; background: var(--muted); overflow: hidden; }
+.cat-bar b { display: block; height: 100%; width: var(--w); border-radius: 99px; background: var(--primary); transform-origin: left; }
+.cat-amt { text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cat-share { text-align: right; font-size: 14px; font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* OV-07: one neutral fixed/flexible line, linking to Spending */
+.ff-line {
+  display: grid; grid-template-columns: minmax(0,1fr) 18px; align-items: center; column-gap: 10px;
+  margin: var(--s-3) calc(-1 * var(--s-3)) 0; padding: 10px var(--s-3);
+  border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-control) var(--radius-control);
+  text-decoration: none; color: var(--text);
+}
+.ff-line:hover { background: var(--muted); }
+.ff-line .s1 { font-size: 14px; font-weight: 600; color: var(--foreground); }
+.ff-line .s2 { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.ff-line svg { grid-column: 2; grid-row: 1 / span 2; color: #A9B3C8; }
+.ff-line:hover svg { color: var(--primary); }
+
+.card-foot { margin-top: var(--s-3); }
+.col-card { display: flex; flex-direction: column; }
+.col-card .card-foot { margin-top: auto; padding-top: var(--s-3); }
+
+/* ---------- Footer (footer table, _shared.md: disclaimer + data + Case study) ---------- */
+.foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px;
+  margin-top: var(--s-10); padding-top: var(--s-5); border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--muted-foreground);
+}
+.foot p + p { margin-top: 2px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--primary); text-decoration: none; }
+.foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* =====================================================================
+   FIX ROUND 2026-11-22 – shared shell pieces (identical on every app screen)
+   ===================================================================== */
+/* Mobile menu sheet (X-02) */
+.sheet-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(11,18,48,.32); }
+.sheet {
+  position: fixed; z-index: 91; left: 0; right: 0; bottom: 0;
+  max-height: calc(100vh - 40px); overflow: auto;
+  padding: var(--s-2) var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom));
+  background: #fff; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: 0 -16px 40px -16px rgba(11,18,48,.35);
+}
+.sheet[hidden], .sheet-scrim[hidden] { display: none; }
+.sheet-grab { display: block; width: 40px; height: 4px; margin: 0 auto var(--s-2); border-radius: 99px; background: var(--border-strong); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.sheet-head h2 { font-size: 18px; }
+.sheet-head .icon-btn { margin-right: -10px; }
+.sheet .signed { padding: 0; margin-top: var(--s-2); font-size: 15px; }
+.sheet-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; border-top: 1px solid var(--border); }
+.sheet-list li { border-bottom: 1px solid var(--border); }
+.sheet-list a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; font-size: 16px; font-weight: 600; color: var(--foreground); text-decoration: none;
+}
+.sheet-list a svg { flex: 0 0 auto; color: #A9B3C8; }
+.sheet-list a:hover { color: var(--primary-deep); }
+.sheet-list a:hover svg { color: var(--primary); }
+.motion .sheet.enter { animation: sheetup .25s var(--ease); }
+@keyframes sheetup { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+body.sheet-open { overflow: hidden; }
+
+/* =====================================================================
+   NOA ROUND 2026-11-22 – shared shell (B12 free help, B21 name) + Overview
+   ===================================================================== */
+/* B21: a long typed name wraps instead of widening the rail */
+.signed > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+/* B12: "Talk to a person (free)" leads the rail footer; same weight as its peers + a small icon */
+.side-foot a.help-item { gap: 10px; color: var(--foreground); }
+.side-foot a.help-item svg { flex: 0 0 auto; color: var(--primary); }
+.sheet-list .sheet-signed .signed { min-height: 52px; margin: 0; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+/* B12: quiet link directly under the plan bridge, outside the cobalt card */
+.bridge-col { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.bridge-col > .bridge { flex: 1 1 auto; }
+.help-link { padding: 0 var(--s-2); font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.help-link a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-weight: 700; color: var(--primary-deep);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.help-link a:hover { text-decoration-thickness: 2px; }
+
+/* A15: the reassuring note under the "Stretched" chip */
+.rl-note { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--text); }
+/* B19: plain meaning of "Short-term debt" on its row */
+.d-l3 { font-size: 13px; font-weight: 500; color: var(--muted-foreground); line-height: 1.4; }
+
+/* A01: "Updated" markers (grey, text) – only rendered in the ?added=oct state */
+.upd[hidden] { display: none; }
+
+/* A01: polite toast. Top of the content on desktop, above the tab bar on mobile */
+.toast-region {
+  position: fixed; z-index: 80; top: 20px;
+  left: calc(var(--sidebar-w) + (100% - var(--sidebar-w)) / 2); transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - var(--sidebar-w) - 48px);
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 6px 6px 14px; border-radius: 16px;
+  background: var(--foreground); color: #fff; box-shadow: var(--shadow-pop);
+  font-size: 15px; font-weight: 700;
+}
+.toast-ico { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--primary); }
+.toast p { min-width: 0; }
+.toast .icon-btn { color: #C9D3E6; }
+.toast .icon-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+.toast :focus-visible { outline-color: #fff; }
+.motion .toast { animation: toastin .3s var(--ease); }
+@keyframes toastin { from { opacity: 0; transform: translateY(-8px); } }
+
+/* =====================================================================
+   SCORECARD ROUND 2026-12-01 – Overview (the shell reference for every app screen)
+   ===================================================================== */
+/* A20: Money out is a link to Spending for the same month. Visible cue on desktop,
+   a chevron on mobile (the row is already "label … value"). */
+.kpi-link { display: block; text-decoration: none; color: inherit; }
+.kpi-link:focus-visible { outline-offset: 2px; border-radius: 10px; }
+.kpi-cue { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--primary); }
+.kpi-link:hover .kpi-cue { text-decoration: underline; text-underline-offset: 4px; }
+.kpi-link:hover .kpi-val { color: var(--primary-deep); }
+.kpi-chev { display: none; flex: 0 0 auto; color: #A9B3C8; }
+/* H8: the summary card's spare height is shared above and below the figures,
+   instead of one empty strip between the figures and the pattern line */
+.kpis { margin: auto 0; padding: var(--s-5) 0 var(--s-6); }
+.pattern { margin-top: 0; }
+/* D22 shell: the free-help item in the menu sheet carries the same chat icon as the rail */
+.sheet-list a .sh-l { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.sheet-list a .sh-l svg { color: var(--primary); }
+
+/* D22: design-reference states (only with ?states) – same pattern as the other screens */
+.ref-toggle {
+  position: fixed; z-index: 80; right: 16px; bottom: 16px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1px dashed #A9B6CE; border-radius: var(--radius-pill); background: rgba(255,255,255,.96);
+  box-shadow: var(--shadow-pop); cursor: pointer;
+  font-size: 13px; font-weight: 700; color: var(--muted-foreground);
+}
+.ref-toggle:hover { color: var(--foreground); border-color: var(--muted-foreground); }
+.ref[hidden], .ref-toggle[hidden] { display: none; }
+.ref { margin-top: var(--s-12); padding: var(--s-7); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); background: #FBFCFE; }
+.ref-eb { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
+.ref > h2 { margin-top: 4px; }
+.ref > h2:focus { outline: none; }
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s-6); margin-top: var(--s-5); }
+.ref-item { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+.ref-item > h3 { font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.ref-item > h3 + h3, .ref-item > * + h3 { margin-top: var(--s-3); }
+.ref-item .card { padding: var(--s-5); }
+.ref-item .bridge { padding: var(--s-6); }
+.ref-item .bridge-art { width: 132px; }
+.ref-item .bridge-text { margin-top: 84px; }
+.ref-item .bridge-err .bridge-text { margin-top: var(--s-3); }
+.ref-wide { grid-column: 1 / -1; }
+.ref h4 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--foreground); }
+.ref-note { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.ref-errblock { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: var(--s-3); padding: 16px 18px; border-radius: var(--radius-inner); background: var(--muted); }
+.ref-errblock p { flex: 1 1 200px; font-size: 15px; font-weight: 600; color: var(--foreground); }
+.ref-empty p { margin-top: 6px; font-size: 15px; color: var(--text); }
+.ref-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s-4); }
+.ref-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s-4); }
+.ref-ph { margin-top: var(--s-3); padding: 14px 16px; border-radius: var(--radius-inner); background: var(--muted); font-size: 15px; font-weight: 600; color: var(--text); }
+
+/* =====================================================================
+   MOTION – count-up (JS), line draw, fades. All off under reduced motion
+   (the .motion class is never added), with a JS failsafe (.settled).
+   ===================================================================== */
+.motion .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.5s var(--ease) .35s forwards; }
+.motion .draw.d2 { animation-delay: .55s; }
+.motion .fade { opacity: 0; animation: fade .6s ease-out 1.35s forwards; }
+.motion .pop { opacity: 0; animation: fade .4s ease-out 1.7s forwards; }
+.motion .cat-bar b { transform: scaleX(0); animation: grow .9s var(--ease) .5s forwards; }
+.motion .rise { opacity: 0; transform: translateY(10px); animation: rise .5s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.settled .draw, .settled .fade, .settled .pop, .settled .cat-bar b, .settled .rise {
+  animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fade { to { opacity: 1; } }
+@keyframes grow { to { transform: scaleX(1); } }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.motion .bub-float { animation: floaty 6s ease-in-out infinite alternate; }
+.motion .bub-float.b2 { animation-duration: 7.5s; animation-delay: -3s; }
+@keyframes floaty { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width: 1240px) {
+  :root { --sidebar-w: 220px; }
+  main { padding: var(--s-6) var(--s-6) var(--s-12); }
+  .span-8 { grid-column: span 7; } .span-4 { grid-column: span 5; }
+  .kpi { padding-right: var(--s-4); } .kpi + .kpi { padding-left: var(--s-4); }
+  .kpi-val { font-size: 30px; } .kpi.short .kpi-val { font-size: 32px; }
+}
+@media (max-width: 1180px) {
+  .span-8, .span-4, .span-7, .span-5 { grid-column: span 12; }
+  .bridge-text { margin-top: 72px; max-width: 30em; }
+}
+
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .sidebar { display: none; }
+  body { padding-bottom: 76px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 60px; padding: 0 var(--s-4);
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .topbar .logo { padding: 0; font-size: 16px; }
+  .topbar .right { display: flex; align-items: center; gap: 4px; }
+  .topbar .btn { padding: 0 14px; font-size: 14px; }
+  /* X-03: the month bar scrolls away on scroll-down and comes back on scroll-up.
+     Fixed chrome at rest = top bar + bottom tabs only. */
+  .monthbar {
+    position: sticky; top: 60px; z-index: 25;
+    display: flex; justify-content: center;
+    padding: 6px var(--s-4);
+    background: rgba(246,248,251,.94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    transition: transform .25s var(--ease);
+  }
+  .monthbar.is-away { transform: translateY(calc(-100% - 1px)); }
+  .monthbar .month-sel { border-color: var(--border); }
+  .head-actions { display: none; }
+
+  .tabbar {
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    height: 68px; padding-bottom: env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--border);
+  }
+  .tabbar a {
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    font-size: 13px; font-weight: 700; color: var(--muted-foreground); text-decoration: none;
+  }
+  .tabbar a[aria-current="page"] { color: var(--primary-deep); }
+  .tabbar a[aria-current="page"] svg { color: var(--primary); }
+  .tabbar .pillbg { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 99px; }
+  .tabbar a[aria-current="page"] .pillbg { background: var(--primary-tint); }
+
+  main { padding: var(--s-4) var(--s-4) var(--s-8); }
+  .page-head { margin-bottom: var(--s-3); }
+  h1 { font-size: 22px; }
+  .grid { gap: var(--s-4); }
+  .card { padding: var(--s-5); border-radius: 18px; }
+
+  /* OV-03: tighter summary, Short by inline (34px) instead of a tall tile */
+  .summary h2 { font-size: 18px; }
+  .kpis { grid-template-columns: 1fr; margin-top: var(--s-2); margin-bottom: var(--s-3); }
+  .kpi, .kpi + .kpi { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-left: 0; border-top: 1px solid var(--border); }
+  .kpi:first-child { border-top: 0; padding-top: 4px; }
+  .kpi-val { margin-top: 0; font-size: 22px; }
+  .kpi.short { margin: 8px 0 0; padding: 10px 14px; border-top: 0; }
+  .kpi.short .kpi-val { font-size: 34px; }
+  .pattern { padding-top: var(--s-3); }
+  .pattern p { font-size: 15px; }
+
+  .bridge-art { width: 112px; top: 2px; right: 0; }
+  .bridge-text { margin-top: 52px; font-size: 19px; }
+  .bridge .bridge-h { font-size: 22px; } /* PO REVIEW 2026-12-17 (#4) */
+  .bridge .btn { margin-top: var(--s-5); }
+
+  /* OV-14: small inline art, the title gets the width */
+  /* PO REVIEW 2026-12-17 (#2): no X column */
+  .nudge { grid-template-columns: 48px minmax(0,1fr); grid-template-areas: "art text" "btn btn"; gap: 12px; padding: var(--s-4); align-items: start; }
+  .nudge-art { grid-area: art; width: 48px; height: 40px; }
+  .nudge .ntext { grid-area: text; }
+  .nudge .btn { grid-area: btn; width: 100%; }
+
+  .trend-top { padding: var(--s-5) var(--s-4) 0; }
+  .tab { grid-template-columns: 1fr; padding: var(--s-4); }
+  .tab-val { font-size: 22px; }
+  .tab .spark { display: none; }
+  .tab-sub { font-size: 13px; }
+  .chart-wrap { padding: var(--s-4) var(--s-4) var(--s-5); }
+  .readout { font-size: 13px; gap: 2px 12px; }
+  .mlabels { height: 42px; }
+  /* NOA ROUND 2026-11-22 (A12/B15): 13px minimum restored; the values are now
+     short ("−2.1k", read against the ₪k axis), so neighbours never touch */
+  .mlabels > span, .mlabels .v { font-size: 13px; }
+  /* SCORECARD ROUND 2026-12-01 (A32, D22): the toast sits in the month bar's slot at the top of the
+     page content and scrolls away with the page – it never floats over "See your plan" or the tab bar.
+     z-index under the top bar (30), over the month bar it repeats (25). */
+  .toast-region { position: absolute; z-index: 29; top: 60px; bottom: auto; left: 16px; right: 16px; height: 57px; transform: none; width: auto; max-width: none; display: flex; align-items: center; justify-content: center; }
+
+  .row-link { grid-template-columns: 40px minmax(0,1fr) 16px; gap: 12px; padding: 12px; align-items: start; }
+  .row-link .chev { align-self: center; }
+  .d-ico { width: 40px; height: 40px; }
+  .d-l2 .sep { margin: 0 6px; }
+  .tt { width: 260px; transform: translateX(-60%); }
+  .tt::after { left: 60%; }
+  .cat { grid-template-columns: minmax(0,1fr) 76px 40px; }
+  .cat-bar { grid-column: 1 / -1; grid-row: 2; margin: 2px 0 8px; }
+  .cat-note { grid-row: 3; margin-bottom: 6px; }
+  .foot { display: block; }
+  .foot > * + * { margin-top: 10px; }
+}
+/* NOA ROUND 2026-11-22 (A12/B15) main-agent pass: on phones show the value under the selected month only – six values never fit side by side; "Show as table" has them all */
+@media (max-width: 860px) { [data-mlabels] .v { visibility: hidden; } [data-mlabels] .sel .v { visibility: visible; } }
+/* SCORECARD ROUND 2026-12-01 – Overview, mobile */
+@media (max-width: 1180px) {
+  .ref-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .kpis { padding: 0; }
+  .kpi-link { gap: 6px; }
+  .kpi-link .kpi-val { margin-left: auto; }
+  .kpi-cue { display: none; }
+  .kpi-chev { display: block; }
+  .ref { padding: var(--s-4); margin-top: var(--s-10); }
+  .ref-toggle { bottom: 84px; right: 12px; }
+  .ref-row { grid-template-columns: 1fr; }
+  .ref-item .bridge-art { width: 104px; }
+  .ref-item .bridge-text { margin-top: 56px; }
+}
+@media (max-width: 360px) {
+  /* 320: logo mark only (name stays in the accessibility tree), so the top bar fits */
+  .topbar .logo { font-size: 0; gap: 0; }
+}
+@media (max-width: 420px) {
+  /* allow wrapping between units; numbers themselves never break */
+  .nw { white-space: normal; }
+  .d-l2 b { white-space: nowrap; }
+  /* SCORECARD ROUND 2026-12-01 (H8): debt rows wrap between "₪75,069 across 5 debts" and "₪2,673 a month",
+     never inside them ("across 5 / debts", "₪1,060,000 / owed") */
+  .d-l2 .nw { white-space: nowrap; }
+  .chip { white-space: normal; }
+  .grid > *, .card { min-width: 0; }
+}
+@media (max-width: 400px) {
+  .topbar .btn svg { display: none; }
+  .topbar .btn { padding: 0 12px; font-size: 13px; }
+  .tab-val { font-size: 20px; }
+}
+/* SCORECARD ROUND 2026-12-01: at 320 the longest group (~165px) is wider than the row, so it may wrap again */
+@media (max-width: 359px) { .d-l2 .nw { white-space: normal; } }
+/* MAIN AGENT 2026-12-01: markup has no whitespace around "·", so there was no break point -> 375 overflow. Allow a break after the separator. */
+.d-l2 .sep::after { content: "\200B"; }
+/* PO REVIEW 2026-12-17 · S2 Demo note bar – identical on every in-product screen.
+   First child of the main column (.page), above the page header. Not sticky, not dismissible. */
+.demo-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 var(--s-6); padding: 8px 14px; border-radius: var(--radius-control, 12px); background: var(--primary-tint); color: var(--text); font-size: 13px; line-height: 1.45; }
+.demo-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; color: var(--primary); }
+.demo-note span { min-width: 0; overflow-wrap: anywhere; }
+.demo-note b { font-weight: 600; color: inherit; }
+
+/* =====================================================================
+   PO REVIEW 2026-12-17 · mobile/states QA pass (overview.html only)
+   ===================================================================== */
+/* #6: "Fixed & committed ₪X" and "Flexible ₪Y" each stay on one line; the break falls at the "·" */
+.ff-line .s2 .pair { white-space: nowrap; }
+/* #7/#8: in the narrow "Where the money went" card the "Updated with October" marker shares the
+   "% of money out" caption row (marker left, caption right) instead of an orphan line under the h2 */
+.cat-cap { align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.cat-cap .upd { margin-right: auto; }
+.cat-cap .cap-txt { margin-left: auto; }
+
+@media (max-width: 860px) {
+  /* #4: cards with their own inner padding (trend) must not also take .card's mobile padding.
+     Content now starts at x≈37 like every other card (16 page + 1 border + 20). */
+  .card.trend { padding: 0; }
+  .trend-top { padding: var(--s-5) var(--s-5) 0; }
+  .tab { padding: var(--s-4) var(--s-5); }
+  .chart-wrap { padding: var(--s-4) var(--s-5) var(--s-5); }
+  .nudge { padding: var(--s-5); }
+  /* #8: when a marker wraps under its heading it sits close to it, read as one unit */
+  .trend-title { row-gap: 6px; }
+
+  /* #5: Money in / Money out keep their visible link text on mobile.
+     Row = label (left) + value (right); "See income →" / "See spending →" under the label. */
+  .kpis > .kpi.kpi-link {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 2px;
+  }
+  .kpis > .kpi-link .kpi-label { grid-column: 1; grid-row: 1; }
+  .kpis > .kpi-link .kpi-val { grid-column: 2; grid-row: 1 / span 2; margin-left: 0; }
+  .kpis > .kpi-link .kpi-cue { display: inline-flex; grid-column: 1; grid-row: 2; justify-self: start; margin: 0 0 0 40px; font-size: 14px; }
+  .kpis > .kpi-link .kpi-chev { display: none; }
+}
+
+/* #13: "Show other states" (?states only). Desktop: bottom-right 24px. Mobile: above the bottom
+   nav (68px) + 12px + safe area. While ?states is on, the page gets extra bottom room so the
+   end of the page is never under the pill. */
+.ref-toggle { right: 24px; bottom: 24px; }
+body.has-states { padding-bottom: 92px; }
+@media (max-width: 860px) {
+  .ref-toggle { right: 12px; bottom: calc(68px + 12px + env(safe-area-inset-bottom)); }
+  body.has-states { padding-bottom: calc(68px + 12px + 44px + 24px + env(safe-area-inset-bottom)); }
+}
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- ===== Mobile top bar: logo, Add a statement (soft, X-03), Menu (opens the sheet, X-02) ===== -->
+<header class="topbar">
+  <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+  <div class="right">
+    <a class="btn btn-soft" href="statement-upload.html?from=overview">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add a statement</a>
+    <button class="icon-btn" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-sheet" data-menu-btn>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ===== Desktop left rail: the only place for Add a statement on desktop (OV-05) ===== -->
+  <aside class="sidebar" aria-label="Main">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav">
+        <li><a href="overview.html" aria-current="page">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>
+          Overview</a></li>
+        <li><a href="plan.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg>
+          Your plan</a></li>
+        <li><a href="household.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+          Household details</a></li>
+      </ul>
+    </nav>
+    <div class="rail-action">
+      <a class="btn btn-primary" href="statement-upload.html?from=overview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add a statement</a>
+    </div>
+    <!-- NOA ROUND 2026-11-22: B12 free help first; B21 name from sign-up (default Noa), last -->
+    <div class="side-foot">
+      <a class="help-item" href="plan.html#free-help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>
+        Talk to a person (free)</a>
+      <a href="landing-v2.html#about-demo">About this demo</a><!-- SCORECARD ROUND 2026-12-01 (D22): → the fictional-data line -->
+      <a href="landing-v2.html#case-study">Case study</a>
+      <a href="landing-v2.html">Back to the homepage</a>
+      <p class="signed"><span class="av" aria-hidden="true" data-user-av>N</span><span>Signed in as <b data-user-name>Noa</b></span></p>
+    </div>
+  </aside>
+
+  <div>
+    <!-- Mobile month bar: scrolls away, returns on scroll-up (X-03) -->
+    <div class="monthbar" data-monthbar>
+      <div class="month-sel" data-ms>
+        <button class="ms-arrow" type="button" data-prev aria-label="Previous month: August 2026">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <span class="ms-name" data-name-short>Sep 2026</span>
+        <button class="ms-arrow" type="button" data-next aria-disabled="true" aria-label="No later month yet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <div class="page">
+        <!-- PO REVIEW 2026-12-17 · S2 Demo note bar: the one place that says "demo" in the product -->
+        <div class="demo-note" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg>
+          <span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" aria-label="Start over: clear your changes" data-start-over>Start over</a></span>
+        </div>
+
+        <!-- ===== 0. Header: no eyebrow (OV-10), no Add statement (OV-05) ===== -->
+        <header class="page-head rise" style="--i:0">
+          <div class="head-row">
+            <h1>Noa &amp; Daniel's household</h1>
+            <div class="head-actions">
+              <div class="month-sel" data-ms>
+                <button class="ms-arrow" type="button" data-prev aria-label="Previous month: August 2026">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                <button class="ms-name" type="button" data-list-btn aria-haspopup="true" aria-expanded="false" aria-label="Choose a month, September 2026 selected">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--primary)"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                  <span data-name>September 2026</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <button class="ms-arrow" type="button" data-next aria-disabled="true" aria-label="No later month yet">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <div class="ms-list" hidden data-list>
+                  <h3>Months on file</h3>
+                  <ul></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="grid">
+
+          <!-- ===== 1. Month summary. Title = its scope label (OV-10, X-03) ===== -->
+          <section class="card summary span-8 rise" style="--i:1" aria-labelledby="sum-h">
+            <div class="card-head">
+              <div class="trend-title"><h2 id="sum-h" data-month-h>How September went</h2>
+                <span class="chip chip-grey upd" hidden data-upd>Updated with October</span></div><!-- PO REVIEW 2026-12-17 (#8) -->
+            </div>
+            <div class="kpis">
+              <!-- PO REVIEW 2026-12-17 (#3): Money in follows the Money out pattern – a link with a visible cue.
+                   Target = the same place household.html's Income card opens (income details, edit mode). -->
+              <a class="kpi kpi-link" href="household-step.html?mode=edit&amp;from=overview#step-2" aria-label="Money in in September: ₪25,192. See income." data-in-link>
+                <span class="kpi-label" aria-hidden="true">
+                  <span class="kpi-ico in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M7 8.5V17h8.5"/></svg></span>
+                  Money in</span>
+                <span class="kpi-val num" aria-hidden="true" data-count data-value="25192" data-k="inc">₪25,192</span>
+                <span class="kpi-cue" aria-hidden="true">See income
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                <svg class="kpi-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </a>
+              <!-- SCORECARD ROUND 2026-12-01 (A20, D22): Money out → Spending for the same month.
+                   Short by stays plain text. (PO REVIEW 2026-12-17: Money in is now a link too.) -->
+              <a class="kpi kpi-link" href="spending.html?month=2026-09" aria-label="Money out in September: ₪27,292. See Spending." data-out-link>
+                <span class="kpi-label" aria-hidden="true">
+                  <span class="kpi-ico out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></span>
+                  Money out</span>
+                <span class="kpi-val num" aria-hidden="true" data-count data-value="27292" data-k="out">₪27,292</span>
+                <span class="kpi-cue" aria-hidden="true">See spending
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                <svg class="kpi-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </a>
+              <div class="kpi short" data-short-tile>
+                <span class="kpi-label">
+                  <span class="kpi-ico" aria-hidden="true"><span class="dia"></span></span>
+                  <span data-left-label>Short by</span></span>
+                <span class="kpi-val num" aria-hidden="true" data-value="2100" data-k="gap">₪2,100</span>
+                <span class="sr-only" data-sr-gap>Short by ₪2,100 shekels this month</span>
+              </div>
+            </div>
+            <!-- NOA ROUND 2026-11-22 (B16): every gap names its basis – the month, and the 6-month average -->
+            <div class="pattern">
+              <!-- SCORECARD ROUND 2026-12-01 (A19, A28): one name for the 6-month average, with its window -->
+              <!-- PO REVIEW 2026-12-17 (#5): the month's own gap is already the Short by figure above – only the average stays -->
+              <p data-pattern>Average monthly gap (Apr–Sep): −₪1,500</p>
+              <!-- STAGE 4 (finance §4 C1, content stage4-states §5): recorded month vs. your changes -->
+              <p class="pattern-note" data-c1-note data-s4 hidden></p>
+            </div>
+          </section>
+
+          <!-- ===== 2. Plan bridge: the screen's one cobalt next-step card (C-4) ===== -->
+          <!-- NOA ROUND 2026-11-22 (B12): column = cobalt card + a quiet free-help link outside it -->
+          <div class="bridge-col span-4 rise" style="--i:2">
+          <section class="card bridge" aria-labelledby="bridge-eb">
+            <svg class="bridge-art" viewBox="0 0 190 150" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M88 36q9-6 18 0t18 0 18 0 18 0 18 0" stroke="#BCD6FF" stroke-width="2.5" opacity=".9"/>
+              <path d="M20 128C56 128 62 96 92 90s48-18 60-50" stroke="#fff" stroke-width="2.5" stroke-dasharray="0.5 8" opacity=".9"/>
+              <circle cx="20" cy="128" r="9" fill="#0B4FB8" stroke="#fff" stroke-width="2.5"/>
+              <circle cx="92" cy="90" r="9" fill="#0B4FB8" stroke="#fff" stroke-width="2.5"/>
+              <circle cx="152" cy="40" r="13" fill="#fff" stroke="#fff" stroke-width="2.5"/>
+              <path d="M146.5 40.5l4 4 7.5-8.5" stroke="#0064E0" stroke-width="2.8"/>
+              <g class="bub-float">
+                <circle cx="52" cy="70" r="11" fill="rgba(255,255,255,.12)" stroke="#D6E6FF" stroke-width="2.5"/>
+                <path d="M46 66a7 7 0 0 1 5-4" stroke="#fff" stroke-width="2.5"/>
+              </g>
+              <g class="bub-float b2">
+                <circle cx="34" cy="38" r="6" fill="rgba(255,255,255,.12)" stroke="#D6E6FF" stroke-width="2.2"/>
+                <circle cx="176" cy="96" r="7" fill="rgba(255,255,255,.12)" stroke="#D6E6FF" stroke-width="2.2"/>
+              </g>
+              <circle cx="122" cy="118" r="3.5" fill="#D6E6FF" opacity=".8"/>
+            </svg>
+            <h2 class="bridge-h" id="bridge-eb">The main thing</h2><!-- PO REVIEW 2026-12-17 (#4): eyebrow → heading -->
+            <p class="bridge-text">Short-term, expensive debt is taking <span class="num" data-v="bridge-amt">₪2,673</span> a month. That's what leaves your months short.</p>
+            <a class="btn btn-white" href="plan.html" data-bridge-btn>See your plan
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </section>
+          <p class="help-link" data-help-link>Want to talk it through? <a href="plan.html#free-help" aria-label="Talk to a person for free: see free help in your plan">Talk to a person (free)</a></p>
+          </div>
+
+          <!-- ===== 3. Nudge (October not added yet) ===== -->
+          <section class="card nudge span-12 rise" style="--i:3" aria-labelledby="nudge-h" data-nudge>
+            <svg class="nudge-art" viewBox="0 0 120 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <defs>
+                <radialGradient id="nb" cx="36%" cy="30%" r="75%">
+                  <stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/>
+                </radialGradient>
+              </defs>
+              <circle cx="14" cy="78" r="5" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+              <circle cx="24" cy="62" r="3" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+              <circle cx="62" cy="48" r="40" fill="url(#nb)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".75"/>
+              <g transform="rotate(-7 62 48)">
+                <rect x="45" y="22" width="34" height="46" rx="6" fill="#fff" stroke="#1E2A55" stroke-width="2.5"/>
+                <path d="M45 32h34" stroke="#C9DCF8" stroke-width="2"/>
+                <rect x="51" y="25.5" width="13" height="3.5" rx="1.75" fill="#1E2A55"/>
+                <path d="M51 41h12M69 41h4M51 50h10M69 50h4M51 59h13" stroke="#8DB8F2" stroke-width="2.5"/>
+                <path d="M69 59h4" stroke="#1E2A55" stroke-width="2.5"/>
+              </g>
+              <path d="M30 34a34 34 0 0 1 18-18" stroke="#fff" stroke-width="5"/>
+              <circle cx="92" cy="70" r="11" fill="#0064E0" stroke="#fff" stroke-width="2.5"/>
+              <path d="M92 65v10M87 70h10" stroke="#fff" stroke-width="2.5"/>
+            </svg>
+            <div class="ntext">
+              <h3 id="nudge-h">Your October statement is ready to add</h3>
+              <p>Add it to see October and an updated plan. Takes about a minute.</p>
+            </div>
+            <a class="btn btn-soft" href="statement-upload.html?from=overview">Add a statement</a>
+            <!-- PO REVIEW 2026-12-17 (#2): no close X – this is the month's main action, not dismissable.
+                 It still disappears once October is added (?added=oct). -->
+          </section>
+
+          <!-- ===== 4. 6-month trend: tab card ===== -->
+          <section class="card trend span-12 rise" style="--i:4" aria-labelledby="trend-h">
+            <div class="trend-top">
+              <div class="card-head">
+                <div class="trend-title">
+                  <h2 id="trend-h">The last 6 months</h2>
+                  <span class="chip chip-grey" data-v="win-chip">April–September 2026</span>
+                  <span class="chip chip-grey upd" hidden data-upd>Updated with October</span><!-- PO REVIEW 2026-12-17 (#8) -->
+                </div>
+                <button class="tbl-toggle" type="button" data-table-toggle aria-pressed="false">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M10 9.5v10"/></svg>
+                  <span>Show as table</span></button>
+              </div>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Trend views">
+              <button class="tab" role="tab" id="tab-io" aria-selected="true" aria-controls="trend-panel" data-tab="io">
+                <span>
+                  <span class="tab-label">Money in &amp; out
+                    <span class="tab-cue" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></span>
+                  <span class="tab-val num" data-v="io-val">−₪1,500</span>
+                  <span class="tab-sub" data-v="io-sub">average monthly gap · 6 of 6 months short</span><!-- SCORECARD ROUND 2026-12-01 (A28) -->
+                </span>
+                <!-- OV-08: same chart type as the panel it opens (two lines), no amber -->
+                <svg class="spark" viewBox="0 0 128 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path data-spark="out" d="M8 17.5 29.6 16.7 51.2 20.1 72.8 22.2 94.4 22.2 116 9" stroke="#1E2A55" stroke-width="2.5"/>
+                  <path data-spark="in" d="M8 20.1 29.6 17.9 51.2 24.3 72.8 28.6 94.4 37.1 116 17.9" stroke="#0064E0" stroke-width="2.5"/>
+                  <rect data-spark-end="out" x="112.5" y="5.5" width="7" height="7" rx="1.5" fill="#1E2A55"/>
+                  <circle data-spark-end="in" cx="116" cy="17.9" r="3.5" fill="#fff" stroke="#0064E0" stroke-width="2.5"/>
+                </svg>
+              </button>
+              <button class="tab" role="tab" id="tab-od" aria-selected="false" aria-controls="trend-panel" data-tab="od" tabindex="-1">
+                <span>
+                  <span class="tab-label">Overdraft
+                    <span class="tab-cue" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></span>
+                  <span class="tab-val num" data-v="od-val">₪16,000</span>
+                  <!-- OV-09: factual delta = grey text, not a blue chip -->
+                  <span class="tab-sub"><span data-v="od-sub">at the end of September, out of a ₪20,000 limit</span> · <span class="delta" data-v="od-delta">up from ₪7,600 in April</span></span>
+                </span>
+                <svg class="spark" viewBox="0 0 128 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path data-spark="limit" d="M2 6h124" stroke="#8792AB" stroke-width="1.5" stroke-dasharray="3 3"/>
+                  <path data-spark="odfill" d="M8 27.1 29.6 26.6 51.2 24.9 72.8 22.3 94.4 16.4 116 12.8V40H8Z" fill="#EBF3FE" stroke="none"/>
+                  <path data-spark="od" d="M8 27.1 29.6 26.6 51.2 24.9 72.8 22.3 94.4 16.4 116 12.8" stroke="#0064E0" stroke-width="2.5"/>
+                  <circle data-spark-end="od" cx="116" cy="12.8" r="3.5" fill="#fff" stroke="#0064E0" stroke-width="2.5"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="chart-wrap" id="trend-panel" role="tabpanel" aria-labelledby="tab-io">
+              <p class="sr-only" data-sr-summary data-v="sr">Money out was higher than money in for 6 of 6 months. The overdraft went from ₪7,600 at the end of April to ₪16,000 at the end of September, and stayed below its ₪20,000 limit.</p>
+
+              <div data-chart-area>
+                <div class="chart-top">
+                  <p class="readout" data-readout aria-hidden="true"></p>
+                  <div class="legend" data-legend="io" aria-hidden="true">
+                    <span><i class="lg-in"></i>Money in</span>
+                    <span><i class="lg-out"></i>Money out</span>
+                    <span><i class="lg-gap"></i>Short</span>
+                  </div>
+                  <div class="legend" data-legend="od" aria-hidden="true" hidden>
+                    <span><i class="lg-od"></i>Overdraft</span>
+                    <span><i class="lg-limit"></i>Overdraft limit (₪20,000)</span>
+                  </div>
+                </div>
+                <div class="frame" data-chart>
+                  <div class="plot-box">
+                    <div data-svg></div>
+                    <div class="months" role="group" aria-label="Months" data-mbtns></div>
+                  </div>
+                  <div class="mlabels" aria-hidden="true" data-mlabels></div>
+                </div>
+              </div>
+
+              <div data-table hidden></div>
+            </div>
+          </section>
+
+          <!-- ===== 5. Debts in 3 groups: Short-term · Committed · Home (DB-02) ===== -->
+          <section class="card col-card span-7 rise" style="--i:5" aria-labelledby="debts-h">
+            <div class="card-head">
+              <div class="trend-title"><h2 id="debts-h">Your debts</h2>
+                <span class="chip chip-grey upd" hidden data-upd>Updated with October</span></div><!-- PO REVIEW 2026-12-17 (#8) -->
+              <span class="chip chip-grey scope-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                <span data-v="asof">As of the end of September 2026</span></span>
+            </div>
+            <!-- NOA ROUND 2026-11-22: B19 plain meaning of "Short-term debt"; "Interest-free installments"
+                 replaces "Committed installments" (its old "Interest-free" chip would now repeat the name) -->
+            <div class="stack-list">
+              <a class="row-link focus" data-row="short" href="debts.html#debts-short" aria-label="Short-term debt, all debt except the mortgage: ₪75,069 across 5 debts, ₪2,673 a month. Your plan's focus. Open in Debts.">
+                <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="15" height="10.5" rx="2.5"/><path d="M6 19.5h12.5A2.5 2.5 0 0 0 21 17V9.5"/><path d="M3 9.8h15"/></svg></span>
+                <span class="d-main" aria-hidden="true">
+                  <span class="d-l1"><span class="d-title">Short-term debt</span>
+                    <span class="chip chip-blue">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>
+                      Your plan's focus</span>
+                    <span class="chip chip-grey upd-you" data-s4 hidden>Includes your changes</span></span>
+                  <span class="d-l3">All debt except the mortgage: loans, overdraft and card credit.</span>
+                  <span class="d-l2 num"><span class="nw"><b data-v="short-bal">₪75,069</b> across 5 debts</span><span class="sep">·</span><span class="nw"><b data-v="short-mon">₪2,673</b> a month</span></span>
+                </span>
+                <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </a>
+              <a class="row-link" data-row="ifi" href="debts.html#debts-committed" aria-label="Interest-free installments: ₪5,940 left, ₪1,240 a month. Ends on its own. Open in Debts.">
+                <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></span>
+                <span class="d-main" aria-hidden="true">
+                  <span class="d-l1"><span class="d-title">Interest-free installments</span></span>
+                  <span class="d-l2 num"><span class="nw"><b data-v="ifi-left">₪5,940</b> left</span><span class="sep">·</span><span class="nw"><b data-v="ifi-mon">₪1,240</b> a month</span></span>
+                </span>
+                <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </a>
+              <a class="row-link" data-row="home" href="debts.html#debts-home" aria-label="Home (mortgage): ₪1,060,000 owed, ₪6,291 a month. Open in Debts.">
+                <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>
+                <span class="d-main" aria-hidden="true">
+                  <span class="d-l1"><span class="d-title">Home (mortgage)</span>
+                    <span class="chip chip-grey upd-you" data-s4 hidden>Includes your changes</span></span>
+                  <span class="d-l2 num"><span class="nw"><b data-v="home-bal">₪1,060,000</b> owed</span><span class="sep">·</span><span class="nw"><b data-home-pay>₪6,291</b> a month</span></span>
+                </span>
+                <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </a>
+            </div>
+            <!-- FIX ROUND 1 · NOA-03: a purchase answered "With interest" that isn't a debt yet (content stage4-states §6.2) -->
+            <ul class="credit-todo" data-credit-todo data-s4 hidden></ul>
+
+            <!-- X-05 compact line (C-1 name, X-01 base line). Fixed to the debts scope,
+                 never changes with the month selector. Name → the plan's Snapshot. -->
+            <div class="ratio-line">
+              <p class="rl-top">
+                <a class="rl-name" href="plan.html#snapshot">Pay going to debt
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+                <span class="tt-wrap">
+                  <button class="info-btn" type="button" aria-label="What does &quot;Pay going to debt&quot; mean?" aria-expanded="false" aria-controls="tt-share" aria-describedby="tt-share" data-tt>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                  </button>
+                  <span class="tt" id="tt-share" role="tooltip">Comfortable is under 30%, Stretched is 30% to under 40%, Heavy is 40% or more. A common rule of thumb, not an official limit.</span>
+                </span>
+                <span class="chip chip-amber" aria-hidden="true" data-rl-chip><i class="dia"></i>Stretched</span>
+              </p>
+              <p class="rl-text" aria-hidden="true">Debt payments take <b class="num" data-v="rl-pct">37.8%</b> of your average take-home pay, mortgage included.</p>
+              <p class="sr-only" data-rl-sr data-v="rl-sr2">Pay going to debt, mortgage included: 37.8% of average take-home pay. Stretched, step 2 of 3. A range, not a grade. Worth working on.</p>
+              <!-- NOA ROUND 2026-11-22 (A15): reassuring note under the band (main agent: unverified claim dropped) -->
+              <p class="rl-note" aria-hidden="true" data-rl-note>A range, not a grade. Worth working on.</p>
+              <p class="rl-base" data-v="rl-base">Based on your average take-home pay of ₪23,692 (Apr–Sep).</p>
+            </div>
+
+            <div class="card-foot"><a class="link" href="debts.html">See all debts
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          </section>
+
+          <!-- ===== 6. Where the money goes ===== -->
+          <section class="card col-card span-5 rise" style="--i:6" aria-labelledby="cat-h">
+            <div class="card-head">
+              <div class="trend-title"><h2 id="cat-h">Where the money went in <span data-month-only>September</span></h2></div>
+            </div>
+            <!-- PO REVIEW 2026-12-17 (#7, #8): the heading fills this narrow card, so the marker shares the
+                 "% of money out" caption row (left) instead of dropping to an orphan line of its own -->
+            <div class="cat-cap"><span class="chip chip-grey upd" hidden data-upd>Updated with October</span><span class="cap-txt" aria-hidden="true">% of money out</span></div>
+            <ul class="cat-list" data-cats></ul>
+            <!-- FIX ROUND 1 · FIN-S6 fallback: a move whose statement line can't be found -->
+            <p class="cat-move-note" data-cat-note data-s4 hidden>Shows the categories from your statement. Changes you made in Spending show there.</p>
+            <!-- OV-07: the Fixed and flexible card is gone; one neutral line instead -->
+            <!-- SCORECARD ROUND 2026-12-01 (A20, A28): the split line opens Spending's Fixed & committed view -->
+            <a class="ff-line" href="spending.html?month=2026-09&amp;view=fixed" data-ff>
+              <span class="s1" data-ff-s1>About half of September's money out was fixed or committed: bills, debt payments and interest-free installments.</span>
+              <span class="s2 num" data-ff-s2><span class="pair">Fixed &amp; committed ₪13,272</span> · <span class="pair">Flexible ₪14,020</span></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </a>
+            <div class="card-foot"><a class="link" href="spending.html">All categories
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          </section>
+        </div>
+
+        <footer class="foot">
+          <div>
+            <p>Breathing Room is for education and guidance. It isn't financial advice.</p>
+          </div>
+          <!-- PO REVIEW 2026-12-17 (#1): footer "Talk to a person (free)" link removed – the rail/menu
+               and the line under the main-thing card already offer it -->
+        </footer>
+
+        <!-- =================================================================
+             SCORECARD ROUND 2026-12-01 (D22, scorecard 5.5-1): DESIGN REFERENCE –
+             other states, review-only. Rendered only with ?states, hidden until
+             "Show other states". Order: severe route · error · empty.
+             ================================================================= -->
+        <section class="ref" id="ref-states" aria-labelledby="ref-h" hidden>
+          <p class="ref-eb">Design reference, not part of the screen</p>
+          <h2 id="ref-h" tabindex="-1">Other states of this screen</h2>
+          <div class="ref-grid">
+
+            <div class="ref-item">
+              <h3>Severe route: the plan bridge points to free support; everything else stays.</h3>
+              <section class="card bridge" aria-labelledby="ref-sev-eb">
+                <svg class="bridge-art" viewBox="0 0 190 150" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M88 36q9-6 18 0t18 0 18 0 18 0 18 0" stroke="#BCD6FF" stroke-width="2.5" opacity=".9"/>
+                  <path d="M20 128C56 128 62 96 92 90s48-18 60-50" stroke="#fff" stroke-width="2.5" stroke-dasharray="0.5 8" opacity=".9"/>
+                  <circle cx="20" cy="128" r="9" fill="#0B4FB8" stroke="#fff" stroke-width="2.5"/>
+                  <circle cx="92" cy="90" r="9" fill="#0B4FB8" stroke="#fff" stroke-width="2.5"/>
+                  <circle cx="152" cy="40" r="13" fill="#fff" stroke="#fff" stroke-width="2.5"/>
+                  <path d="M146.5 40.5l4 4 7.5-8.5" stroke="#0064E0" stroke-width="2.8"/>
+                </svg>
+                <h4 class="bridge-h" id="ref-sev-eb">Your plan</h4><!-- PO REVIEW 2026-12-17 (#4) -->
+
+                <p class="bridge-text">Right now, talking it through with a person could help more than a plan on a screen. It's free.</p>
+                <a class="btn btn-white" href="plan.html#free-help">See free support
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              </section>
+              <p class="ref-note">The quiet "Talk to a person (free)" link under the card is hidden on this route: the card already points to people. The ratio line and every other block stay as they are.</p>
+            </div>
+
+            <div class="ref-item">
+              <h3>Error: the trend fails; the summary, plan bridge and debts still show.</h3>
+              <div class="card">
+                <h4>The last 6 months</h4>
+                <div class="ref-errblock">
+                  <p>We couldn't show this right now.</p>
+                  <button class="btn btn-soft" type="button">Try again</button>
+                </div>
+              </div>
+              <h3>Error in the plan bridge: the free-help link below it stays.</h3>
+              <div class="bridge-col">
+                <section class="card bridge bridge-err" aria-labelledby="ref-err-eb">
+                  <h4 class="bridge-h" id="ref-err-eb">The main thing</h4><!-- PO REVIEW 2026-12-17 (#4) -->
+                  <p class="bridge-text">We couldn't calculate this right now.</p>
+                  <button class="btn btn-white" type="button">Try again</button>
+                </section>
+                <p class="help-link">Want to talk it through? <a href="plan.html#free-help">Talk to a person (free)</a></p>
+              </div>
+            </div>
+
+            <div class="ref-item ref-wide">
+              <h3>Empty: the month summary asks for the basics; no zeros pretend to be data. The plan bridge is hidden.</h3>
+              <div class="card ref-empty">
+                <h4>Let's start with the basics</h4>
+                <p>Add your income and a card statement, and your month will show up here.</p>
+                <div class="ref-acts">
+                  <a class="btn btn-primary" href="household-step.html#step-2">Add your income</a>
+                  <a class="btn btn-soft" href="statement-upload.html?from=overview">Add a statement</a>
+                </div>
+              </div>
+              <div class="ref-row">
+                <div class="card">
+                  <h4>The last 6 months</h4>
+                  <p class="ref-ph">This appears after your first statement.</p>
+                </div>
+                <div class="card">
+                  <h4>Your debts</h4>
+                  <p class="ref-ph">No debts added yet.</p>
+                  <a class="link" href="household-step.html#step-5">Add your debts
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom tabs -->
+<nav class="tabbar" aria-label="Main navigation (mobile)">
+  <a href="overview.html" aria-current="page"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg></span>Overview</a>
+  <a href="plan.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg></span>Your plan</a>
+  <a href="household.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>Household details</a>
+</nav>
+
+<!-- SCORECARD ROUND 2026-12-01 (D22): review toggle for the design-reference states, only with ?states -->
+<button class="ref-toggle" type="button" aria-expanded="false" aria-controls="ref-states" data-ref-toggle hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+  <span>Show other states</span></button>
+
+<!-- ===== Mobile menu sheet (X-02) ===== -->
+<div class="sheet-scrim" hidden data-sheet-scrim></div>
+<div class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-h" hidden data-sheet>
+  <span class="sheet-grab" aria-hidden="true"></span>
+  <div class="sheet-head">
+    <h2 id="menu-h">Menu</h2>
+    <button class="icon-btn" type="button" aria-label="Close" data-sheet-close>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <!-- SCORECARD ROUND 2026-12-01 (D22 one shell): same order as the rail footer –
+       free help first (same chat icon), About this demo, Case study, Back to the homepage,
+       and "Signed in as {name}" last, as a status line, not a link -->
+  <ul class="sheet-list">
+    <li><a href="plan.html#free-help"><span class="sh-l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>Talk to a person (free)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#about-demo">About this demo<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#case-study">Case study<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html">Back to the homepage<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <!-- NOA-13 (fix round 1) --><li data-s4><a href="overview.html?reset" data-start-over>Start over (back to the example household)<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li class="sheet-signed"><p class="signed"><span class="av" aria-hidden="true" data-user-av>N</span><span>Signed in as <b data-user-name>Noa</b></span></p></li>
+  </ul>
+</div>
+
+<div class="sr-only" aria-live="polite" data-live></div>
+<!-- NOA ROUND 2026-11-22 (A01): status region for the "October statement added" toast (toast=1) · STAGE 4: and "Started over" (?reset) -->
+<div class="toast-region" role="status" data-toast-region></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var motion = root.classList.contains('motion');
+
+  /* ---------------- data: STAGE 4 – the shared state (assets/js/state.js + calc.js) ----------------
+     Months, categories and Fixed & committed / Flexible are the recorded months of the current window
+     (mock-data.json via BR.calc). Money out includes cash added in Spending (decisions #6, #14;
+     formulas §3 rule 8). Headline numbers – average gap, ratio, debts, the main thing – are derived
+     live (docs/finance/stage4-derived-numbers.md §3). No number is typed into this page any more. */
+  var LABELS = { housing:'Housing', groceries:'Groceries', transport:'Fuel & transport', utilities:'Utilities',
+    phone_internet:'Phone & internet', insurance:'Insurance', health:'Health', kids:'Kids & childcare',
+    subscriptions:'Subscriptions', dining:'Eating out', clothing:'Clothing & shoes', home:'Home & household',
+    leisure:'Leisure & trips', gifts:'Gifts & holidays', cash:'Cash', debt:'Debt payments' };
+  var MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var MONS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var V = BR.state.derive(), UI = BR.ui;
+
+  /* NOA ROUND 2026-11-22 (A01) · STAGE 4 decision #1: the October state comes from the shared state now
+     (state.js still turns ?added=oct on, so old links and screenshots keep working). Window moves to
+     May–October (R2) – never Apr–Oct, and never the September set next to the October set. */
+  var OCT = V.oct;
+  /* SCORECARD ROUND 2026-12-01 (D22, A32): the toast is an event, not a state – only with toast=1
+     (statement-review's return link). STAGE 4 (content §9): "Started over" after ?reset. */
+  var TOAST = OCT && /[?&]toast=1(&|$)/.test(location.search);
+  var RESET_TOAST = !!BR.state.wasReset;
+  var WIN = V.window;   /* SCORECARD ROUND 2026-12-01 (A19): every average names its window */
+  /* odi = overdraft interest charged that month (inside Debt payments, X-01 footnote) */
+  var M = V.months.map(function (m) {
+    var i = +m.month.slice(5) - 1;
+    return { name: MONL[i] + ' ' + m.month.slice(0, 4), mon: MONL[i], s: MONS[i], k: m.month, inc: m.in, out: m.out,
+      od: m.overdraftEnd, odi: m.odInterest, fixed: m.fixed, flex: m.flex, cat: m.cat, unres: m.catMovesUnresolved || 0 };
+  });
+  var LIMIT = V.overdraft.limit;
+  if (OCT) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-upd]'), function (el) { el.hidden = false; });
+    /* nothing still asks for October: nudge gone (the [+ Oct] ghost is skipped below) */
+    var nudgeEl = document.querySelector('[data-nudge]'); if (nudgeEl) nudgeEl.remove();
+  }
+
+  /* STAGE 4: every number-dependent string outside the month selector, from V */
+  function setText(k, t) { var el = document.querySelector('[data-v="' + k + '"]'); if (el) el.textContent = t; }
+  function renderHead() {
+    var first = M[0], last = M[M.length - 1], lab = V.changes.labels;
+    setText('win-chip', V.windowLong);
+    /* C2: the trend tab is the average of the months drawn below; "as recorded" once Household edits exist */
+    setText('io-val', signed(V.trendAvgGap));
+    /* FIN-N2: the trend includes cash added in Spending, so say so when both kinds of change exist */
+    setText('io-sub', 'average monthly gap' + (lab ? (V.changes.spending ? ', as recorded plus cash you added' : ', as recorded') : '') + ' · ' + V.monthsShort + ' of 6 months short');
+    /* C4/C5: the overdraft tab stays recorded; only the limit is live */
+    setText('od-val', money(last.od));
+    setText('od-sub', 'at the end of ' + last.mon + ', out of a ' + money(LIMIT) + ' limit');
+    setText('od-delta', (last.od >= first.od ? 'up' : 'down') + ' from ' + money(first.od) + ' in ' + first.mon);
+    var over = V.odAtOrOverLimit;
+    setText('sr', 'Money out was higher than money in for ' + V.monthsShort + ' of 6 months. The overdraft went from ' + money(first.od) + ' at the end of ' + first.mon +
+      ' to ' + money(last.od) + ' at the end of ' + last.mon + ', and ' +
+      (over ? 'reached or went over its ' + money(LIMIT) + ' limit in ' + over + ' of 6 months.' : 'stayed below its ' + money(LIMIT) + ' limit.'));
+    $$('[data-legend="od"] span').forEach(function (sp) { if (/Overdraft limit/.test(sp.textContent)) sp.innerHTML = '<i class="lg-limit"></i>Overdraft limit (' + money(LIMIT) + ')'; });
+
+    /* block 5: debts, as of the end of the window */
+    setText('asof', 'As of the end of ' + BR.fmt.monthLong(V.asOfMonth));
+    var sh = V.short, ifi = V.ifi, home = V.home;
+    setText('short-bal', money(sh.balance)); setText('short-mon', money(sh.monthly));
+    var shortRow = $('[data-row="short"]');
+    $('.d-l2 .nw', shortRow).lastChild.textContent = ' across ' + UI.plural(sh.count, 'debt');
+    var you = function (row, on) { var c = $('.upd-you', row); if (c) c.hidden = !on; return on ? ' Includes your changes.' : ''; };
+    shortRow.setAttribute('aria-label', 'Short-term debt, all debt except the mortgage: ' + money(sh.balance) + ' across ' + UI.plural(sh.count, 'debt') + ', ' + money(sh.monthly) + " a month. Your plan's focus." + you(shortRow, V.changes.shortDebts) + ' Open in Debts.');
+    setText('ifi-left', money(ifi.left)); setText('ifi-mon', money(ifi.monthly));
+    $('[data-row="ifi"]').setAttribute('aria-label', 'Interest-free installments: ' + money(ifi.left) + ' left, ' + money(ifi.monthly) + ' a month. Ends on its own. Open in Debts.');
+    setText('home-bal', money(home.balance)); $('[data-home-pay]').textContent = money(home.monthly);
+    var homeRow = $('[data-row="home"]');
+    homeRow.setAttribute('aria-label', 'Home (mortgage): ' + money(home.balance) + ' owed, ' + money(home.monthly) + ' a month.' + you(homeRow, V.changes.mortgage) + ' Open in Debts.');
+
+    /* FIX ROUND 1 · NOA-03: unresolved "With interest" answers (FIN-B2 shared rule: V.reviewTodo drops resolved ones) */
+    var credit = V.reviewTodo.filter(function (x) { return x.answer === 'credit'; }), byKey = {};
+    V.ifi.items.forEach(function (i) { byKey[i.key] = i; });
+    var todo = $('[data-credit-todo]');
+    todo.innerHTML = credit.filter(function (x) { return byKey[x.key]; }).map(function (x) {
+      var it = byKey[x.key], mer = UI.esc(it.merchant);
+      return '<li><span aria-hidden="true"><i class="dia"></i></span><span>' + mer + ' (' + money(it.monthly) + ' a month), paid with interest: not in your debts yet. ' +
+        '<a class="link" href="' + UI.addDebtHref(x.key, 'overview') + '" aria-label="Add ' + mer + ' as a debt">Add it as a debt</a></span></li>';
+    }).join('');
+    todo.hidden = !todo.children.length;
+
+    /* ratio line (bands: finance §3.5; A15 note only on Stretched, dashboard.md A15) */
+    var b = V.bands.dsrTotal.band, B = UI.band(b), pct = BR.fmt.pct(V.dsrTotal, 'dsrTotal');
+    UI.chip($('[data-rl-chip]'), b);
+    setText('rl-pct', pct);
+    /* CON-R5: a one-line meaning for every band; Heavy gets a visible note too */
+    var NOTE = { comfortable: 'Within the comfortable range for this rule of thumb.', stretched: 'A range, not a grade. Worth working on.', heavy: 'A range, not a grade. Your plan shows where to start.' };
+    var rn = $('[data-rl-note]'); rn.hidden = b !== 'stretched' && b !== 'heavy'; if (NOTE[b] && b !== 'comfortable') rn.textContent = NOTE[b];
+    /* FIN-S1: after an income edit the base is today's take-home pay, not the window average */
+    var inc = V.changes.income;
+    $('.rl-text').innerHTML = 'Debt payments take <b class="num" data-v="rl-pct">' + pct + '</b> of your ' + (inc ? '' : 'average ') + 'take-home pay, mortgage included.';
+    $('[data-rl-sr]').textContent = 'Pay going to debt, mortgage included: ' + pct + ' of ' + (inc ? 'take-home pay, with your changes' : 'average take-home pay') + '. ' + B.label + ', step ' + B.step + ' of 3.' +
+      (NOTE[b] ? ' ' + NOTE[b] : '');
+    setText('rl-base', inc ? 'Based on your take-home pay of ' + money(V.planningIncome) + ' a month, with your changes.' : 'Based on your average take-home pay of ' + money(V.planningIncome) + ' (' + WIN + ').');
+
+    /* block 2: the main thing (finance §3.6, content stage4-states §3) */
+    var mi = V.mainIssue, txt = $('.bridge-text', $('.bridge-col')), help = $('[data-help-link]'), btn = $('[data-bridge-btn]');
+    var amt = function (n) { return '<span class="num">' + money(n) + '</span>'; };
+    help.hidden = mi.rule === 1;
+    if (mi.rule === 1) {
+      $('#bridge-eb').textContent = 'Your plan';
+      txt.textContent = "Right now, talking it through with a person could help more than a plan on a screen. It's free.";
+      btn.setAttribute('href', 'plan.html#free-help');
+      btn.firstChild.textContent = 'See free support\n              ';
+    } else {
+      txt.innerHTML =
+        mi.rule === 2 ? "Short-term, expensive debt is taking " + amt(V.consumerDebtPayments) + " a month. That's what leaves your months short." :
+        mi.rule === 3 ? 'More goes out than comes in: about ' + amt(-V.gap) + ' a month on average (' + WIN + ').' :
+        /* FIN-S8: 4b has no buffer step; with the overdraft already at ₪0 there is nothing to bring down */
+        mi.rule === 4 && mi.sub === '4a' ? 'Your months now cover themselves on average. Next: a buffer for the lean months.' :
+        mi.rule === 4 && V.overdraft.balance > 0 ? 'Your months now cover themselves on average. Next: bring the overdraft down.' :
+        mi.rule === 4 ? 'Your money is in a stable shape right now.' :
+        mi.rule === 5 ? amt(V.committedMonthly) + ' of every month is already committed to interest-free installments.' :
+        'Your money is in a stable shape right now.';
+    }
+  }
+  renderHead();
+  var sel = M.length - 1, view = 'io';
+
+  function money(n) { return '₪' + Math.round(Math.abs(n)).toLocaleString('en-US'); }
+  function signed(n) { return (n < 0 ? '−' : '') + money(n); }
+  /* NOA ROUND 2026-11-22 (A12/B15): under-axis labels on narrow screens collided
+     ("−₪1.5k" ≈ 42px in a 41px column). Now one unit for all: thousands, read
+     against the ₪k axis beside them (−0.3k, −2.1k, 16.8k ≈ 33px at 13px), and the
+     readout above the plot keeps the full ₪ value of the selected month. */
+  function compact(n) {
+    return (n < 0 ? '−' : '') + (Math.round(Math.abs(n) / 100) / 10) + 'k';
+  }
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+  var mqMob = window.matchMedia('(max-width: 860px)');
+
+  /* =================================================================
+     TREND CHART – drawn at the frame's real width (1 unit = 1px).
+     C-6: money axis ₪15k–₪30k, labelled, gridlines at 15/20/25/30.
+     Gap: tint on every month, full hatch only on the selected month.
+     ================================================================= */
+  var frame = $('[data-chart]'), svgBox = $('[data-svg]'), mbtns = $('[data-mbtns]'), mlabels = $('[data-mlabels]'), readout = $('[data-readout]');
+  var G = null, firstDraw = true;
+
+  function geometry() {
+    var mob = mqMob.matches;
+    var W = Math.max(260, Math.round(frame.clientWidth || 1000));
+    var H = mob ? 210 : 280;
+    var axisW = mob ? 36 : 56;
+    var ghostW = OCT ? 0 : (mob ? 30 : Math.round((W - axisW) / 7));   /* A01: no ghost once October is in */
+    var cw = (W - axisW - ghostW) / 6;
+    return { mob: mob, W: W, H: H, axisW: axisW, ghostW: ghostW, cw: cw, top: 12, bot: H - 8,
+      cx: function (i) { return axisW + cw * i + cw / 2; } };
+  }
+  function yOf(v, lo, hi) { return G.bot - (v - lo) / (hi - lo) * (G.bot - G.top); }
+  function f1(n) { return Math.round(n * 10) / 10; }
+  function pt(p) { return f1(p[0]) + ' ' + f1(p[1]); }
+
+  function draw() {
+    G = geometry();
+    var odMax = Math.max(LIMIT, Math.max.apply(null, M.map(function (m) { return m.od; })));   /* STAGE 4 C5: room for an edited limit */
+    var g = G, io = view === 'io', lo = io ? 15000 : 0, hi = io ? 30000 : (odMax <= 20000 ? 22000 : Math.ceil(odMax * 1.1 / 1000) * 1000);
+    var anim = firstDraw && motion, right = g.axisW + g.cw * 6, s = [];
+    var hlx = f1(g.axisW + g.cw * sel);
+    s.push('<svg viewBox="0 0 ' + g.W + ' ' + g.H + '" width="' + g.W + '" height="' + g.H + '" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">');
+    s.push('<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#FDF1D6"/><path d="M0 0v7" stroke="#EDB443" stroke-width="2.4"/></pattern>' +
+      '<clipPath id="selclip"><rect data-hl x="' + hlx + '" y="0" width="' + f1(g.cw) + '" height="' + g.H + '"/></clipPath>' +
+      '<linearGradient id="odfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0064E0" stop-opacity=".2"/><stop offset="1" stop-color="#0064E0" stop-opacity=".02"/></linearGradient></defs>');
+    /* selected month column */
+    s.push('<rect class="hl" data-hl x="' + hlx + '" y="2" width="' + f1(g.cw) + '" height="' + (g.H - 2) + '" rx="12" fill="#EBF3FE"/>');
+    /* gridlines + labelled axis (it doesn't start at zero on the money view) */
+    var ticks = io ? [15000, 20000, 25000, 30000] : [0, 5000, 10000, 15000];
+    ticks.forEach(function (t) {
+      var y = f1(yOf(t, lo, hi));
+      s.push('<path d="M' + g.axisW + ' ' + y + 'H' + f1(right) + '" stroke="' + (t === lo ? '#CED7E6' : '#EBEFF6') + '" stroke-width="1.5"/>');
+      s.push('<text class="axis" x="0" y="' + f1(y + 4) + '">₪' + (t / 1000) + (t ? 'k' : '') + '</text>');
+    });
+    if (io) {
+      var pin = M.map(function (m, i) { return [g.cx(i), yOf(m.inc, lo, hi)]; });
+      var pout = M.map(function (m, i) { return [g.cx(i), yOf(m.out, lo, hi)]; });
+      var gap = 'M' + pout.map(pt).join('L') + 'L' + pin.slice().reverse().map(pt).join('L') + 'Z';
+      s.push('<path class="' + (anim ? 'fade' : '') + '" d="' + gap + '" fill="#FDF1D6"/>');
+      s.push('<path class="' + (anim ? 'fade' : '') + '" d="' + gap + '" fill="url(#hatch)" clip-path="url(#selclip)"/>');
+      s.push('<path class="' + (anim ? 'draw' : '') + '" pathLength="1" d="M' + pin.map(pt).join('L') + '" stroke="#0064E0" stroke-width="3"/>');
+      s.push('<path class="' + (anim ? 'draw d2' : '') + '" pathLength="1" d="M' + pout.map(pt).join('L') + '" stroke="#1E2A55" stroke-width="3"/>');
+      s.push('<g class="' + (anim ? 'pop' : '') + '" fill="#fff" stroke="#0064E0" stroke-width="2.5">' +
+        pin.map(function (p) { return '<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="5"/>'; }).join('') + '</g>');
+      s.push('<g class="' + (anim ? 'pop' : '') + '" fill="#1E2A55">' +
+        pout.map(function (p) { return '<rect x="' + f1(p[0] - 5) + '" y="' + f1(p[1] - 5) + '" width="10" height="10" rx="2"/>'; }).join('') + '</g>');
+    } else {
+      var yl = f1(yOf(LIMIT, lo, hi));   /* STAGE 4 C5: the limit line follows overdraft.limit */
+      s.push('<path d="M' + g.axisW + ' ' + yl + 'H' + f1(right) + '" stroke="#5B6785" stroke-width="2" stroke-dasharray="7 7"/>');
+      s.push('<text class="axis" x="0" y="' + f1(yl + 4) + '">₪' + (Math.round(LIMIT / 100) / 10) + 'k</text>');
+      s.push('<rect x="' + (g.axisW + 8) + '" y="' + f1(yl - 26) + '" width="' + (g.mob ? 176 : 196) + '" height="20" rx="6" fill="#fff"/>');
+      s.push('<text class="lim-lbl" x="' + (g.axisW + 14) + '" y="' + f1(yl - 11) + '">Overdraft limit ' + money(LIMIT) + '</text>');
+      var pod = M.map(function (m, i) { return [g.cx(i), yOf(m.od, lo, hi)]; });
+      var base = f1(yOf(0, lo, hi));
+      s.push('<path class="' + (anim ? 'fade' : '') + '" d="M' + pod.map(pt).join('L') + 'L' + f1(pod[5][0]) + ' ' + base + 'L' + f1(pod[0][0]) + ' ' + base + 'Z" fill="url(#odfill)"/>');
+      s.push('<path class="' + (anim ? 'draw' : '') + '" pathLength="1" d="M' + pod.map(pt).join('L') + '" stroke="#0064E0" stroke-width="3"/>');
+      s.push('<g class="' + (anim ? 'pop' : '') + '" fill="#fff" stroke="#0064E0" stroke-width="2.5">' +
+        pod.map(function (p) { return '<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="5"/>'; }).join('') + '</g>');
+    }
+    /* October: not added yet. Desktop = dashed column with a plus bubble; mobile = narrow stub */
+    var gx = right, gw = g.ghostW, mid = (g.top + g.bot) / 2;
+    if (OCT) { /* A01: October is a real month now – no ghost column */ }
+    else if (!g.mob) {
+      s.push('<rect x="' + f1(gx + 10) + '" y="' + g.top + '" width="' + f1(gw - 20) + '" height="' + (g.bot - g.top) + '" rx="16" fill="#FAFBFD" stroke="#B9CCEA" stroke-width="2" stroke-dasharray="2 7"/>');
+      s.push('<g class="bub-float"><circle cx="' + f1(gx + gw / 2) + '" cy="' + f1(mid) + '" r="20" fill="#fff" stroke="#8DB8F2" stroke-width="2.5"/>' +
+        '<path d="M' + f1(gx + gw / 2 - 12) + ' ' + f1(mid - 7) + 'a12 12 0 0 1 6-6" stroke="#C9DCF8" stroke-width="3"/>' +
+        '<path d="M' + f1(gx + gw / 2) + ' ' + f1(mid - 8) + 'v16M' + f1(gx + gw / 2 - 8) + ' ' + f1(mid) + 'h16" stroke="#0064E0" stroke-width="2.5"/></g>');
+    } else {
+      s.push('<rect x="' + f1(gx + 5) + '" y="' + g.top + '" width="' + f1(gw - 6) + '" height="' + (g.bot - g.top) + '" rx="10" fill="#FAFBFD" stroke="#B9CCEA" stroke-width="2" stroke-dasharray="2 6"/>');
+      s.push('<path d="M' + f1(gx + 2 + gw / 2) + ' ' + f1(mid - 6) + 'v12M' + f1(gx + 2 + gw / 2 - 6) + ' ' + f1(mid) + 'h12" stroke="#0064E0" stroke-width="2.5"/>');
+    }
+    s.push('</svg>');
+    svgBox.innerHTML = s.join('');
+    firstDraw = false;
+    placeOverlay();
+    renderLabels();
+  }
+
+  /* month buttons + labels sit on the same columns as the drawing */
+  M.forEach(function (m, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'mbtn';
+    var gap = m.inc - m.out;
+    b.setAttribute('aria-label', m.name + ': in ' + money(m.inc) + ', out ' + money(m.out) + ', ' +
+      (gap < 0 ? 'short by ' : 'left ') + money(gap) + '. Overdraft at month end ' + money(m.od) + '. Select this month.');
+    b.addEventListener('click', function () { setMonth(i, true); });
+    b.addEventListener('mouseenter', function () { showReadout(i); });
+    b.addEventListener('focus', function () { showReadout(i); });
+    b.addEventListener('mouseleave', function () { showReadout(sel); });
+    b.addEventListener('blur', function () { showReadout(sel); });
+    mbtns.appendChild(b);
+    mlabels.appendChild(document.createElement('span'));
+  });
+  if (!OCT) {
+    var ghost = document.createElement('a');
+    ghost.className = 'mbtn ghost'; ghost.href = 'statement-upload.html?from=overview';
+    ghost.setAttribute('aria-label', 'October 2026: not added yet. Add a statement.');
+    mbtns.appendChild(ghost);
+    var gl = document.createElement('span');
+    mlabels.appendChild(gl);
+  }
+
+  function placeOverlay() {
+    var g = G, btns = $$('.mbtn', mbtns), spans = $$(':scope > span', mlabels);
+    for (var i = 0; i < btns.length; i++) {
+      var left = i < 6 ? g.axisW + g.cw * i : g.axisW + g.cw * 6, w = i < 6 ? g.cw : g.ghostW;
+      btns[i].style.left = left + 'px'; btns[i].style.width = w + 'px';
+      if (i === 6 && g.mob) { spans[i].style.left = (left - 2) + 'px'; spans[i].style.width = (w + 4) + 'px'; }
+      else { spans[i].style.left = left + 'px'; spans[i].style.width = w + 'px'; }
+    }
+  }
+
+  function renderLabels() {
+    var spans = $$(':scope > span', mlabels), mob = G && G.mob;
+    M.forEach(function (m, i) {
+      var gap = m.inc - m.out, val = view === 'io' ? gap : m.od;
+      spans[i].className = i === sel ? 'sel' : '';
+      spans[i].innerHTML = '<b>' + m.s + '</b><span class="v">' + (mob ? compact(val) : (view === 'io' ? signed(val) : money(val))) + '</span>';
+    });
+    /* A12/B15: at 13px "+ Oct" (≈37px) touched Sep's value in the 34px stub column; the stub
+       already draws the plus, so the label is the month name only */
+    if (spans[6]) spans[6].innerHTML = mob ? '<span class="ghostlbl">Oct</span>' : '<b>Oct</b><span class="ghostlbl">Not added yet</span>';
+  }
+
+  function showReadout(i) {
+    var m = M[i], gap = m.inc - m.out;
+    readout.innerHTML = view === 'io'
+      ? '<b>' + m.name + '</b><span><i class="k-in"></i>Money in <span class="v">' + money(m.inc) + '</span></span>' +
+        '<span><i class="k-out"></i>Money out <span class="v">' + money(m.out) + '</span></span>' +
+        '<span>' + (gap < 0 ? 'Short by' : 'Left') + ' <span class="v">' + money(gap) + '</span></span>'
+      : '<b>' + m.name + '</b><span><i class="k-od"></i>Overdraft <span class="v">' + money(m.od) + '</span></span>' +
+        '<span>Limit <span class="v">' + money(LIMIT) + '</span></span>';
+  }
+
+  var rz = 0;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(function () { if (!frame.offsetParent) return; if (Math.round(frame.clientWidth) !== G.W) draw(); });
+  });
+
+  /* ---------------- table view ---------------- */
+  var tableBox = $('[data-table]');
+  function renderTable() {
+    var rows = M.map(function (m, i) {
+      var gap = m.inc - m.out;
+      return '<tr' + (i === sel ? ' class="sel" aria-current="true"' : '') + '><td>' + m.s + ' 2026</td><td>' + money(m.inc) +
+        '</td><td>' + money(m.out) + '</td><td>' + signed(gap) + (gap < 0 ? ' short' : ' left') +
+        '</td><td>' + money(m.od) + '</td></tr>';
+    }).join('');
+    tableBox.innerHTML = '<div style="overflow-x:auto"><table class="dtable"><caption class="sr-only">The last 6 months, ' + V.windowLong + '</caption>' +
+      '<thead><tr><th scope="col">Month</th><th scope="col">Money in</th><th scope="col">Money out</th><th scope="col">Left / short</th><th scope="col">Overdraft at month end</th></tr></thead><tbody>' +
+      rows + '</tbody></table></div>';
+  }
+  var tglBtn = $('[data-table-toggle]'), chartArea = $('[data-chart-area]');
+  tglBtn.addEventListener('click', function () {
+    var on = tglBtn.getAttribute('aria-pressed') !== 'true';
+    tglBtn.setAttribute('aria-pressed', on);
+    $('span', tglBtn).textContent = on ? 'Show as chart' : 'Show as table';
+    chartArea.hidden = on;
+    tableBox.hidden = !on;
+    if (on) renderTable(); else draw();
+  });
+
+  /* ---------------- tabs ---------------- */
+  var tabs = $$('[role="tab"]');
+  function setView(v) {
+    view = v;
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === v;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    });
+    $('#trend-panel').setAttribute('aria-labelledby', 'tab-' + v);
+    $$('[data-legend]').forEach(function (l) { l.hidden = l.dataset.legend !== v; });
+    if (!chartArea.hidden) draw();
+    showReadout(sel);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { setView(t.dataset.tab); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        n.focus(); setView(n.dataset.tab); e.preventDefault();
+      }
+    });
+  });
+
+  /* ---------------- month selector ---------------- */
+  var live = $('[data-live]');
+  $$('[data-list] ul').forEach(function (ul) {
+    M.forEach(function (m, i) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.textContent = m.name;
+      b.addEventListener('click', function () { setMonth(i, true); closeList(); listBtn.focus(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  });
+  var listBtn = $('[data-list-btn]'), list = $('[data-list]');
+  function closeList() { list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); }
+  listBtn.addEventListener('click', function () {
+    var open = list.hidden; list.hidden = !open; listBtn.setAttribute('aria-expanded', open);
+    if (open) { var cur = $('button[aria-current="true"]', list); if (cur) cur.focus(); }
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('[data-ms]')) closeList(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !list.hidden) { closeList(); listBtn.focus(); } });
+  $$('[data-prev]').forEach(function (b) { b.addEventListener('click', function () { if (sel > 0) setMonth(sel - 1, true); }); });
+  $$('[data-next]').forEach(function (b) { b.addEventListener('click', function () { if (sel < M.length - 1) setMonth(sel + 1, true); }); });
+
+  function share(r) { return r < 0.4 ? 'About a third' : r <= 0.6 ? 'About half' : 'About two thirds'; }
+
+  function setMonth(i, announce) {
+    sel = i; var m = M[i], gap = m.inc - m.out;
+    $$('[data-name]').forEach(function (e) { e.textContent = m.name; });
+    $$('[data-name-short]').forEach(function (e) { e.textContent = m.s + ' 2026'; });
+    listBtn.setAttribute('aria-label', 'Choose a month, ' + m.name + ' selected');
+    $$('[data-prev]').forEach(function (b) {
+      if (i === 0) { b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-label', 'No earlier month on file'); }
+      else { b.removeAttribute('aria-disabled'); b.setAttribute('aria-label', 'Previous month: ' + M[i - 1].name); }
+    });
+    $$('[data-next]').forEach(function (b) {
+      if (i === M.length - 1) { b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-label', 'No later month yet'); }
+      else { b.removeAttribute('aria-disabled'); b.setAttribute('aria-label', 'Next month: ' + M[i + 1].name); }
+    });
+    $$('[data-list] button').forEach(function (b, k) { b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+
+    /* block 1 */
+    $('[data-month-h]').textContent = 'How ' + m.mon + ' went';
+    [['inc', m.inc], ['out', m.out], ['gap', Math.abs(gap)]].forEach(function (p) {
+      var el = $('[data-k="' + p[0] + '"]'); el.dataset.value = p[1]; el.textContent = money(p[1]);
+      var sr = $('[data-sr="' + p[0] + '"]'); if (sr) sr.textContent = money(p[1]);
+    });
+    $('[data-left-label]').textContent = gap < 0 ? 'Short by' : 'Left';
+    $('[data-sr-gap]').textContent = (gap < 0 ? 'Short by ' : 'Left ') + money(gap) + ' shekels this month';
+    /* NOA ROUND 2026-11-22 (B16): the month's gap and the 6-month average, both named */
+    /* SCORECARD ROUND 2026-12-01 (A19, A28): "Average monthly gap ({window}): −₪X" */
+    /* PO REVIEW 2026-12-17 (#5): month gap dropped here (it's the KPI); the average stays */
+    /* STAGE 4: live average (finance §3.1 D1); C1 label + note once Household edits exist (content §5) */
+    var lab = V.changes.labels, gR = BR.calc.round0(V.gap);
+    /* FIX ROUND 1 · NOA-01: the live number gets its own name; "as recorded" stays on the trend tab only */
+    var gTxt = gR < 0 ? '−' + money(gR) : 'none · ' + money(gR) + ' left a month on average';
+    $('[data-pattern]').textContent = lab ? 'Expected monthly gap from now on: ' + gTxt + ' (based on ' + WIN + ')' : 'Average monthly gap (' + WIN + '): ' + gTxt;
+    var c1 = $('[data-c1-note]'); c1.hidden = !lab; c1.textContent = lab ? m.mon + ' shows what happened. Your changes count from now on.' : '';
+    /* PO REVIEW 2026-12-17 (#3): Money in → income details (same target as household.html's Income card) */
+    $('[data-in-link]').setAttribute('aria-label', 'Money in in ' + m.mon + ': ' + money(m.inc) + '. See income.');
+    /* A20: Money out → Spending, same month */
+    var outLink = $('[data-out-link]');
+    outLink.setAttribute('href', 'spending.html?month=' + m.k);
+    outLink.setAttribute('aria-label', 'Money out in ' + m.mon + ': ' + money(m.out) + '. See Spending.');
+
+    /* block 4: selected column + its hatch slide together */
+    if (G) $$('[data-hl]').forEach(function (r) { r.setAttribute('x', f1(G.axisW + G.cw * i)); });
+    $$('.mbtn', mbtns).forEach(function (b, k) { if (k < M.length) b.setAttribute('aria-pressed', k === i); });
+    if (G) renderLabels();
+    showReadout(i);
+    if (!tableBox.hidden) renderTable();
+
+    /* block 6 */
+    $('[data-month-only]').textContent = m.mon;
+    var keys = Object.keys(LABELS).filter(function (k) { return m.cat[k] > 0; });
+    keys.sort(function (a, b) { return m.cat[b] - m.cat[a]; });   /* stable: ties keep list order */
+    var top = keys.slice(0, 6), max = m.cat[top[0]];
+    var mk = m.k;   /* 2026-04 … 2026-09, or 2026-05 … 2026-10 with ?added=oct */
+    $('[data-cat-note]').hidden = !(m.unres > 0);   /* FIN-S6 */
+    $('[data-cats]').innerHTML = top.map(function (k) {
+      var v = m.cat[k], sh = Math.round(v / m.out * 100);
+      var note = k === 'debt' ? 'Includes ' + money(m.odi) + ' overdraft interest charged in ' + m.mon + '.' : '';
+      return '<li><a class="cat" href="spending.html?category=' + k + '&amp;month=' + mk + '" aria-label="' + LABELS[k] + ': ' + money(v) + ', ' + sh + '% of money out.' + (note ? ' ' + note : '') + ' See transactions.">' +
+        '<span class="cat-name">' + LABELS[k].replace('&', '&amp;') + '</span><span class="cat-bar"><b style="--w:' + (v / max * 100).toFixed(1) + '%"></b></span>' +
+        '<span class="cat-amt">' + money(v) + '</span><span class="cat-share">' + sh + '%</span>' +
+        (note ? '<span class="cat-note">' + note + '</span>' : '') + '</a></li>';
+    }).join('');
+
+    /* block 6 foot: the fixed/flexible line (OV-07) */
+    /* SCORECARD ROUND 2026-12-01 (A28): "interest-free installments"; (A20) → Spending's Fixed & committed view */
+    $('[data-ff-s1]').textContent = share(m.fixed / m.out) + ' of ' + m.mon + "'s money out was fixed or committed: bills, debt payments and interest-free installments.";   /* B18 */
+    /* PO REVIEW 2026-12-17 (#6): each label + amount stays together (no "Flexible / ₪14,020" orphan) */
+    (function (el) {
+      el.textContent = '';
+      var a = document.createElement('span'); a.className = 'pair'; a.textContent = 'Fixed & committed ' + money(m.fixed);
+      var b = document.createElement('span'); b.className = 'pair'; b.textContent = 'Flexible ' + money(m.flex);
+      el.appendChild(a); el.appendChild(document.createTextNode(' · ')); el.appendChild(b);
+    })($('[data-ff-s2]'));
+    $('[data-ff]').setAttribute('href', 'spending.html?month=' + mk + '&view=fixed');
+
+    if (announce) live.textContent = 'Showing ' + m.name;
+  }
+
+  /* ---------------- info toggletip ---------------- */
+  $$('[data-tt]').forEach(function (b) {
+    var tt = document.getElementById(b.getAttribute('aria-controls'));
+    b.addEventListener('click', function () {
+      var open = !tt.classList.contains('open');
+      tt.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { tt.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.tt-wrap')) { tt.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+    });
+  });
+
+  /* PO REVIEW 2026-12-17 (#2): nudge dismiss removed – the nudge is not dismissable */
+
+  /* NOA ROUND 2026-11-22 (A01): tab sparklines follow the window shown (same scale as before) */
+  (function sparks() {
+    var X = function (i) { return f1(8 + 21.6 * i); };
+    var line = function (key, yf) { return 'M' + M.map(function (m, i) { return X(i) + ' ' + f1(yf(m[key])); }).join(' '); };
+    var yIo = function (v) { return 125 - v * 0.00425; }, yOd = function (v) { return 40.04 - v * 0.0017024; };
+    var last = M[M.length - 1], set = function (s, a, v) { var e = $(s); if (e) e.setAttribute(a, v); };
+    set('[data-spark="out"]', 'd', line('out', yIo));
+    set('[data-spark="in"]', 'd', line('inc', yIo));
+    set('[data-spark-end="out"]', 'y', f1(yIo(last.out) - 3.5));
+    set('[data-spark-end="in"]', 'cy', f1(yIo(last.inc)));
+    set('[data-spark="od"]', 'd', line('od', yOd));
+    set('[data-spark="odfill"]', 'd', line('od', yOd) + 'V40H8Z');
+    set('[data-spark-end="od"]', 'cy', f1(yOd(last.od)));
+    if (LIMIT !== 20000) set('[data-spark="limit"]', 'd', 'M2 ' + f1(Math.max(2, Math.min(40, yOd(LIMIT)))) + 'h124');   /* STAGE 4 C5 */
+  })();
+
+  draw();
+  setMonth(M.length - 1, false);
+
+  /* NOA ROUND 2026-11-22 (A01): polite toast. Not focus-stealing, stays ≥ 6s
+     (8s, paused while hovered or focused), closable. Filled after load so the
+     status region announces it once.
+     SCORECARD ROUND 2026-12-01: only with toast=1 (see TOAST above). */
+  if (TOAST || RESET_TOAST) {
+    var region = $('[data-toast-region]'), toastTimer = 0, toastHold = false;
+    var hideToast = function () { region.innerHTML = ''; };
+    var armToast = function () { clearTimeout(toastTimer); toastTimer = setTimeout(function () { if (!toastHold) hideToast(); }, 8000); };
+    setTimeout(function () {
+      region.innerHTML = '<div class="toast">' +
+        '<span class="toast-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>' +
+        (TOAST ? '<p>October statement added<span class="sr-only">. Showing October 2026.</span></p>' : '<p>Started over. Your changes are cleared.</p>') +
+        '<button class="icon-btn" type="button" aria-label="Close" data-toast-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
+      var t = $('.toast', region);
+      $('[data-toast-close]', region).addEventListener('click', function () {
+        hideToast(); var mn = $('#main'); if (mn) mn.focus({ preventScroll: true });
+      });
+      t.addEventListener('mouseenter', function () { toastHold = true; });
+      t.addEventListener('mouseleave', function () { toastHold = false; armToast(); });
+      t.addEventListener('focusin', function () { toastHold = true; });
+      t.addEventListener('focusout', function () { toastHold = false; armToast(); });
+      armToast();
+    }, 400);
+  }
+
+  /* ---------------- count-up (once) + failsafe ---------------- */
+  var counters = $$('[data-count]');
+  function finalText(el) { var v = +el.dataset.value; return signed(v); }
+  if (motion) {
+    var t0 = null, dur = 1100;
+    counters.forEach(function (el) { el.textContent = signed(0); });
+    var step = function (ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      counters.forEach(function (el) { el.textContent = signed(+el.dataset.value * e); });
+      if (p < 1) requestAnimationFrame(step);
+    };
+    setTimeout(function () { requestAnimationFrame(step); }, 250);
+    setTimeout(function () {
+      counters.forEach(function (el) { el.textContent = finalText(el); });
+      root.classList.add('settled');
+    }, 3200);
+  }
+})();
+</script>
+
+<script>
+/* =====================================================================
+   FIX ROUND 2026-11-22 – shared shell behaviour (identical on every app screen)
+   1. Mobile menu sheet (X-02): focus trap, Esc / scrim close, focus returns.
+   2. Month/scope bar scrolls away on scroll-down, returns on scroll-up (X-03).
+   ===================================================================== */
+(function () {
+  /* NOA ROUND 2026-11-22 (A03/B21): "Signed in as {name}" – the name typed on sign-up, default "Noa" */
+  var userName = 'Noa';
+  try { var stored = sessionStorage.getItem('br-name'); if (stored && stored.trim()) userName = stored.trim(); } catch (e) {}
+  Array.prototype.forEach.call(document.querySelectorAll('[data-user-name]'), function (el) { el.textContent = userName; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-user-av]'), function (el) { el.textContent = userName.charAt(0).toUpperCase(); });
+
+  /* STAGE 4 (decision #1): the October state lives in the shared state now (assets/js/state.js), so the
+     old "carry added=oct on every link" rewrite is gone. Old links with ?added=oct still turn it on. */
+
+  /* SCORECARD ROUND 2026-12-01 (D22): "Show other states" – a review-only control, only with ?states */
+  (function refStates() {
+    var refBtn = document.querySelector('[data-ref-toggle]'), ref = document.getElementById('ref-states');
+    if (!refBtn || !ref) return;
+    if (!/[?&]states\b/.test(location.search)) { refBtn.remove(); return; }
+    refBtn.hidden = false;
+    document.body.classList.add('has-states');   /* PO REVIEW 2026-12-17 (#13): page gets bottom room for the pill */
+    refBtn.addEventListener('click', function () {
+      var show = ref.hidden;
+      ref.hidden = !show;
+      refBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+      refBtn.querySelector('span').textContent = show ? 'Hide other states' : 'Show other states';
+      if (show) {
+        ref.scrollIntoView({ behavior: document.documentElement.classList.contains('motion') ? 'smooth' : 'auto', block: 'start' });
+        document.getElementById('ref-h').focus({ preventScroll: true });
+      }
+    });
+  })();
+
+  var btn = document.querySelector('[data-menu-btn]'), sheet = document.querySelector('[data-sheet]'),
+      scrim = document.querySelector('[data-sheet-scrim]');
+  if (btn && sheet && scrim) {
+    var closeBtn = sheet.querySelector('[data-sheet-close]'), returnTo = null;
+    var focusables = function () {
+      return Array.prototype.slice.call(sheet.querySelectorAll('a[href], button:not([disabled])'));
+    };
+    var open = function () {
+      returnTo = document.activeElement;
+      sheet.hidden = false; scrim.hidden = false;
+      sheet.classList.remove('enter'); void sheet.offsetWidth; sheet.classList.add('enter');
+      btn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('sheet-open');
+      closeBtn.focus();
+    };
+    var close = function (restore) {
+      if (sheet.hidden) return;
+      sheet.hidden = true; scrim.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('sheet-open');
+      if (restore !== false) (returnTo && document.contains(returnTo) ? returnTo : btn).focus();
+    };
+    btn.addEventListener('click', open);
+    closeBtn.addEventListener('click', function () { close(); });
+    scrim.addEventListener('click', function () { close(); });
+    sheet.addEventListener('click', function (e) { if (e.target.closest('a[href]')) close(false); });
+    document.addEventListener('keydown', function (e) {
+      if (sheet.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.key === 'Tab') {
+        var f = focusables(), first = f[0], last = f[f.length - 1];
+        if (!sheet.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+        else if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+        else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+      }
+    }, true);
+    window.matchMedia('(max-width: 860px)').addEventListener('change', function (e) { if (!e.matches) close(false); });
+  }
+
+  var bar = document.querySelector('[data-monthbar]');
+  if (bar) {
+    var mq = window.matchMedia('(max-width: 860px)'), lastY = window.pageYOffset, ticking = false;
+    var update = function () {
+      ticking = false;
+      var y = window.pageYOffset;
+      if (!mq.matches || y < 80) bar.classList.remove('is-away');
+      else if (y > lastY + 6) bar.classList.add('is-away');
+      else if (y < lastY - 6) bar.classList.remove('is-away');
+      if (Math.abs(y - lastY) > 6 || y < 80) lastY = y;
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    /* keyboard focus moving into a hidden bar brings it back */
+    bar.addEventListener('focusin', function () { bar.classList.remove('is-away'); });
+  }
+})();
+</script>
+</body>
+</html>

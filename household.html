@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household details – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel sign only (U+20AA), after Figtree in the stack -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  /* Motion is opt-in: only when JS runs and the user hasn't asked for
+     reduced motion. Without this class everything renders in its final state. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+  }
+</script>
+<style>
+/* =====================================================================
+   TOKENS – copied 1:1 from overview.html (Cobalt v2)
+   ===================================================================== */
+:root {
+  --background:        #F6F8FB;
+  --card:              #FFFFFF;
+  --border:            #E4E9F2;
+  --border-strong:     #CED7E6;
+  --muted:             #F1F5FB;
+
+  --foreground:        #0B1230;
+  --text:              #2B3550;
+  --muted-foreground:  #5B6785;
+
+  --primary:           #0064E0;
+  --primary-hover:     #0457CB;
+  --primary-deep:      #0049B0;
+  --primary-foreground:#FFFFFF;
+  --primary-tint:      #EBF3FE;
+  --primary-tint-2:    #D4E5FC;
+  --primary-mid:       #8DB8F2;
+  --ring:              #1876F2;
+
+  --attention:         #F2A918;
+  --attention-soft:    #F7D58A;
+  --attention-ink:     #8A5A00;
+  --attention-tint:    #FDF1D6;
+
+  --chart-in:          var(--primary);
+  --chart-out:         #1E2A55;
+  --chart-grid:        #EBEFF6;
+  --chart-limit:       #5B6785;
+
+  --font: "Figtree", "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px;
+  --text-xl: 20px; --text-2xl: 28px; --text-kpi: 40px;
+
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-pill: 100px;
+  --shadow-card: 0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop: 0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  --sidebar-w: 248px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+.nw { white-space: nowrap; }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 10px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 50;
+  background: var(--foreground); color: #fff; padding: 12px 18px;
+  border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+/* =====================================================================
+   SHELL – identical to overview.html
+   ===================================================================== */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: var(--s-6);
+  padding: var(--s-6) var(--s-4);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 var(--s-3);
+  color: var(--foreground); text-decoration: none;
+  font-weight: 700; font-size: 18px; letter-spacing: -0.01em;
+}
+.logo-mark { position: relative; flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary); }
+.logo-mark::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); top: 3px; right: 3px; }
+.nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px;
+  color: var(--text); text-decoration: none;
+  font-size: 15px; font-weight: 600;
+  transition: background-color .15s;
+}
+.nav a svg { flex: 0 0 22px; color: var(--muted-foreground); }
+.nav a:hover { background: var(--muted); }
+.nav a[aria-current="page"] { background: var(--primary-tint); color: var(--primary-deep); }
+.nav a[aria-current="page"] svg { color: var(--primary); }
+.rail-action { padding: 0 var(--s-1); }
+.rail-action .btn { width: 100%; }
+.signed {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 var(--s-3);
+  font-size: 13px; font-weight: 600; color: var(--muted-foreground);
+}
+.signed .av {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary-tint); color: var(--primary-deep); font-size: 12px; font-weight: 800;
+}
+.signed b { color: var(--foreground); font-weight: 700; overflow-wrap: anywhere; }
+.signed > span:last-child { min-width: 0; }
+.side-foot { margin-top: auto; display: grid; gap: 2px; padding-top: var(--s-4); border-top: 1px solid var(--border); }
+.side-foot a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-decoration: none;
+}
+.side-foot a:hover { background: var(--muted); color: var(--foreground); }
+.topbar, .tabbar { display: none; }
+
+/* =====================================================================
+   PAGE – header (eyebrow + h1 + lines). No header action on this screen:
+   the rail holds the global action, the Card statements card the in-context one
+   (PO REVIEW 2026-12-17: the cobalt next-step card was removed).
+   ===================================================================== */
+main { padding: var(--s-8) var(--s-10) var(--s-12); }
+.page { max-width: 1160px; margin: 0 auto; }
+.page-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-6);
+  margin-bottom: var(--s-6);
+}
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--primary); letter-spacing: .01em; }
+h1 { margin-top: 2px; font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1.2; }
+/* HH-12: wider measure + balanced wrap, so no orphan word */
+.intro { margin-top: 6px; font-size: 16px; color: var(--text); max-width: 48em; text-wrap: balance; }
+.basis { display: flex; align-items: center; gap: 8px; margin-top: var(--s-2); font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+.basis svg { flex: 0 0 auto; color: var(--primary); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius-pill); border: 0; cursor: pointer;
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, transform .15s var(--ease), box-shadow .15s;
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-soft { background: var(--primary-tint); color: var(--primary-deep); }
+.btn-soft:hover { background: var(--primary-tint-2); }
+.btn-white { background: #fff; color: var(--foreground); box-shadow: 0 8px 20px -10px rgba(0,20,70,.6); }
+.btn-white:hover { transform: translateY(-1px); }
+.link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; font-weight: 700; color: var(--primary); text-decoration: none;
+}
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer;
+}
+.icon-btn:hover { background: var(--muted); color: var(--foreground); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--s-6);
+  min-width: 0;
+}
+h2 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); line-height: 1.3; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.dia { display: inline-block; width: 9px; height: 9px; background: var(--attention); border-radius: 2px; transform: rotate(45deg); flex: 0 0 auto; }
+.updated { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--primary-tint); color: var(--primary-deep); font-size: 13px; font-weight: 700; }
+.updated::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.d-ico { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 13px; background: var(--muted); color: var(--chart-out); }
+
+/* PO REVIEW 2026-12-17 · Household hub: the cobalt "October isn't added yet" card and its
+   calm-line twin are gone (they repeated Overview). The Card statements card holds the Add action. */
+
+/* HH-08 · One status line instead of eight "Filled" labels */
+.status-line { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s-8); font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+.status-line svg { flex: 0 0 auto; color: var(--primary); }
+
+/* =====================================================================
+   HOUSEHOLD HUB
+   ===================================================================== */
+.chapters { display: grid; gap: var(--s-10); }
+
+/* Chapter header: h2 + hairline. HH-07: no numbered bubble, it read like a
+   wizard on an edit hub; the chapter names carry the onboarding model. */
+.ch-head { display: flex; align-items: center; gap: 14px; margin-bottom: var(--s-4); }
+.ch-head::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--border); }
+/* NOA ROUND 2026-11-22 · B19: chapter caption under "Your debts" */
+.ch-cap { margin: -6px 0 var(--s-4); font-size: 14px; font-weight: 500; color: var(--muted-foreground); max-width: 52em; }
+/* NOA ROUND 2026-11-22 · A08: "Check it" panel for a "Not sure" installment (design reference) */
+.chk { margin-top: var(--s-4); padding: var(--s-5); }
+.chk h3 { font-size: 16px; font-weight: 700; color: var(--foreground); }
+.chk .hint { margin-top: 6px; font-size: 14px; color: var(--text); max-width: 44em; }
+.chk-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s-3); border: 0; padding: 0; }
+.chk-opts label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: #fff; font-size: 15px; font-weight: 600; color: var(--foreground); cursor: pointer; }
+.chk-opts input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.chk-opts label:focus-within { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+.ch-grid { display: grid; gap: var(--s-4); }
+.ch-grid.g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.ch-grid.g12 { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
+.ch-grid.g4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+
+/* Section card. The whole card is the link (name + status as the accessible
+   name). Anatomy: icon tile · (status, only when not Filled) · title ·
+   summary lines · Edit bottom-left (HH-04: same spot on every card). */
+.sec {
+  position: relative; display: flex; flex-direction: column; gap: 4px;
+  min-height: 176px; text-decoration: none; color: var(--foreground);
+  transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+.sec:hover { border-color: var(--border-strong); box-shadow: 0 1px 2px rgba(11,18,48,.04), 0 8px 20px -14px rgba(11,18,48,.25); }
+.sec:focus-visible { outline-offset: 2px; border-radius: var(--radius-card); }
+.sec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: var(--s-3); }
+.sec-chev { display: none; }
+.sec-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.sec-sum { font-size: 14px; font-weight: 500; color: var(--muted-foreground); line-height: 1.5; }
+.sec-sum b { font-size: 16px; font-weight: 700; color: var(--foreground); letter-spacing: -0.01em; }
+.sec-sum .sep { margin: 0 6px; color: #A9B3C8; }
+/* QA 2026-12-17: the "·" separators sit between spans with no spaces, which left no line-break opportunity
+   ("₪6,291 a month" ran out of the card on mobile). A zero-width space after the dot allows a break there,
+   so a wrapped line never starts with "·". Changes nothing where the line already fits. */
+.sec-sum .sep::after, .st-val .sep::after { content: "\200B"; }
+/* HH-01 · Summaries as designed lines: line 1 the amount, line 2 the monthly figure */
+.sl { display: block; }
+.sl::first-letter { text-transform: uppercase; }
+.sec-edit {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  margin-top: auto; padding-top: var(--s-3);
+  font-size: 14px; font-weight: 700; color: var(--primary); text-decoration: none;
+}
+.sec:hover .sec-edit span, a.sec-edit:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Status label – only shown when it isn't Filled. Always a word; the icon
+   only supports it. Only Needs a look is amber (amber diet: no amber border). */
+.status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.st-skipped, .st-optional, .st-new { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--muted); color: var(--muted-foreground); }
+.st-look { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--attention-tint); color: var(--attention-ink); }
+/* needs-a-look helper: neutral surface, the diamond is the one amber mark besides the chip */
+.sec-help { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--muted); font-size: 13px; font-weight: 600; color: var(--text); }
+.sec-help .dia { margin-top: 5px; }
+.sec.new { border: 2px dashed #C9D6EC; background: #FAFBFD; box-shadow: none; }
+/* PO REVIEW 2026-12-17 · Clean hub: every card = title + ONE summary line + Edit.
+   "Largest three" (Fixed expenses) and the statements matrix (cards × months) are removed:
+   they repeated Spending/Overview. */
+
+/* ---------- Card statements (special card: Edit + Add a statement) ---------- */
+.stm-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 176px; }
+.stm-card .sec-title { margin: 0; }
+.stm-card .sec-top .updated { white-space: nowrap; }
+.stm-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: auto; padding-top: var(--s-3); }
+.stm-actions .sec-edit { margin-top: 0; padding-top: 0; min-height: 44px; }
+.stm-add { position: relative; z-index: 1; min-height: 44px; padding: 0 18px; font-size: 14px; }
+
+/* ---------- Short-term debt: one card, two one-line sub-rows (Loans, Overdraft & card credit),
+   each its own Edit target (step 6 / step 7) ---------- */
+.stg { display: flex; flex-direction: column; gap: 4px; min-height: 176px; }
+.stg .sec-title { margin: 0; }
+.st-rows { list-style: none; margin: var(--s-3) 0 0; padding: 0; }
+.st-rows li { border-top: 1px solid var(--border); }
+.st-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; text-decoration: none; color: var(--foreground); }
+.st-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.st-name { font-size: 15px; font-weight: 700; color: var(--foreground); }
+.st-val { font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.st-val b { font-weight: 700; color: var(--foreground); }
+.st-val .sep { margin: 0 6px; color: #A9B3C8; }
+.st-edit { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 14px; font-weight: 700; color: var(--primary); }
+.st-row:hover .st-edit span { text-decoration: underline; text-underline-offset: 4px; }
+.st-row .status { margin-left: 4px; }
+
+/* ---------- Footer (CS-06/FX-03: disclaimer only – PO REVIEW 2026-12-17 removed "Talk to a person (free)") ---------- */
+.foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px;
+  margin-top: var(--s-10); padding-top: var(--s-5); border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--muted-foreground);
+}
+.foot p + p { margin-top: 2px; }
+.ref-toggle[hidden] { display: none; } /* NOA ROUND 2026-11-22 · B06 */
+.chk-opts { min-width: 0; }
+
+/* =====================================================================
+   STATES – design reference block, behind the "Show other states" toggle
+   ===================================================================== */
+.ref { margin-top: var(--s-12); padding: var(--s-7); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); }
+.ref[hidden] { display: none; }
+.ref:focus { outline: none; }
+.ref-eb { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
+.ref > h2 { margin-top: 4px; }
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s-6); margin-top: var(--s-5); }
+.ref-item.wide { grid-column: 1 / -1; }
+.ref-item > h3 { margin-bottom: var(--s-3); font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.ref-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s-4); }
+.ref-row.r3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+/* QA 2026-12-17: desktop bottom-right 24px; while ?states is on, main gets extra bottom room so the pill never covers content */
+.has-states main { padding-bottom: calc(var(--s-12) + 72px); }
+.ref-toggle {
+  position: fixed; right: 24px; bottom: 24px; z-index: 35;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-pill);
+  background: rgba(255,255,255,.95); color: var(--muted-foreground); box-shadow: var(--shadow-pop);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.ref-toggle:hover { color: var(--foreground); border-color: var(--muted-foreground); }
+.ref-toggle[aria-expanded="true"] { background: var(--foreground); border: 1px solid var(--foreground); color: #fff; }
+
+/* Attention strip. One row per item as a grid (HH-05): icon | text | action,
+   on every width. Only "needs a look" carries amber + the diamond. */
+.attn { padding: var(--s-5) var(--s-6); background: linear-gradient(90deg, var(--primary-tint) 0%, #F7FAFF 40%, #fff 100%); }
+.attn h2 { font-size: 17px; letter-spacing: -0.01em; }
+.attn ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; }
+.attn li { display: grid; grid-template-columns: 18px minmax(0,1fr) auto; align-items: center; gap: 12px; min-height: 48px; }
+.attn li + li { border-top: 1px solid var(--border); }
+.attn li > span:first-child { display: grid; place-items: center; }
+.attn .txt { font-size: 15px; font-weight: 600; color: var(--foreground); line-height: 1.35; }
+.attn .txt em { font-style: normal; font-weight: 500; color: var(--muted-foreground); }
+.attn .txt em.look { color: var(--attention-ink); font-weight: 700; }
+.attn .link { font-size: 14px; padding: 0 8px; }
+.ring-dash { width: 14px; height: 14px; border-radius: 50%; border: 2px dashed var(--muted-foreground); }
+.ring-open { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #A9B3C8; }
+
+.sk { display: block; border-radius: 10px; background: linear-gradient(90deg, #EEF2F8 0%, #F6F8FC 50%, #EEF2F8 100%); background-size: 200% 100%; }
+.motion .sk { animation: sh 1.4s linear infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+.sk-card { display: grid; gap: 10px; padding: var(--s-5); border: 1px solid var(--border); border-radius: var(--radius-card); background: #fff; }
+
+.empty { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: var(--s-6); align-items: center; padding: var(--s-6); border: 2px dashed #C9D6EC; border-radius: var(--radius-card); background: #FAFBFD; }
+.empty-art { width: 150px; height: 112px; }
+.empty p { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+
+.toast-demo {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 4px 16px 4px 12px;
+  background: var(--foreground); color: #fff; border-radius: 16px; box-shadow: var(--shadow-pop);
+  font-size: 15px; font-weight: 600;
+}
+
+/* =====================================================================
+   NEW · Mobile menu sheet (X-02) – shared with every app-shell screen
+   ===================================================================== */
+.msheet-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(11,18,48,.42); }
+.msheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-height: 85vh; overflow: auto;
+  padding: 8px var(--s-4) calc(var(--s-5) + env(safe-area-inset-bottom));
+  background: #fff; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: 0 -8px 40px -8px rgba(11,18,48,.35);
+}
+.msheet[hidden], .msheet-scrim[hidden] { display: none; }
+.msheet-grab { width: 40px; height: 4px; margin: 4px auto 6px; border-radius: 99px; background: var(--border-strong); }
+.msheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.msheet-head h2 { font-size: 17px; }
+.msheet .signed { padding: 0 var(--s-2); margin: 2px 0 8px; }
+.msheet ul { list-style: none; margin: 0; padding: 0; }
+.msheet li { border-top: 1px solid var(--border); }
+.msheet li a { display: flex; align-items: center; min-height: 52px; padding: 0 var(--s-2); border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--foreground); text-decoration: none; }
+.msheet li a:hover { background: var(--muted); }
+/* SCORECARD ROUND 2026-12-01 · One shell (D22): rail + sheet order and icons = overview.html */
+.side-foot a.help-item { gap: 10px; color: var(--foreground); }
+.side-foot a.help-item svg { flex: 0 0 auto; color: var(--primary); }
+.msheet ul { margin-top: var(--s-3); border-bottom: 1px solid var(--border); }
+.msheet li a { justify-content: space-between; gap: 12px; }
+.msheet li a .hi { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.msheet li a .hi svg { flex: 0 0 auto; color: var(--primary); }
+.msheet li a > svg { flex: 0 0 auto; color: #A9B3C8; }
+.msheet li.msheet-signed .signed { min-height: 52px; margin: 0; font-size: 15px; }
+
+/* =====================================================================
+   SCORECARD ROUND 2026-12-01 · A29/A17: October state + H6 debt groups
+   ===================================================================== */
+[data-oct-only][hidden], [data-sep-only][hidden], .updated[hidden] { display: none !important; }
+/* Toast: same component and timing as the Overview. Desktop: top centre of the
+   content. Mobile (A32): anchored to the top of the page content, above the
+   page title; it scrolls away with the page and never covers a card or the tab bar. */
+.toast-region {
+  position: fixed; z-index: 80; top: 20px;
+  left: calc(var(--sidebar-w) + (100% - var(--sidebar-w)) / 2); transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - var(--sidebar-w) - 48px);
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 6px 6px 14px; border-radius: 16px;
+  background: var(--foreground); color: #fff; box-shadow: var(--shadow-pop);
+  font-size: 15px; font-weight: 700;
+}
+.toast-ico { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--primary); }
+.toast p { min-width: 0; }
+.toast .icon-btn { color: #C9D3E6; }
+.toast .icon-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+.toast :focus-visible { outline-color: #fff; }
+.motion .toast { animation: toastin .3s var(--ease); }
+@keyframes toastin { from { opacity: 0; transform: translateY(-8px); } }
+/* H6 · Your debts: one structure per group (balance · monthly payment).
+   Row 1: Mortgage | Short-term debt (sub-heading + total, holding Loans and
+   Overdraft & card credit). Row 2: Interest-free installments (read-only, links
+   to Debts) | Missed payments (last). */
+/* PO REVIEW 2026-12-17 · Your debts = an even 2 × 2 grid of compact cards (.ch-grid.g2):
+   Mortgage | Short-term debt, Interest-free installments | Missed payments. */
+.st-notdebt { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--muted); color: var(--muted-foreground); }
+.motion .msheet:not([hidden]) { animation: sheet-up .25s var(--ease); }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: .6; } }
+
+/* =====================================================================
+   MOTION – opt-in (.motion), failsafe (.settled at 3.2s), reduced motion off
+   ===================================================================== */
+.motion .rise { opacity: 0; transform: translateY(10px); animation: rise .5s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.motion .pip { opacity: 0; transform: scale(.4); animation: pip .35s var(--ease) forwards; animation-delay: calc(.5s + var(--p, 0) * 55ms); }
+.motion .bub-float { animation: floaty 6s ease-in-out infinite alternate; }
+.motion .bub-float.b2 { animation-duration: 7.5s; animation-delay: -3s; }
+.settled .rise, .settled .pip { animation: none !important; opacity: 1 !important; transform: none !important; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes pip  { to { opacity: 1; transform: none; } }
+@keyframes floaty { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width: 1240px) {
+  :root { --sidebar-w: 220px; }
+  main { padding: var(--s-6) var(--s-6) var(--s-12); }
+  .ch-grid.g4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .ch-grid.g12 { grid-template-columns: 1fr; }
+}
+@media (max-width: 1180px) {
+  .ref-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .sidebar { display: none; }
+  body { padding-bottom: 76px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 60px; padding: 0 var(--s-4);
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .topbar .logo { padding: 0; font-size: 16px; }
+  .topbar .right { display: flex; align-items: center; gap: 4px; }
+  .topbar .btn { padding: 0 14px; font-size: 13px; }
+
+  .tabbar {
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    height: 68px; padding-bottom: env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--border);
+  }
+  .tabbar a {
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    font-size: 12px; font-weight: 700; color: var(--muted-foreground); text-decoration: none;
+  }
+  .tabbar a[aria-current="page"] { color: var(--primary-deep); }
+  .tabbar a[aria-current="page"] svg { color: var(--primary); }
+  .tabbar .pillbg { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 99px; }
+  .tabbar a[aria-current="page"] .pillbg { background: var(--primary-tint); }
+
+  main { padding: var(--s-5) var(--s-4) var(--s-8); }
+  .page-head { margin-bottom: var(--s-4); }
+  h1 { font-size: 24px; }
+  .intro { font-size: 15px; }
+  .basis { align-items: flex-start; font-size: 13px; }
+  .basis svg { margin-top: 1px; }
+
+  .status-line { margin: 0 0 var(--s-6); font-size: 13px; }
+
+  .chapters { gap: var(--s-7); }
+  .ch-head { margin-bottom: var(--s-3); }
+  .ch-head h2 { font-size: 18px; }
+
+  /* QA 2026-12-17 · ONE mobile card pattern for every hub card (.sec, Card statements, Short-term debt):
+     icon tile inline left of the title · status (only when not Filled) right of the title · summary line ·
+     a visible "Edit" bottom-left, same as desktop. No chevrons. Everything after the icon sits in one text
+     column, so a value line wraps inside the card instead of running into anything on the right. */
+  .ch-grid, .ch-grid.g2, .ch-grid.g12, .ch-grid.g4 { grid-template-columns: 1fr; gap: 8px; }
+  .card { padding: var(--s-4); border-radius: 18px; }
+  .sec, .stm-card, .stg {
+    display: grid; grid-template-columns: 40px minmax(0,1fr) auto;
+    grid-template-areas: "ico title status" "ico sum sum" "ico extra extra" "ico edit edit";
+    align-items: center; gap: 2px 12px; min-height: 0; padding: 14px var(--s-4);
+  }
+  .sec-top, .stm-card .sec-top, .stg .sec-top { display: contents; }
+  .sec-top .d-ico { grid-area: ico; align-self: start; width: 40px; height: 40px; flex-basis: 40px; }
+  .sec-top .status { grid-area: status; }
+  .sec-chev, .stm-card .sec-chev { display: none; }
+  .sec-title, .stm-card .sec-title, .stg .sec-title { grid-area: title; font-size: 16px; }
+  .sec-sum, .stm-card .sec-sum, .stg .sec-sum { grid-area: sum; font-size: 13px; }
+  .sec-sum b, .stm-card .sec-sum b, .stg .sec-sum b { font-size: 14px; }
+  .sl { display: inline; }
+  .sl::first-letter { text-transform: none; }
+  /* MAIN AGENT 2026-12-02: the dot ends the previous part, so a new line never starts with "·" */
+  .sl:not(:last-child)::after { content: "\00A0·\00A0\200B"; content: "\00A0·\00A0\200B" / ""; color: #A9B3C8; }
+  .sec-help { grid-area: extra; }
+  .sec .sec-edit { grid-area: edit; justify-self: start; display: inline-flex; margin-top: 0; padding-top: 6px; }
+
+  /* Card statements: "Updated with October" sits under the summary (beside the title it squeezed the title
+     to two lines). Edit stays stretched over the card so the whole card is a target, but is now visible;
+     "Add a statement" sits above it as its own target. */
+  .stm-card .sec-top .updated { grid-area: extra; justify-self: start; margin-top: 6px; }
+  .stm-card .stm-actions { grid-area: edit; padding-top: var(--s-2); }
+  .stm-card .stm-edit { position: static; }
+  .stm-card .stm-edit::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .stm-card:hover { border-color: var(--border-strong); }
+  /* Short-term debt: the two sub-rows (each with its own Edit) take the Edit slot, in the text column */
+  .stg .st-rows { grid-area: edit; margin-top: var(--s-2); }
+  .st-name { font-size: 14px; }
+  .st-val { font-size: 13px; }
+  .st-val b { font-size: 14px; }
+
+  /* A32 toast anchored above the page title */
+  .toast-region {
+    position: absolute; z-index: 25; top: 68px; left: 16px; right: 16px;
+    transform: none; width: auto; max-width: none; display: flex; justify-content: center;
+  }
+
+  .ref { padding: var(--s-4); margin-top: var(--s-10); }
+  .ref-row, .ref-row.r3 { grid-template-columns: 1fr; }
+  /* QA 2026-12-17: above the 68px tab bar + 12px; main gets the pill's height + gaps on top of its own padding */
+  .ref-toggle { right: 16px; bottom: calc(68px + 12px + env(safe-area-inset-bottom)); }
+  .has-states main { padding-bottom: calc(var(--s-8) + 68px); }
+  .attn { padding: var(--s-4); }
+  .attn .txt { font-size: 14px; }
+  .attn .link { max-width: 120px; text-align: right; line-height: 1.25; } /* NOA ROUND: longer to-do actions wrap instead of squeezing the label */
+  .chk { padding: var(--s-4); }
+  .empty { grid-template-columns: 1fr; justify-items: start; padding: var(--s-4); }
+  .empty-art { width: 110px; height: 82px; }
+  .foot { display: block; }
+  .foot > * + * { margin-top: 6px; }
+}
+@media (max-width: 400px) {
+  .topbar .btn svg { display: none; }
+  .topbar .btn { padding: 0 12px; }
+}
+/* PO REVIEW 2026-12-17 · S2 Demo note bar – identical on every in-product screen.
+   First child of the main column (.page), above the page header. Not sticky, not dismissible. */
+.demo-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 var(--s-6); padding: 8px 14px; border-radius: var(--radius-control, 12px); background: var(--primary-tint); color: var(--text); font-size: 13px; line-height: 1.45; }
+.demo-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; color: var(--primary); }
+.demo-note span { min-width: 0; overflow-wrap: anywhere; }
+.demo-note b { font-weight: 600; color: inherit; }
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- ===== Mobile top bar. X-03: "Add a statement" uses the soft style ===== -->
+<header class="topbar">
+  <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+  <div class="right">
+    <a class="btn btn-soft" href="statement-upload.html?from=household">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add a statement</a>
+    <button class="icon-btn" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="app-menu" data-menu-open>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ===== Desktop left rail ("Household details" current). The rail is the
+       only place for the global Add a statement on desktop (CS-02/HH-03). ===== -->
+  <aside class="sidebar" aria-label="Main">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav">
+        <li><a href="overview.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>
+          Overview</a></li>
+        <li><a href="plan.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg>
+          Your plan</a></li>
+        <li><a href="household.html" aria-current="page">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+          Household details</a></li>
+      </ul>
+    </nav>
+    <div class="rail-action">
+      <a class="btn btn-primary" href="statement-upload.html?from=household">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add a statement</a>
+    </div>
+    <!-- SCORECARD ROUND 2026-12-01 · One shell (D22): free help first (chat icon), name last – same as overview.html -->
+    <div class="side-foot">
+      <a class="help-item" href="plan.html#free-help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>
+        Talk to a person (free)</a>
+      <a href="landing-v2.html#about-demo">About this demo</a>
+      <a href="landing-v2.html#case-study">Case study</a>
+      <a href="landing-v2.html">Back to the homepage</a>
+      <p class="signed"><span class="av" aria-hidden="true" data-user-initial>N</span><span>Signed in as <b data-user-name>Noa</b></span></p>
+    </div>
+  </aside>
+
+  <div>
+    <main id="main" tabindex="-1">
+      <div class="page">
+        <!-- PO REVIEW 2026-12-17 · S2 Demo note bar: the one place that says "demo" in the product -->
+        <div class="demo-note" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg>
+          <span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" data-start-over aria-label="Start over: clear your changes">Start over</a></span>
+        </div>
+
+        <!-- ===== 1. Header (no header action: HH-03) ===== -->
+        <header class="page-head rise" style="--i:0">
+          <div>
+            <p class="eyebrow">Noa &amp; Daniel's household</p>
+            <h1>Household details</h1>
+            <!-- PO REVIEW 2026-12-17 · S1: no "demo"/"sample" in body copy; the demo note bar above covers it.
+                 STAGE 4 · decision #10 / content §6.1: edits here update Overview, Your debts and Your plan. -->
+            <p class="intro">Edit any section and you'll see what it changes as you go. Overview, Your debts and Your plan update too. Past months stay as they were recorded.</p>
+          </div>
+        </header>
+
+        <!-- PO REVIEW 2026-12-17 · Removed the cobalt "October's statement isn't added yet" card and its
+             ?added=oct calm-line twin: both repeated Overview. Add a statement now lives in the Card
+             statements card; the "Updated with October" marker moved there too. -->
+
+        <!-- ===== 3. Attention strip: absent here, every section is filled
+             (the sample). See "Show other states" for the partial state.
+             SCORECARD ROUND 2026-12-01 · "Not sure" (D22): with ?added=oct&unsure=hotel,cookware one neutral
+             to-do row per key (never amber, not a section status). Unchecked installments are NOT to-dos. ===== -->
+        <section class="card attn" aria-labelledby="todo-h" data-unsure-strip hidden style="margin-bottom:var(--s-6)">
+          <h2 id="todo-h">A few things to look at</h2>
+          <ul role="list" data-unsure-list></ul>
+        </section>
+
+        <!-- ===== 4. Status line (HH-08) ===== -->
+        <p class="status-line rise" style="--i:2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg>
+          All 8 sections filled</p>
+
+        <!-- ===== 5. Section cards, by chapter ===== -->
+        <div class="chapters">
+
+          <section aria-labelledby="ch1-h" class="rise" style="--i:2">
+            <div class="ch-head"><h2 id="ch1-h">Your household</h2></div>
+            <div class="ch-grid g2">
+              <a class="card sec" href="household-step.html?mode=edit#step-1" aria-label="Household, filled. Edit." aria-describedby="sum-hh">
+                <span class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19a5 5 0 0 1 10 0"/><path d="M13.5 15.5a4 4 0 0 1 7.5 2.5"/></svg></span>
+                  <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                </span>
+                <span class="sec-title">Household</span>
+                <span class="sec-sum num" id="sum-hh"><b>4</b> people<span class="sep" aria-hidden="true">·</span><b>2</b> earners</span>
+                <span class="sec-edit" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Edit</span></span>
+              </a>
+              <a class="card sec" href="household-step.html?mode=edit#step-2" aria-label="Income, filled. Edit." aria-describedby="sum-inc">
+                <span class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M12 3v8M9 8l3 3 3-3"/><path d="M16.5 14.5h1"/></svg></span>
+                  <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                </span>
+                <span class="sec-title">Income</span>
+                <span class="sec-sum num" id="sum-inc">About <b data-oct="income">₪23,692</b> a month, take-home</span>
+                <span class="sec-edit" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Edit</span></span>
+              </a>
+            </div>
+          </section>
+
+          <section aria-labelledby="ch2-h" class="rise" style="--i:3">
+            <div class="ch-head"><h2 id="ch2-h">Your spending</h2></div>
+            <!-- PO REVIEW 2026-12-17 · even 2-column row (was 1:2), one summary line per card -->
+            <div class="ch-grid g2">
+              <a class="card sec" href="household-step.html?mode=edit#step-3" aria-label="Fixed expenses, filled. Edit." aria-describedby="sum-fx">
+                <span class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15.5a3 3 0 1 0 1-2.2"/><path d="M10.2 11.6v1.9H8.3"/></svg></span>
+                  <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                </span>
+                <span class="sec-title">Fixed expenses</span>
+                <!-- PO REVIEW 2026-12-17 · one summary line; "Largest three" removed -->
+                <span class="sec-sum num" id="sum-fx"><span class="nw"><b>₪3,740</b> a month</span> (school months)<span class="sep" aria-hidden="true">·</span><span class="nw"><b>9</b> expenses</span></span>
+                <span class="sec-edit" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Edit</span></span>
+              </a>
+
+              <!-- Card statements: not a single link (Edit + Add a statement). Edit sits bottom-left
+                   like every other card; on mobile it stretches over the card so the whole row is the
+                   target, and Add a statement sits above it as its own target.
+                   PO REVIEW 2026-12-17 · the cards × months matrix, its ghost "October" cell and the
+                   foot sentence are replaced by ONE summary line + a soft "Add a statement" (same target
+                   as the removed cobalt card). ?added=oct: 7 months, last October 2026, "Updated with October". -->
+              <section class="card stm-card" aria-labelledby="stm-h">
+                <div class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span>
+                  <span class="updated" data-oct-only hidden>Updated with October</span>
+                  <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                </div>
+                <h3 class="sec-title" id="stm-h">Card statements</h3>
+                <p class="sec-sum num" id="sum-stm"><span class="nw"><b data-oct="stm-n">6</b> months</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b>2</b> cards</span> (<span class="nw">Card One ··4821</span>, <span class="nw">Meridian ··7390</span>)<span class="sep" aria-hidden="true">·</span><span class="nw">last: <span data-oct="stm-last">September 2026</span></span><span data-unsure-count hidden></span></p>
+
+                <div class="stm-actions">
+                  <a class="sec-edit stm-edit" href="household-step.html?mode=edit#step-4" aria-label="Card statements, filled. Edit." aria-describedby="sum-stm">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Edit</span></a>
+                  <a class="btn btn-soft stm-add" href="statement-upload.html?from=household">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Add a statement</a>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section aria-labelledby="ch3-h" class="rise" style="--i:4">
+            <div class="ch-head"><h2 id="ch3-h">Your debts</h2></div>
+            <!-- NOA ROUND 2026-11-22 · B19: one vocabulary – maps the setup sections to Debts' groups -->
+            <!-- SCORECARD ROUND 2026-12-01 · H6 (D22): every group shows balance · monthly payment, in form order:
+                 Mortgage → Short-term debt (Loans, Overdraft & card credit) → Interest-free installments → Missed payments.
+                 Caption = content's first sentence; its "Short-term debt: ₪X · ₪Y a month" sentence sits on the sub-heading. -->
+            <!-- PO REVIEW 2026-12-17 · the key definition stays, once; the grid is an even 2 × 2 of compact cards -->
+            <p class="ch-cap" id="ch3-cap">Short-term debt: all debt except the mortgage.</p>
+            <div class="ch-grid g2">
+              <a class="card sec" href="household-step.html?mode=edit#step-5" aria-label="Mortgage, filled. Edit." aria-describedby="sum-mo">
+                <span class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>
+                  <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                </span>
+                <span class="sec-title">Mortgage</span>
+                <span class="sec-sum num" id="sum-mo"><b data-oct="mo-bal">₪1,060,000</b><span class="sep" aria-hidden="true">·</span><span class="nw"><b>3</b> tracks</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b>₪6,291</b> a month</span></span>
+                <span class="sec-edit" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Edit</span></span>
+              </a>
+              <!-- PO REVIEW 2026-12-17 · Short-term debt = ONE compact card: title, one summary line,
+                   then two one-line sub-rows (Loans, Overdraft & card credit), each its own Edit target
+                   (step 6 / step 7 stay reachable). The overdraft-limit line is gone (shown in Debts). -->
+              <section class="card stg" aria-labelledby="st-h">
+                <div class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></span>
+                </div>
+                <h3 class="sec-title" id="st-h">Short-term debt</h3>
+                <p class="sec-sum num" data-oct="st-sum"><b>₪75,069</b><span class="sep" aria-hidden="true">·</span><span class="nw"><b>5</b> debts</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b>₪2,673</b> a month</span></p>
+                <ul class="st-rows" role="list">
+                  <li><a class="st-row" href="household-step.html?mode=edit#step-6" aria-label="Loans, filled: ₪50,500 across 2 loans, ₪1,756 a month. Edit." data-oct-label="Loans, filled: ₪49,107 across 2 loans, ₪1,756 a month. Edit.">
+                    <span class="st-txt"><span class="st-name">Loans</span><span class="st-val num" data-oct="lo-sum"><b>₪50,500</b><span class="sep" aria-hidden="true">·</span><span class="nw">2 loans</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b>₪1,756</b> a month</span></span></span>
+                    <span class="st-edit" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Edit</span></span>
+                  </a></li>
+                  <li><a class="st-row" href="household-step.html?mode=edit#step-7" aria-label="Overdraft &amp; card credit, filled: ₪24,569 across 3 debts, ₪917 a month. Edit." data-oct-label="Overdraft &amp; card credit, filled: ₪24,718 across 3 debts, ₪925 a month. Edit.">
+                    <span class="st-txt"><span class="st-name">Overdraft &amp; card credit</span><span class="st-val num" data-oct="od-sum"><b>₪24,569</b><span class="sep" aria-hidden="true">·</span><span class="nw">3 debts</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b>₪917</b> a month</span></span></span>
+                    <span class="st-edit" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Edit</span></span>
+                  </a></li>
+                </ul>
+              </section>
+              <!-- SCORECARD ROUND 2026-12-01 · H6: Interest-free installments – read-only (set through statements and
+                   Spending, IA §4), not debt, links to Debts' group. No Edit. -->
+              <a class="card sec" href="debts.html#debts-committed" aria-label="Interest-free installments, not debt: see them in Debts" aria-describedby="sum-if">
+                <span class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></span>
+                  <span class="status st-notdebt" aria-hidden="true">Not debt</span>
+                  <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                </span>
+                <span class="sec-title">Interest-free installments</span>
+                <!-- PO REVIEW 2026-12-17 · one summary line; the "Not debt: …" definition caption is removed (Debts explains it; the "Not debt" label stays) -->
+                <span class="sec-sum num" id="sum-if" data-oct="if-sum"><span class="nw"><b>₪5,940</b> left</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b>3</b> purchases</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b>₪1,240</b> a month</span></span>
+                <span class="sec-edit" aria-hidden="true"><span>See them in Debts</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              </a>
+              <a class="card sec" href="household-step.html?mode=edit#step-8" aria-label="Missed payments, filled. Edit." aria-describedby="sum-mp">
+                <span class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.6"/></svg></span>
+                  <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                </span>
+                <span class="sec-title">Missed payments</span>
+                <span class="sec-sum" id="sum-mp">No missed payments</span>
+                <span class="sec-edit" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Edit</span></span>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <footer class="foot">
+          <div>
+            <p>Breathing Room is for education and guidance. It isn't financial advice.</p>
+          </div>
+          <!-- PO REVIEW 2026-12-17 · removed the "Talk to a person (free)" footer link (the rail / menu sheet keep it) -->
+        </footer>
+
+        <!-- =================================================================
+             DESIGN REFERENCE – other states. Not part of the shipped screen.
+             Hidden by default behind the fixed "Show other states" toggle.
+             ================================================================= -->
+        <section class="ref" id="ref" tabindex="-1" aria-labelledby="ref-h" hidden>
+          <p class="ref-eb">Design reference, not part of the screen</p>
+          <h2 id="ref-h">Other states of this screen</h2>
+          <div class="ref-grid">
+
+            <div class="ref-item wide">
+              <h3>Partial: status line, attention strip (under the page header) and the matching cards. Estimates (A04) and an unconfirmed installment (A08) are to-dos, not statuses: they don't change "5 of 8 filled".</h3>
+              <p class="status-line" style="margin:0 0 12px">5 of 8 filled</p>
+              <section class="card attn" aria-labelledby="attn-h">
+                <h2 id="attn-h">A few things to look at</h2>
+                <ul role="list">
+                  <li><span aria-hidden="true"><i class="dia"></i></span><span class="txt">Overdraft &amp; card credit: <em class="look">needs a look</em></span><a class="link" href="household-step.html?mode=edit#step-7">Fix it</a></li>
+                  <li><span aria-hidden="true"><i class="ring-dash"></i></span><span class="txt">Income: <em>skipped</em></span><a class="link" href="household-step.html?mode=edit#step-2">Fill in</a></li>
+                  <li><span aria-hidden="true"><i class="ring-open"></i></span><span class="txt">Missed payments: <em>not answered (optional)</em></span><a class="link" href="household-step.html?mode=edit#step-8">Answer</a></li>
+                  <!-- NOA ROUND 2026-11-22 · A04: estimates are a valid answer – neutral marker, never amber -->
+                  <li><span aria-hidden="true"><i class="ring-open"></i></span><span class="txt">Loans: <em>2 estimates</em></span><a class="link" href="household-step.html?mode=edit#step-6">Add the real numbers</a></li>
+                  <!-- NOA ROUND 2026-11-22 · A08: "Not sure" in statement review becomes a to-do here -->
+                  <!-- SCORECARD ROUND 2026-12-01 · A28 wording -->
+                  <li><span aria-hidden="true"><i class="ring-open"></i></span><span class="txt">Kitchen &amp; Co (₪240 a month, paid in parts): <em>interest not confirmed</em></span><a class="link" href="#chk-panel">Check it</a></li>
+                </ul>
+              </section>
+              <!-- A08 "Check it" panel, shown opened (in the product it expands in place under its strip item) -->
+              <section class="card chk" id="chk-panel" aria-labelledby="chk-h">
+                <h3 id="chk-h">Is this installment interest-free or with interest?</h3>
+                <p class="hint">On your card statement, find this purchase's line. With interest, there's usually an interest amount or rate next to it, and the payments add up to more than the price. Interest-free is just the price split into equal parts.</p>
+                <fieldset class="chk-opts">
+                  <legend class="sr-only">Kitchen &amp; Co installment type</legend>
+                  <label><input type="radio" name="chk-type"> Interest-free</label>
+                  <label><input type="radio" name="chk-type"> With interest (credit)</label>
+                </fieldset>
+              </section>
+              <div class="ref-row r3" style="margin-top:16px">
+                <!-- PO REVIEW 2026-12-17 · needs-a-look now lives on the Short-term debt card's sub-row -->
+                <section class="card stg" aria-labelledby="ref-st-h">
+                  <div class="sec-top">
+                    <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></span>
+                  </div>
+                  <h4 class="sec-title" id="ref-st-h">Short-term debt</h4>
+                  <p class="sec-sum num"><b>₪75,069</b><span class="sep" aria-hidden="true">·</span><span class="nw"><b>5</b> debts</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b>₪2,673</b> a month</span></p>
+                  <ul class="st-rows" role="list">
+                    <li><a class="st-row" href="household-step.html?mode=edit#step-7" aria-label="Overdraft &amp; card credit, needs a look. Edit.">
+                      <span class="st-txt"><span class="st-name">Overdraft &amp; card credit</span><span class="status st-look" aria-hidden="true"><i class="dia"></i>Needs a look</span></span>
+                      <span class="st-edit" aria-hidden="true"><span>Edit</span></span>
+                    </a>
+                    <span class="sec-help" style="margin:0 0 8px">Laptop, split into payments with interest (laptop credit installments): add its annual interest rate.</span></li>
+                  </ul>
+                </section>
+                <a class="card sec" href="household-step.html?mode=edit#step-2" aria-label="Income, skipped. Edit.">
+                  <span class="sec-top">
+                    <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M12 3v8M9 8l3 3 3-3"/></svg></span>
+                    <span class="status st-skipped" aria-hidden="true"><i class="ring-dash" style="width:11px;height:11px"></i>Skipped</span>
+                    <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </span>
+                  <span class="sec-title">Income</span>
+                  <span class="sec-edit" aria-hidden="true"><span>Edit</span></span>
+                </a>
+                <a class="card sec" href="household-step.html?mode=edit#step-8" aria-label="Missed payments, optional, not answered. Edit.">
+                  <span class="sec-top">
+                    <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.6"/></svg></span>
+                    <span class="status st-optional" aria-hidden="true">Optional, not answered</span>
+                    <span class="sec-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </span>
+                  <span class="sec-title">Missed payments</span>
+                  <span class="sec-sum">Not answered (optional)</span>
+                  <span class="sec-edit" aria-hidden="true"><span>Edit</span></span>
+                </a>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Loading: card skeletons in the final layout</h3>
+              <div class="ref-row" aria-busy="true">
+                <span class="sr-only">Loading</span>
+                <div class="sk-card" aria-hidden="true"><span class="sk" style="width:44px;height:44px;border-radius:13px"></span><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:85%;height:12px"></span></div>
+                <div class="sk-card" aria-hidden="true"><span class="sk" style="width:44px;height:44px;border-radius:13px"></span><span class="sk" style="width:45%;height:14px"></span><span class="sk" style="width:90%;height:12px"></span></div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>After an edit: "Updated" marker on the changed card</h3>
+              <a class="card sec" href="household-step.html?mode=edit#step-2" aria-label="Income, filled, updated. Edit.">
+                <span class="sec-top">
+                  <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M12 3v8M9 8l3 3 3-3"/></svg></span>
+                  <span class="updated status">Updated</span>
+                </span>
+                <span class="sec-title">Income</span>
+                <!-- SCORECARD ROUND 2026-12-01 · one set only: base +₪1,000 = ₪24,692 (October state: ₪24,942) -->
+                <span class="sec-sum num">About <b data-oct="edit-ex">₪24,692</b> a month, take-home</span>
+                <span class="sec-edit" aria-hidden="true"><span>Edit</span></span>
+              </a>
+            </div>
+
+            <div class="ref-item wide">
+              <h3>Empty (real product only): guided setup offered, every card "Not added yet"</h3>
+              <div class="empty">
+                <svg class="empty-art" viewBox="0 0 160 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="eb" cx="36%" cy="30%" r="75%">
+                      <stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/>
+                    </radialGradient>
+                  </defs>
+                  <path d="M18 112c14-4 22-14 30-28" stroke="#8DB8F2" stroke-width="2.5" stroke-dasharray="0.5 7"/>
+                  <circle cx="18" cy="112" r="4" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+                  <g class="bub-float">
+                    <circle cx="86" cy="54" r="38" fill="url(#eb)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".75"/>
+                    <path d="M58 40a32 32 0 0 1 16-16" stroke="#fff" stroke-width="5"/>
+                    <path d="M86 40v28M72 54h28" stroke="#0064E0" stroke-width="3.5"/>
+                  </g>
+                  <g class="bub-float b2">
+                    <circle cx="136" cy="26" r="6" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+                    <circle cx="140" cy="88" r="4" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+                  </g>
+                </svg>
+                <div>
+                  <a class="btn btn-primary" href="household-step.html?mode=edit#step-1">Start the guided setup</a>
+                  <p>About 5 minutes. You can skip anything.</p>
+                  <div class="ref-row" style="margin-top:16px">
+                    <a class="card sec new" href="household-step.html?mode=edit#step-1" aria-label="Household, not added yet. Edit." style="min-height:0">
+                      <span class="sec-top" style="margin-bottom:4px"><span class="sec-title">Household</span><span class="status st-new" aria-hidden="true">Not added yet</span></span>
+                    </a>
+                    <a class="card sec new" href="household-step.html?mode=edit#step-2" aria-label="Income, not added yet. Edit." style="min-height:0">
+                      <span class="sec-top" style="margin-bottom:4px"><span class="sec-title">Income</span><span class="status st-new" aria-hidden="true">Not added yet</span></span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-item wide">
+              <!-- SCORECARD ROUND 2026-12-01 · A17/A29: promoted to a real state -->
+              <h3>After the October upload: now a real state of this screen</h3>
+              <p class="sec-sum" style="max-width:52em">Open <a class="link" href="household.html?added=oct&amp;toast=1&amp;unsure=hotel,cookware" style="display:inline;min-height:0;font-size:inherit;overflow-wrap:anywhere">household.html?added=oct&amp;toast=1&amp;unsure=hotel,cookware</a> (review's return link). Toast only with <b>toast=1</b>; Card statements reads 7 months, last October 2026, with the "Updated with October" marker; debt summaries from the October set; one to-do per <b>unsure</b> key.</p>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom tabs ("Household details" current) -->
+<nav class="tabbar" aria-label="Main navigation (mobile)">
+  <a href="overview.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg></span>Overview</a>
+  <a href="plan.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg></span>Your plan</a>
+  <a href="household.html" aria-current="page"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>Household details</a>
+</nav>
+
+<!-- Fixed design-reference toggle (DB-15 pattern): never reads as part of the screen -->
+<!-- NOA ROUND 2026-11-22 · B06: rendered only when the address has ?states / &states (removed by JS otherwise) -->
+<button class="ref-toggle" type="button" aria-expanded="false" aria-controls="ref" data-ref-toggle hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/></svg>
+  <span data-ref-label>Show other states</span></button>
+
+<!-- Mobile menu sheet (X-02) -->
+<div class="msheet-scrim" data-menu-scrim hidden></div>
+<div class="msheet" id="app-menu" role="dialog" aria-modal="true" aria-labelledby="menu-h" hidden>
+  <div class="msheet-grab" aria-hidden="true"></div>
+  <div class="msheet-head">
+    <h2 id="menu-h">Menu</h2>
+    <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <!-- SCORECARD ROUND 2026-12-01 · One shell (D22): same order as the rail – free help first, "Signed in as" last (non-link) -->
+  <ul>
+    <li><a href="plan.html#free-help"><span class="hi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>Talk to a person (free)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#about-demo">About this demo<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#case-study">Case study<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html">Back to the homepage<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <!-- NOA-13 (fix round 1) --><li data-s4><a href="overview.html?reset" data-start-over>Start over (back to the example household)<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li class="msheet-signed"><p class="signed"><span class="av" aria-hidden="true" data-user-initial>N</span><span>Signed in as <b data-user-name>Noa</b></span></p></li>
+  </ul>
+</div>
+
+<!-- SCORECARD ROUND 2026-12-01 · A17: status region for the "October statement added" toast (filled only with ?added=oct&toast=1) -->
+<div class="toast-region" role="status" data-toast-region></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+
+  /* =====================================================================
+     STAGE 4 · the summaries come from the shared state (BR.state) and BR.calc, so edits made in
+     household-step show here (finance spec 3.10). October comes from the state too (decision #1);
+     ?added=oct still works (state.js applies it first). The "with no edits" text equals the reviewed text.
+     ===================================================================== */
+  var Q = location.search;
+  var ST = window.BR && BR.state ? BR.state : null, S = ST ? ST.get() : null, D = ST ? ST.derive() : null;
+  var OCT = /[?&]added=oct(&|$)/.test(Q) || !!(S && S.oct);
+  var TOAST = OCT && /[?&]toast=1(&|$)/.test(Q);
+  var UNSURE_RAW = (/[?&]unsure=([^&#]*)/.exec(Q) || [])[1] || '';
+  /* review items that can become to-dos (the hotel and the cookware) */
+  var UNSURE_INFO = {
+    hotel:    { name: 'Galilee Hills Family Hotel', pay: '₪600', amt: 600, cat: 'leisure' },
+    cookware: { name: 'Kitchen &amp; Co', pay: '₪240', amt: 240, cat: 'home' }
+  };
+  var UNSURE = [], CREDIT = [];
+  if (D) {
+    (D.reviewTodo || []).forEach(function (t) { if (UNSURE_INFO[t.key]) (t.answer === 'unsure' ? UNSURE : CREDIT).push(t.key); });
+  } else if (OCT) decodeURIComponent(UNSURE_RAW).split(/[,+\s]+/).forEach(function (k) { if (UNSURE_INFO[k] && UNSURE.indexOf(k) < 0) UNSURE.push(k); });
+  /* FIX ROUND 1 · FIN-B2: a "with interest" to-do is done once it's added as a debt. One shared rule (BR.calc.creditMatches):
+     V.reviewTodo already leaves out the purchases in V.creditMatched, so there's no local rule here any more. */
+
+  if (OCT) {
+    $$('[data-oct-only]').forEach(function (el) { el.hidden = false; });
+    $$('[data-sep-only]').forEach(function (el) { el.hidden = true; });
+    $$('[data-oct="stm-n"]').forEach(function (el) { el.innerHTML = '7'; });
+    $$('[data-oct="stm-last"]').forEach(function (el) { el.innerHTML = 'October 2026'; });
+    $$('[data-oct="edit-ex"]').forEach(function (el) { el.innerHTML = '₪24,942'; });
+    document.title = 'Household details (updated with October) – Breathing Room';
+  }
+  if (D) {
+    var m = BR.fmt.money, SEP = '<span class="sep" aria-hidden="true">·</span>';
+    var pl = function (n, one, many) { return n === 1 ? one : many; };
+    var main = $('main');
+    var put = function (sel, html) { var el = main.querySelector(sel); if (el && !el.closest('#ref')) el.innerHTML = html; };
+    var mem = Object.keys(S.members || {}).map(function (k) { return S.members[k]; });
+    var earners = mem.filter(function (p) { return p && p.earns; }).length;
+    put('#sum-hh', '<b>' + mem.length + '</b> ' + pl(mem.length, 'person', 'people') + SEP + '<b>' + earners + '</b> ' + pl(earners, 'earner', 'earners'));
+    put('[data-oct="income"]', m(D.planningIncome));
+    put('#sum-fx', '<span class="nw"><b>' + m(D.fixedTotal) + '</b> a month</span> (school months)' + SEP + '<span class="nw"><b>' + D.fixedCount + '</b> ' + pl(D.fixedCount, 'expense', 'expenses') + '</span>');
+    var H = D.home;
+    put('#sum-mo', H.none ? 'No mortgage'
+      : '<b data-oct="mo-bal">' + m(H.balance) + '</b>' + (H.combined ? '' : SEP + '<span class="nw"><b>' + H.tracks + '</b> ' + pl(H.tracks, 'track', 'tracks') + '</span>') + SEP + '<span class="nw"><b>' + m(H.monthly) + '</b> a month</span>');
+    put('[data-oct="st-sum"]', '<b>' + m(D.short.balance) + '</b>' + SEP + '<span class="nw"><b>' + D.short.count + '</b> ' + pl(D.short.count, 'debt', 'debts') + '</span>' + SEP + '<span class="nw"><b>' + m(D.short.monthly) + '</b> a month</span>');
+    var LG = D.loansGroup, OG = D.odccGroup;
+    put('[data-oct="lo-sum"]', '<b>' + m(LG.balance) + '</b>' + SEP + '<span class="nw">' + LG.count + ' ' + pl(LG.count, 'loan', 'loans') + '</span>' + SEP + '<span class="nw"><b>' + m(LG.monthly) + '</b> a month</span>');
+    put('[data-oct="od-sum"]', '<b>' + m(OG.balance) + '</b>' + SEP + '<span class="nw">' + OG.count + ' ' + pl(OG.count, 'debt', 'debts') + '</span>' + SEP + '<span class="nw"><b>' + m(OG.monthly) + '</b> a month</span>');
+    $$('[data-oct-label]').forEach(function (el) {
+      if (el.closest('#ref')) return;
+      var lo = /step-6/.test(el.getAttribute('href') || '');
+      var g = lo ? LG : OG, what = lo ? pl(g.count, 'loan', 'loans') : pl(g.count, 'debt', 'debts');
+      el.setAttribute('aria-label', (lo ? 'Loans' : 'Overdraft & card credit') + ', filled: ' + m(g.balance) + ' across ' + g.count + ' ' + what + ', ' + m(g.monthly) + ' a month. Edit.');
+    });
+    var I = D.ifi;
+    put('#sum-if', '<span class="nw"><b>' + m(I.left) + '</b> left</span>' + SEP + '<span class="nw"><b>' + I.count + '</b> ' + pl(I.count, 'purchase', 'purchases') + '</span>' + SEP + '<span class="nw"><b>' + m(I.monthly) + '</b> a month</span>');
+    put('#sum-mp', ({ yes: 'Yes: your plan points to free support', skip: 'You\'d rather not say' })[S.missed] || 'No missed payments');
+  }
+  /* decision #5: Edit links return here */
+  $$('a[href^="household-step.html?mode=edit"]').forEach(function (a) {
+    var h = a.getAttribute('href');
+    if (!/[?&]from=/.test(h)) a.setAttribute('href', h.replace('?mode=edit', '?mode=edit&from=household'));
+  });
+
+  /* To-dos (never amber, not a section status): "Not sure" (D22) and "With interest" (decision #7, content §6.2) */
+  var todo = UNSURE.map(function (k) {
+    var it = UNSURE_INFO[k];
+    return '<li><span aria-hidden="true"><i class="ring-open"></i></span><span class="txt">' + it.name + ' (' + it.pay + ' a month, paid in parts): <em>interest not confirmed</em></span>' +
+      '<a class="link" href="spending.html?month=2026-10&amp;category=' + it.cat + '&amp;tx=' + k + '" aria-label="Check it: ' + it.name + ', in Spending">Check it</a></li>';
+  }).concat(CREDIT.map(function (k) {
+    var it = UNSURE_INFO[k];
+    return '<li><span aria-hidden="true"><i class="ring-open"></i></span><span class="txt">' + it.name + ' (' + it.pay + ' a month), paid with interest: <em>not in your debts yet</em></span>' +
+      '<a class="link" href="' + (BR.ui && BR.ui.addDebtHref ? BR.ui.addDebtHref(k, 'household') : 'household-step.html?mode=edit&from=household&credit=' + k + '#step-7').replace(/&/g, '&amp;') + '" aria-label="Add ' + it.name + ' as a debt">Add it as a debt</a></li>';
+  }));
+  if (todo.length) {
+    $('[data-unsure-list]').innerHTML = todo.join('');
+    $('[data-unsure-strip]').hidden = false;
+  }
+  if (UNSURE.length) {
+    var cnt = $('[data-unsure-count]');
+    /* QA 2026-12-17: "1 type to confirm" stays on one line (nw) */
+    cnt.innerHTML = '<span class="sep" aria-hidden="true">·</span><span class="nw">' + UNSURE.length + (UNSURE.length > 1 ? ' types' : ' type') + ' to confirm</span>';
+    cnt.hidden = false;
+  }
+
+  /* Toast: same component and timing as the Overview (≥6s – 8s, paused on hover/focus, closable,
+     role="status", not moved into focus). Only with toast=1 from review's return link. */
+  if (TOAST) {
+    var region = $('[data-toast-region]'), toastTimer = 0, toastHold = false;
+    var hideToast = function () { region.innerHTML = ''; };
+    var armToast = function () { clearTimeout(toastTimer); toastTimer = setTimeout(function () { if (!toastHold) hideToast(); }, 8000); };
+    setTimeout(function () {
+      region.innerHTML = '<div class="toast">' +
+        '<span class="toast-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>' +
+        '<p>October statement added<span class="sr-only">. Your statements are up to date.</span></p>' +
+        '<button class="icon-btn" type="button" aria-label="Close" data-toast-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
+      var t = $('.toast', region);
+      $('[data-toast-close]', region).addEventListener('click', function () {
+        hideToast(); var mn = $('#main'); if (mn) mn.focus({ preventScroll: true });
+      });
+      t.addEventListener('mouseenter', function () { toastHold = true; });
+      t.addEventListener('mouseleave', function () { toastHold = false; armToast(); });
+      t.addEventListener('focusin', function () { toastHold = true; });
+      t.addEventListener('focusout', function () { toastHold = false; armToast(); });
+      armToast();
+    }, 400);
+  }
+
+  /* ---------------- mobile menu sheet (X-02): focus trap, Esc/scrim close, focus return ---------------- */
+  var mOpen = $('[data-menu-open]'), sheet = $('#app-menu'), scrim = $('[data-menu-scrim]');
+  function mFocusables() { return $$('a[href], button:not([disabled])', sheet); }
+  function mShow() {
+    sheet.hidden = false; scrim.hidden = false; mOpen.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden'; mFocusables()[0].focus();
+  }
+  function mHide(returnFocus) {
+    if (sheet.hidden) return;
+    sheet.hidden = true; scrim.hidden = true; mOpen.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = ''; if (returnFocus !== false) mOpen.focus();
+  }
+  mOpen.addEventListener('click', mShow);
+  scrim.addEventListener('click', function () { mHide(); });
+  $('[data-menu-close]', sheet).addEventListener('click', function () { mHide(); });
+  $$('a', sheet).forEach(function (a) { a.addEventListener('click', function () { mHide(false); }); });
+  sheet.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); mHide(); return; }
+    if (e.key !== 'Tab') return;
+    var f = mFocusables(), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  window.addEventListener('resize', function () { if (window.innerWidth > 860) mHide(false); });
+
+  /* ---------------- "Show other states" toggle ---------------- */
+  /* NOA ROUND 2026-11-22 · B06: the toggle exists only with ?states / &states */
+  var rt = $('[data-ref-toggle]'), ref = $('#ref');
+  if (rt && /(^|[?&])states(=|&|$)/.test(location.search)) {
+    rt.hidden = false;
+    document.documentElement.classList.add('has-states');   /* QA 2026-12-17: reserves room under the content for the pill */
+    rt.addEventListener('click', function () {
+      var show = ref.hidden;
+      ref.hidden = !show;
+      rt.setAttribute('aria-expanded', show ? 'true' : 'false');
+      $('[data-ref-label]', rt).textContent = show ? 'Hide other states' : 'Show other states';
+      if (show) { ref.scrollIntoView({ block: 'start' }); ref.focus({ preventScroll: true }); }
+    });
+  } else if (rt) {
+    rt.parentNode.removeChild(rt);
+  }
+
+  /* NOA ROUND 2026-11-22 · A03/B21: "Signed in as {name}", from sign-up, default Noa */
+  var userName = 'Noa';
+  try { var stored = sessionStorage.getItem('br-name'); if (stored && stored.trim()) userName = stored.trim(); } catch (e) {}
+  $$('[data-user-name]').forEach(function (el) { el.textContent = userName; });
+  $$('[data-user-initial]').forEach(function (el) { el.textContent = userName.charAt(0).toUpperCase(); });
+
+  /* SCORECARD ROUND 2026-12-01 · A29 carry rule (D22, IA §6): every in-app link keeps added=oct (and unsure),
+     its own parameters, hash last. Landing links don't carry; toast is never carried. */
+  /* FIX ROUND 1 · QA nice-to-have 1: with the shared state, nothing is carried (it could undo in-app answers) */
+  if (ST && /[?&](added|unsure)=/.test(Q)) {
+    try { history.replaceState(history.state, '', location.pathname + Q.replace(/([?&])(added|unsure)=[^&#]*/g, '$1').replace(/[?&]+$/, '').replace(/\?&+/, '?').replace(/&&+/g, '&') + location.hash); } catch (e) {}
+  }
+  if (!ST && /[?&]added=oct(&|$)/.test(Q)) {   /* STAGE 4: only when the address carries it (state-only October needs no carry) */
+    $$('a[href]').forEach(function (a) {
+      if (a.hasAttribute('data-start-over')) return;
+      var m = /^([\w-]+\.html)(\?[^#]*)?(#.*)?$/.exec(a.getAttribute('href'));
+      if (!m || /^landing/i.test(m[1])) return;
+      var ps = m[2] ? m[2].slice(1).split('&').filter(function (p) { return p && !/^(added|unsure|toast)=/.test(p); }) : [];
+      ps.push('added=oct'); if (UNSURE_RAW) ps.push('unsure=' + UNSURE_RAW);
+      a.setAttribute('href', m[1] + '?' + ps.join('&') + (m[3] || ''));
+    });
+  }
+
+  /* motion failsafe: everything settles to its final state after 3.2s */
+  if (root.classList.contains('motion')) setTimeout(function () { root.classList.add('settled'); }, 3200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a few transactions – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel glyph only (Figtree has no U+20AA) -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+</script>
+<!--
+  STATEMENT REVIEW · Stage 3 hi-fi · ui · 2026-11-01 · fix round 2026-11-22 (critic-onboarding-flow RV-*, FX-*)
+  Shell: the ONE focused-flow shell shared 1:1 with household-step.html and statement-upload.html (FX-01).
+         Stepper (step 4 current) when from=onboarding; "Step 2 of 2 · Check" otherwise.
+  Origin via query:  ?from=overview (default) | ?from=onboarding | ?from=household | spending | plan | debts | consolidation
+  Review states via hash:  #all-checked  #empty  #expanded (all transactions open)
+  Data: October 2026 sample statements, charged in October (purchases mostly September): 45 lines, ₪16,450 (13,010 + 3,440).
+        5 checks: 3 categories + 2 installment types (hotel, Kitchen & Co cookware). The TechZone laptop line is linked
+        to the existing kredit record, so it is auto-matched and never asked (RV-12, finance item 11).
+  Confirm and add → onboarding: household-step.html?oct=1#step-5 · household: household.html · otherwise overview.html?added=oct (NOA ROUND 2026-11-22, A01).
+  NOA ROUND 2026-11-22: A08 (Not sure, no pre-selection, where-interest-shows hint) · A09 (purchase-span line) · A10 (title = this month's charge).
+  Amber = the "needs a look" diamond only. No amber borders, no amber progress (RV-04).
+  Only an explicit button counts as checked; a change relabels "Looks right" to "Done" (RV-08).
+  SCORECARD ROUND 2026-12-01 (D22, content "2026-12-01 – scorecard round"):
+    · Installment items: no button while unanswered; the slot shows "If you leave this: counted as Interest-free", which
+      becomes [Done] once any option is picked (same spot, no jump). Options "Interest-free · With interest · Not sure":
+      one row where they fit, a vertical radio list below 560px (never wrapped labels). Full hint on the first
+      installment only; later ones get the short "Same check as above" line.
+    · The line above Confirm lists every unchecked item with what it will be set to.
+    · Confirm and add → household: household.html?added=oct&toast=1 · overview/global: overview.html?added=oct&toast=1 ·
+      onboarding unchanged. Any item on "Not sure" adds &unsure=<keys> (keys: hotel, cookware) – except onboarding.
+    · A12/A28 plain words first: match line, credit note, "Paid in parts", "Two ways to pay in parts"; ", sorted." dropped.
+    · If this page is ever opened with ?added=oct, every in-app link keeps added=oct (+ unsure); landing links don't.
+  PO REVIEW 2026-12-17:
+    · Monthly flow: shared stepper markup/styles, 2 steps (Add statement = done link back to upload · Check = current),
+      replacing "Step 2 of 2 · Check". Onboarding keeps the 8-step stepper.
+    · S2 demo note bar · S4 no "Case study" in the footer.
+    · Summary: one line per card (name ··last4 · N transactions · amount) + total, derived from TX. The "best guess" line
+      moved under "Needs a look" (it describes that list) to keep the summary card calm.
+    · "Paid in parts" rows use the category-row structure: title, meta, amber marker line, one short explanation line, and an
+      "Interest" dropdown (Choose… / Interest-free / With interest / Not sure, empty by default). Picking a value checks the
+      row. Removed: "What is this?" + explainer, long hint, "Same check as above", "If you leave this…" slot, segmented control.
+      The "Not sure" reassurance now shows in the checked row (like the credit note). Reopening an installment clears the pick.
+    · "Show all 45 transactions" button → full-width disclosure row (title + muted line + chevron), aria-expanded on the row.
+-->
+<style>
+:root {
+  --background:#F6F8FB; --card:#FFFFFF; --border:#E4E9F2; --border-strong:#CED7E6; --muted:#F1F5FB;
+  --foreground:#0B1230; --text:#2B3550; --muted-foreground:#5B6785; --disabled-foreground:#8792AB;
+  --primary:#0064E0; --primary-hover:#0457CB; --primary-deep:#0049B0; --primary-foreground:#FFFFFF;
+  --primary-tint:#EBF3FE; --primary-tint-2:#D4E5FC; --primary-mid:#8DB8F2; --ring:#1876F2;
+  --attention:#F2A918; --attention-soft:#F7D58A; --attention-ink:#8A5A00; --attention-tint:#FDF1D6;
+  --font:"Figtree", "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card:20px; --radius-inner:14px; --radius-control:12px; --radius-tag:6px; --radius-pill:100px;
+  --shadow-card:0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop:0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-7:28px; --s-8:32px; --s-10:40px; --s-12:48px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { font-family:var(--font); font-size:16px; line-height:1.5; color:var(--text); background:var(--background); -webkit-font-smoothing:antialiased; }
+h1, h2, h3, p { margin:0; }
+ol, ul { list-style:none; margin:0; padding:0; }
+a { color:inherit; }
+button, input, select { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--ring); outline-offset:3px; border-radius:10px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.num { font-variant-numeric:tabular-nums; }
+.skip { position:absolute; left:16px; top:-60px; z-index:80; background:var(--foreground); color:#fff; padding:12px 18px; border-radius:var(--radius-pill); font-weight:700; text-decoration:none; }
+.skip:focus { top:12px; }
+
+/* ===== Buttons, chips, tags (design system) ===== */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 20px; border-radius:var(--radius-pill); border:0; cursor:pointer; font-size:15px; font-weight:700; text-decoration:none; white-space:nowrap; transition:background-color .15s; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-soft { background:var(--primary-tint); color:var(--primary-deep); }
+.btn-soft:hover { background:var(--primary-tint-2); }
+.btn-outline { background:#fff; color:var(--foreground); border:1px solid var(--border-strong); font-size:14px; }
+.btn-outline:hover { background:var(--muted); }
+.spin { width:16px; height:16px; border-radius:50%; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.linkbtn { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 8px; margin:0 -8px; border:0; background:none; border-radius:10px; cursor:pointer; font-size:14px; font-weight:700; color:var(--primary); text-decoration:none; }
+.linkbtn:hover { text-decoration:underline; text-underline-offset:4px; }
+.chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:var(--radius-pill); font-size:13px; font-weight:700; line-height:1.3; white-space:nowrap; }
+.chip-amber { background:var(--attention-tint); color:var(--attention-ink); }
+.dia { display:inline-block; width:9px; height:9px; background:var(--attention); border-radius:2px; transform:rotate(45deg); flex:0 0 auto; }
+.tag { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:var(--radius-tag); border:1px solid var(--border-strong); background:#fff; font-size:12px; font-weight:700; line-height:18px; color:var(--muted-foreground); white-space:nowrap; }
+
+/* ===== Fields ===== */
+.field { display:grid; gap:6px; min-width:0; }
+.field > label, .field legend { font-size:13px; font-weight:700; color:var(--foreground); padding:0; }
+fieldset.field { border:0; margin:0; padding:0; min-width:0; }
+.input { width:100%; min-height:48px; padding:0 14px; border:1px solid var(--border-strong); border-radius:var(--radius-control); background:#fff; color:var(--foreground); font-size:16px; font-weight:600; transition:border-color .15s; }
+.input:hover { border-color:#A9B6CE; }
+.input:focus-visible { outline:3px solid var(--ring); outline-offset:1px; border-color:var(--primary); border-radius:var(--radius-control); }
+select.input { appearance:none; -webkit-appearance:none; padding-right:40px; cursor:pointer;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230B1230' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
+.help { font-size:13px; font-weight:500; color:var(--muted-foreground); }
+/* Segmented radio group (FX-05: segmented for a short two-option choice). A real radio group; check + tint, not colour alone. */
+.seg { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--border-strong); border-radius:var(--radius-control); background:#fff; justify-self:start; max-width:100%; }
+.seg label { position:relative; display:block; }
+.seg input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+.seg span { display:flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 14px; border-radius:9px; font-size:15px; font-weight:600; color:var(--text); white-space:nowrap; transition:background-color .15s; }
+.seg label:hover span { background:var(--muted); }
+.seg input:checked + span { background:var(--primary-tint); color:var(--primary-deep); font-weight:700; box-shadow:inset 0 0 0 1px #B8D2F7; }
+.seg input:checked + span::before { content:""; width:9px; height:5px; margin:-3px 2px 0 0; border:solid currentColor; border-width:0 0 2.5px 2.5px; transform:rotate(-45deg); }
+.seg input:focus-visible + span { outline:3px solid var(--ring); outline-offset:2px; }
+/* Toggletip (design system: navy, "What does … mean?") */
+.tipwrap { position:relative; display:inline-flex; vertical-align:middle; }
+.tip { display:grid; place-items:center; width:44px; height:44px; margin:-12px -10px; border:0; background:none; border-radius:50%; cursor:pointer; color:var(--muted-foreground); }
+.tip:hover { color:var(--primary); }
+.tip i { display:grid; place-items:center; width:18px; height:18px; border-radius:50%; border:2px solid currentColor; font-style:normal; font-size:11px; font-weight:800; line-height:1; }
+.tt { position:absolute; z-index:20; left:-12px; top:calc(100% + 10px); width:300px; padding:12px 14px; border-radius:12px; background:var(--foreground); color:#fff; font-size:13px; font-weight:500; line-height:1.45; box-shadow:var(--shadow-pop); }
+.tt[hidden] { display:none; }
+.tt::after { content:""; position:absolute; bottom:100%; left:24px; border:6px solid transparent; border-bottom-color:var(--foreground); }
+
+/* ===== Focused flow shell · shared 1:1 by household-step, statement-upload, statement-review (FX-01) ===== */
+.fbar { position:relative; z-index:20; background:#fff; border-bottom:1px solid var(--border); }
+.fbar-in { max-width:1240px; margin:0 auto; min-height:72px; padding:12px var(--s-10); display:grid; grid-template-columns:220px minmax(0,1fr) 220px; grid-template-areas:"logo mid right"; align-items:center; gap:var(--s-2) var(--s-6); }
+.fbar .logo { grid-area:logo; justify-self:start; display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 var(--s-2); margin-left:calc(-1 * var(--s-2)); color:var(--foreground); text-decoration:none; font-weight:700; font-size:18px; letter-spacing:-0.01em; border-radius:12px; }
+.logo-mark { position:relative; flex:0 0 24px; height:24px; border-radius:50%; border:2px solid var(--primary); }
+.logo-mark::after { content:""; position:absolute; width:7px; height:7px; border-radius:50%; background:var(--primary); top:3px; right:3px; }
+.fbar-mid { grid-area:mid; display:grid; justify-items:center; min-width:0; }
+.fbar-mid[hidden] { display:none; }
+.fbar-r { grid-area:right; justify-self:end; display:flex; align-items:center; gap:var(--s-2); min-width:0; }
+.ctx { font-size:14px; font-weight:500; color:var(--muted-foreground); white-space:nowrap; }   /* FX-02: plain text, not a grey "button" */
+.ctx[hidden] { display:none; }
+/* NOA ROUND 2026-11-22 · A16: mobile indicator = a button (chapter above, "Step n of 8 · {section}") that opens the 8-section list */
+.flow-step, .flow-list { display:none; }
+.chs { display:flex; gap:var(--s-3); max-width:680px; width:100%; margin:0; padding:0; list-style:none; }
+.chs ol { list-style:none; margin:0; padding:0; }
+.ch { flex:var(--n) 1 0; min-width:0; display:grid; gap:8px; }
+.ch-sum { flex:0 0 auto; }
+.ch-name { display:flex; align-items:center; gap:6px; min-height:20px; font-size:13px; font-weight:700; color:var(--muted-foreground); white-space:nowrap; text-decoration:none; justify-self:start; }
+a.ch-name { color:var(--foreground); border-radius:6px; }
+a.ch-name:hover { color:var(--primary-deep); text-decoration:underline; text-underline-offset:3px; }
+.ch.is-cur .ch-name { color:var(--primary-deep); }
+.ch-name svg { flex:0 0 auto; color:var(--primary); }
+.segs { display:flex; gap:4px; }
+.sg { position:relative; flex:1 1 0; height:6px; border-radius:99px; background:var(--border); }
+.ch-sum .sg { flex:0 0 22px; }
+.sg.done { background:var(--primary); }
+.sg.cur { background:linear-gradient(90deg, var(--primary) 0 55%, var(--primary-tint-2) 55%); }
+.sg.cur::after { content:""; position:absolute; left:55%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff 0 30%, #EAF2FE 60%, #C9DCF8 100%); border:2.5px solid var(--primary); box-shadow:0 3px 8px -3px rgba(0,60,160,.5); }
+/* HS-18: done steps are links. The hit area extends above and below the 6px bar (≥24px, WCAG 2.5.8). */
+.sg-a { position:absolute; left:0; right:0; top:-9px; bottom:-15px; border-radius:8px; }
+.sg-a:hover::before { content:""; position:absolute; left:0; right:0; top:9px; height:6px; border-radius:99px; background:var(--primary-deep); }
+.sg-a:focus-visible { outline-offset:0; }
+/* PO REVIEW 2026-12-17: the monthly 2-step flow reuses the same stepper parts, at a width that suits two steps */
+.chs.chs-2 { max-width:440px; }
+@media (max-width: 1180px) { .fbar-in { grid-template-columns:200px minmax(0,1fr) auto; } }
+@media (max-width: 860px) {
+  .fbar-in { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"logo right" "mid mid"; min-height:60px; padding:8px var(--s-4); gap:2px var(--s-3); }
+  .fbar .logo { font-size:16px; }
+  .fbar-mid { justify-items:stretch; gap:6px; padding-bottom:8px; }
+  .flow-step { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:44px; padding:2px 0; border:0; background:none; cursor:pointer; text-align:left; }
+  .flow-step svg { flex:0 0 auto; color:var(--primary); transition:transform .2s; }
+  .flow-step[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .fs-t { display:grid; min-width:0; }
+  .fs-ch { font-size:13px; font-weight:600; line-height:1.3; color:var(--muted-foreground); }
+  .fs-s { font-size:15px; font-weight:700; line-height:1.3; color:var(--foreground); }
+  .flow-list:not([hidden]) { display:grid; gap:var(--s-3); margin:0; padding:var(--s-3) 0 var(--s-1); list-style:none; border-top:1px solid var(--border); }
+  .flow-list ol { display:grid; gap:2px; margin:4px 0 0; padding:0; list-style:none; }
+  .fl-chn { font-size:13px; font-weight:700; color:var(--muted-foreground); }
+  .fl-i > a, .fl-i > span { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 10px; border-radius:10px; font-size:15px; font-weight:600; color:var(--muted-foreground); text-decoration:none; }
+  .fl-i > a { color:var(--primary-deep); font-weight:700; }
+  .fl-i > a svg { color:var(--primary); }
+  .fl-i.cur > span { background:var(--primary-tint); color:var(--primary-deep); font-weight:700; }
+  .chs { gap:4px; max-width:none; }
+  .ch { gap:0; }
+  .ch-name { display:none; }
+  .ctx { font-size:13px; }
+}
+/* ===== end shared shell ===== */
+
+main { padding:var(--s-8) var(--s-10) var(--s-12); }
+main:focus { outline:none; }
+/* PO REVIEW 2026-12-17 · S2: demo note bar, identical on every in-product screen */
+.demo-note { display:flex; gap:8px; align-items:flex-start; background:var(--primary-tint); color:var(--text); font-size:13px; line-height:1.45; padding:8px 14px; border-radius:var(--radius-control); margin-bottom:var(--s-6); }
+.demo-note svg { flex:0 0 auto; margin-top:1px; color:var(--primary); }
+.demo-note b { font-weight:600; }
+.col { max-width:880px; margin:0 auto; }
+.origin { display:inline-flex; align-items:center; gap:4px; min-height:44px; margin-left:-6px; padding:0 10px 0 4px; border-radius:12px; font-size:14px; font-weight:700; color:var(--primary); text-decoration:none; }
+.origin:hover { text-decoration:underline; text-underline-offset:4px; }
+h1 { margin-top:var(--s-2); font-size:28px; font-weight:700; letter-spacing:-0.02em; line-height:1.2; color:var(--foreground); }
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+
+/* ===== 1. Summary + review progress (neutral track filling in primary, RV-04) ===== */
+.summary { margin-top:var(--s-5); padding:var(--s-5) var(--s-6); display:grid; grid-template-columns:minmax(0,1fr) 200px; gap:var(--s-6); align-items:start; }   /* PO REVIEW 2026-12-17: start (taller left side) */
+.summary .rp { padding-top:10px; }
+.summary .line { font-size:15px; font-weight:500; }
+.summary .line b { color:var(--foreground); font-weight:700; }
+.guess { margin-top:4px; font-size:14px; font-weight:500; color:var(--muted-foreground); }   /* PO REVIEW 2026-12-17: now under "Needs a look" */
+.summary .span-line { margin-top:var(--s-3); font-size:14px; font-weight:500; color:var(--muted-foreground); }   /* NOA ROUND 2026-11-22 · A09 */
+.guess[hidden], .rp[hidden] { display:none; }
+/* PO REVIEW 2026-12-17: split per card (each card can belong to a different partner). A quiet 2-column list:
+   card + count on the left, amount right-aligned in tabular figures, a hairline above the total. */
+.cards { display:grid; margin-top:var(--s-3); max-width:460px; }
+.cards li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--s-4); align-items:baseline; padding:5px 0; font-size:15px; }
+.cards .c-n { font-weight:600; color:var(--foreground); }
+.cards .c-c { font-weight:500; color:var(--muted-foreground); }
+.cards .c-a { font-weight:600; color:var(--foreground); text-align:right; }
+.cards li.c-total { margin-top:4px; padding-top:9px; border-top:1px solid var(--border); }
+.cards li.c-total .c-n, .cards li.c-total .c-a { font-weight:700; }
+.rp { display:grid; gap:8px; }
+.rp-t { font-size:14px; font-weight:700; color:var(--foreground); }
+.rp-segs { display:grid; grid-template-columns:repeat(var(--n,5), 1fr); gap:4px; }
+.rp-segs i { height:8px; border-radius:99px; background:var(--border); transition:background-color .3s; }
+.rp-segs i.on { background:var(--primary); }
+
+/* ===== 2. Needs a look: one compact row per item (RV-05, ~110px on desktop) ===== */
+.sec-h { margin-top:var(--s-8); font-size:20px; font-weight:700; letter-spacing:-0.015em; color:var(--foreground); }
+.sec-h[hidden] { display:none; }
+.queue { display:grid; gap:var(--s-3); margin-top:var(--s-4); }
+.queue[hidden] { display:none; }
+.rv-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--s-3) var(--s-6); align-items:center; padding:var(--s-4) var(--s-5) var(--s-4) var(--s-6); }
+.rv-card h3 { font-size:16px; font-weight:700; color:var(--foreground); line-height:1.4; }
+.rv-card h3:focus { outline:none; }
+.rv-card h3 .amt { white-space:nowrap; }
+.rv-meta { margin-top:2px; font-size:14px; font-weight:500; color:var(--muted-foreground); }
+/* reason line: the diamond is the one amber marker; the words stay neutral (RV-04). Top-aligned (RV-13). */
+.rv-why { display:flex; flex-wrap:wrap; align-items:flex-start; gap:0 8px; margin-top:4px; font-size:14px; font-weight:600; color:var(--text); }
+.rv-why .dia { margin-top:6px; }
+.rv-why .linkbtn { min-height:24px; margin:0 -8px 0 0; font-size:14px; }
+/* NOA ROUND 2026-11-22 · keep diamond + reason on one row; "What is this?" drops under the text */
+.rv-why > span:not(.dia) { flex:1 1 0; min-width:0; }
+.rv-why > .linkbtn { flex:0 0 100%; text-align:left; padding-left:18px; justify-content:flex-start; }
+.rv-why .linkbtn[aria-expanded="true"] { text-decoration:underline; text-underline-offset:4px; }
+.rv-ctrl { display:flex; align-items:flex-end; gap:var(--s-3); }
+.rv-ctrl select.input { width:220px; }
+.rv-ctrl .btn { min-width:132px; min-height:48px; }
+/* NOA ROUND 2026-11-22 · A08: installment items stack (info, then question with its hint, then the button) on every
+   breakpoint. Three options + a 3-line hint don't fit a 220px right column without crushing the hint. */
+/* PO REVIEW 2026-12-17: installment rows now share the category-row grid (info left, control right). The control is one
+   "Interest" dropdown, as wide as select + button on the category rows (220 + 12 + 132), so the right column lines up. */
+.rv-inst .rv-ctrl .field { width:364px; }
+.rv-inst .rv-ctrl select.input { width:100%; }
+.rv-hint { margin-top:4px; padding-left:17px; font-size:14px; font-weight:500; line-height:1.45; color:var(--muted-foreground); }
+/* SCORECARD ROUND 2026-12-01 · D22: the installment "button slot". Unanswered = one quiet line that says what will be set
+   (no button: there is nothing to confirm yet). Any pick swaps it for [Done] in the same 48px slot, so nothing jumps. */
+.rv-slot { display:flex; align-items:flex-end; }
+.rv-leave { display:flex; align-items:center; gap:8px; min-height:48px; font-size:14px; font-weight:600; color:var(--muted-foreground); }
+.rv-leave b { color:var(--foreground); font-weight:700; }
+.rv-leave svg { flex:0 0 auto; color:var(--muted-foreground); }
+.rv-leave[hidden], .rv-slot .btn[hidden] { display:none; }
+.rv-inline { display:flex; align-items:flex-start; gap:8px; margin-top:2px; padding:8px 12px; border-radius:12px; background:var(--muted); font-size:14px; font-weight:600; color:var(--text); }
+.rv-inline[hidden] { display:none; }
+.rv-inline svg { flex:0 0 auto; margin-top:2px; color:var(--primary); }
+.rv-done { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px 14px; align-items:center; padding:10px 16px 10px 18px; border-radius:var(--radius-inner); }
+.rv-done[hidden], .rv-card[hidden] { display:none; }
+.ok { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--primary); color:#fff; }
+.rv-done p { font-size:15px; font-weight:600; color:var(--text); }
+.rv-done p b { color:var(--foreground); }
+.rv-done .tag { margin-left:8px; vertical-align:1px; }
+.rv-note { grid-column:2 / -1; display:flex; align-items:flex-start; gap:8px; padding:8px 12px; border-radius:12px; background:var(--muted); font-size:14px; font-weight:600; color:var(--text); }
+.rv-note[hidden] { display:none; }
+.rv-note svg { flex:0 0 auto; margin-top:2px; color:var(--primary); }
+.motion .rv-done.enter { animation:rise .35s var(--ease); }
+/* Auto-matched line (RV-12): already known, so it's shown as checked and never asked */
+.matched { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 14px; align-items:center; margin-top:var(--s-3); padding:10px 16px 10px 18px; border:1px dashed var(--border-strong); border-radius:var(--radius-inner); background:#fff; }
+.matched .ok { grid-row:span 2; }
+.matched p { font-size:15px; font-weight:600; color:var(--text); }
+.matched p b { color:var(--foreground); }
+.matched .sub { font-size:14px; font-weight:500; color:var(--muted-foreground); display:flex; align-items:center; gap:6px; }
+.matched .sub svg { flex:0 0 auto; color:var(--primary); }
+
+/* Installments explainer: collapsed by default, opened by "What is this?" (RV-02). Lives in the first installment item. */
+.explain { margin-top:var(--s-3); padding:var(--s-5) var(--s-6); border-radius:var(--radius-card); background:var(--muted); }
+.explain[hidden] { display:none; }
+.explain h4 { margin:0; font-size:16px; font-weight:700; color:var(--foreground); }
+.explain h4:focus { outline:none; }
+.ex-cols { display:grid; grid-template-columns:1fr 1fr; gap:var(--s-4); margin-top:var(--s-3); }
+.ex-cols div { display:grid; grid-template-columns:36px minmax(0,1fr); gap:10px; align-items:start; padding:14px; border-radius:var(--radius-inner); background:#fff; font-size:14px; }
+.ex-cols b { display:block; font-size:15px; color:var(--foreground); }
+.ex-ico { display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:var(--primary-tint); color:var(--primary); }
+.explain .help { margin-top:var(--s-3); font-size:14px; }
+
+/* All sorted (task success) */
+.sorted { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--s-5); align-items:center; margin-top:var(--s-6); padding:var(--s-5) var(--s-6);
+  border-color:#B8D2F7; background:linear-gradient(100deg, #F2F7FF 0%, #fff 65%); }
+.sorted[hidden] { display:none; }
+.sorted svg { width:112px; height:88px; }
+.sorted h3 { font-size:20px; font-weight:700; letter-spacing:-0.015em; color:var(--foreground); }
+.sorted h3:focus { outline:none; }
+.sorted p { margin-top:2px; font-size:15px; }
+.motion .sorted:not([hidden]) .pop { animation:bubpop .7s var(--ease) both; transform-box:fill-box; transform-origin:center; }
+.motion .sorted:not([hidden]) .up { animation:upf 1.4s var(--ease) both; }
+.motion .sorted:not([hidden]) .up2 { animation:upf 1.6s var(--ease) .15s both; }
+@keyframes bubpop { 0% { transform:scale(.5); opacity:0; } 60% { transform:scale(1.08); opacity:1; } 100% { transform:scale(1); } }
+@keyframes upf { from { transform:translateY(14px); opacity:0; } to { transform:none; opacity:1; } }
+
+/* ===== 4. All transactions (collapsed) ===== */
+/* PO REVIEW 2026-12-17: a full-width disclosure row (accordion header), not a button sitting in a card.
+   The whole row is the button; the chevron turns when open. */
+.all { margin-top:var(--s-8); padding:0; overflow:hidden; }
+.all-h { margin:0; font-size:inherit; }
+.all-row { display:flex; align-items:center; justify-content:space-between; gap:var(--s-4); width:100%; min-height:72px; padding:var(--s-4) var(--s-6); border:0; background:none; cursor:pointer; text-align:left; border-radius:var(--radius-card); transition:background-color .15s; }
+.all-row:hover { background:var(--muted); }
+.all-row:focus-visible { outline-offset:-3px; border-radius:var(--radius-card); }
+.all-row[aria-expanded="true"] { border-radius:var(--radius-card) var(--radius-card) 0 0; }
+.all-t { display:grid; gap:2px; min-width:0; }
+.all-tt { font-size:16px; font-weight:700; color:var(--foreground); }
+.all-s { font-size:14px; font-weight:500; color:var(--muted-foreground); }
+.all-chev { display:grid; place-items:center; flex:0 0 auto; width:36px; height:36px; border-radius:50%; background:var(--primary-tint); color:var(--primary-deep); }
+.all-chev svg { transition:transform .2s var(--ease); }
+.all-row[aria-expanded="true"] .all-chev svg { transform:rotate(180deg); }
+.groups { padding:0 var(--s-6) var(--s-5); }
+.groups[hidden] { display:none; }
+.grp + .grp { margin-top:var(--s-5); }
+.grp h3 { display:flex; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:15px; font-weight:700; color:var(--foreground); }
+.grp h3 span { color:var(--muted-foreground); font-weight:600; }
+.tr { display:grid; grid-template-columns:minmax(0,1fr) 90px 220px; gap:14px; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); }
+.tr-m { font-size:15px; font-weight:700; color:var(--foreground); line-height:1.3; }
+.tr-meta { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; margin-top:2px; font-size:13px; font-weight:500; color:var(--muted-foreground); }
+.tr-a { text-align:right; font-size:15px; font-weight:700; color:var(--foreground); }
+.tr .input { min-height:44px; font-size:14px; padding-left:12px; }
+.tr .static { font-size:14px; font-weight:600; color:var(--muted-foreground); padding-left:12px; }
+
+/* ===== 5. Actions ===== */
+.keep { margin-top:var(--s-8); padding:12px 16px; border-radius:var(--radius-inner); background:var(--muted); font-size:14px; font-weight:600; color:var(--text); }
+.keep[hidden] { display:none; }
+/* SCORECARD ROUND 2026-12-01 · D22: one row per unchecked item, "{merchant} · {what it becomes}" */
+.keep ul { display:grid; gap:2px; margin:6px 0; }
+.keep li { position:relative; padding-left:16px; overflow-wrap:anywhere; }
+.keep li::before { content:""; position:absolute; left:2px; top:.6em; width:6px; height:6px; border-radius:50%; background:var(--muted-foreground); }
+.keep li b { color:var(--foreground); font-weight:700; }
+.keep .keep-end { font-weight:500; color:var(--muted-foreground); }
+.acts { display:flex; justify-content:space-between; align-items:center; gap:var(--s-3); margin-top:var(--s-5); }
+.keep[hidden] + .acts { margin-top:var(--s-8); }
+.acts .btn-primary { min-width:200px; }
+.foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; margin-top:var(--s-10); padding-top:var(--s-5); border-top:1px solid var(--border); font-size:13px; color:var(--muted-foreground); }
+.foot a { display:inline-flex; align-items:center; min-height:24px; font-weight:700; color:var(--primary); text-decoration:none; border-radius:6px; }
+.foot a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+.motion .rise { opacity:0; transform:translateY(10px); animation:rise .5s var(--ease) forwards; animation-delay:calc(var(--i,0) * 70ms); }
+.settled .rise { animation:none !important; opacity:1 !important; transform:none !important; }
+@keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+@media (max-width: 860px) {
+  main { padding:var(--s-4) var(--s-4) var(--s-10); }
+  h1 { font-size:24px; }
+  .summary { grid-template-columns:1fr; gap:var(--s-4); padding:var(--s-5); }
+  .sec-h { font-size:18px; margin-top:var(--s-6); }
+  /* Mobile: stacked card, controls below the transaction info */
+  .rv-card { grid-template-columns:1fr; gap:var(--s-4); padding:var(--s-5); border-radius:18px; }
+  .rv-ctrl { flex-direction:column; align-items:stretch; }
+  .rv-ctrl select.input { width:100%; }
+  .rv-ctrl .btn { width:100%; }
+  .rv-inst .rv-q { flex:0 0 auto; }   /* NOA ROUND 2026-11-22: column flex, so no 440px basis here */
+  .seg { display:flex; width:100%; }
+  .seg label { flex:1 1 0; min-width:0; }
+  /* SCORECARD ROUND 2026-12-01 · H8: a label never wraps inside its segment (was "With / interest / (credit)") */
+  .seg span { padding:0 10px; white-space:nowrap; text-align:center; line-height:1.25; }
+  .rv-slot { align-items:stretch; }
+  .rv-leave { min-height:48px; }
+  .rv-done { grid-template-columns:auto minmax(0,1fr); }
+  .rv-done .linkbtn { grid-column:2; justify-self:start; margin:-8px -8px -6px; }
+  .rv-note { grid-column:1 / -1; }
+  .ex-cols { grid-template-columns:1fr; }
+  .explain { padding:var(--s-5); }
+  .sorted { grid-template-columns:1fr; padding:var(--s-5); }
+  .all-row { padding:var(--s-4) var(--s-5); }   /* PO REVIEW 2026-12-17 */
+  .groups { padding:0 var(--s-5) var(--s-5); }
+  .rv-inst .rv-ctrl .field { width:100%; }      /* PO REVIEW 2026-12-17: the Interest dropdown stacks full width */
+  .tr { grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; padding:10px 0; }
+  .tr .input, .tr .static { grid-column:1 / -1; }
+  .tr .static { padding-left:0; }
+  .acts { flex-direction:column-reverse; align-items:stretch; }
+  .acts .btn { width:100%; min-height:48px; }
+  .tt { width:min(280px, calc(100vw - 48px)); }
+  .foot { display:block; }
+  .foot > * + * { margin-top:10px; }
+}
+/* SCORECARD ROUND 2026-12-01 · D22/H8: three segments need ~300px of label text at 15px; a 375 card gives ~290px.
+   So below 560px the choice is a vertical radio list, one option per line, each label on one line, radio dot + tint. */
+@media (max-width: 560px) {
+  .seg-3 { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; padding:4px; }
+  .seg-3 label { flex:none; }
+  .seg-3 span { justify-content:flex-start; gap:12px; min-height:44px; padding:0 12px; text-align:left; }
+  .seg-3 span::before { content:""; flex:0 0 auto; width:18px; height:18px; margin:0; border-radius:50%; border:2px solid var(--border-strong); background:#fff; transform:none; box-sizing:border-box; }
+  .seg-3 input:checked + span::before { width:18px; height:18px; margin:0; border:5.5px solid var(--primary); border-radius:50%; transform:none; background:#fff; }
+}
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- Shared focused-flow shell (FX-01) -->
+<header class="fbar">
+  <div class="fbar-in">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav class="fbar-mid" aria-label="Setup progress" data-fbar-mid hidden></nav>
+    <div class="fbar-r"><span class="ctx" data-ctx>Step 2 of 2 · Check</span></div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="col">
+    <!-- PO REVIEW 2026-12-17 · S2: the one place that says "demo" -->
+    <div class="demo-note" role="note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+      <span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" data-start-over aria-label="Start over: clear your changes">Start over</a></span>
+    </div>
+    <!-- 0. Back to origin, at the top as well as the bottom (RV-10) -->
+    <a class="origin rise" style="--i:0" href="overview.html" data-origin>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      <span data-origin-t>Back to Overview</span></a>
+
+    <h1 class="rise" style="--i:0">Check a few transactions</h1>
+
+    <!-- 1. Summary: what October adds (RV-14), why the dates are earlier (RV-01), best guess said once (RV-05) -->
+    <section class="card summary rise" style="--i:1" aria-label="Summary">
+      <div>
+        <p class="line"><b>Charged in October 2026</b><span class="tipwrap"><button type="button" class="tip" aria-label="What does &quot;Charged in&quot; mean?" aria-expanded="false" aria-controls="tt-charge" data-tip><i aria-hidden="true">i</i></button><span class="tt" id="tt-charge" role="tooltip" hidden>The month the card company takes the money from your account. That's the month we count it in. Purchases can be from earlier months.</span></span>
+</p>
+        <!-- PO REVIEW 2026-12-17: split per card, then the total. Filled from TX by the script (these static values match it). -->
+        <ul class="cards" data-cards>
+          <li><span><span class="c-n">Card One ··4821</span> <span class="c-c">· <span class="num">32</span>&nbsp;transactions</span></span><span class="c-a num">₪13,010</span></li>
+          <li><span><span class="c-n">Meridian Card ··7390</span> <span class="c-c">· <span class="num">13</span>&nbsp;transactions</span></span><span class="c-a num">₪3,440</span></li>
+          <li class="c-total"><span><span class="c-n">Total</span> <span class="c-c">· <span class="num">45</span>&nbsp;transactions</span></span><span class="c-a num">₪16,450</span></li>
+        </ul>
+        <!-- NOA ROUND 2026-11-22 · A09: explains the Aug/Sep dates before the user meets them · SCORECARD ROUND 2026-12-01 · A28 wording -->
+        <p class="span-line">Includes purchases from August–September, plus earlier purchases you're paying in parts.</p>
+      </div>
+      <div class="rp" data-rp>
+        <p class="rp-t" data-rp-t>0 of 5 checked</p>
+        <div class="rp-segs" aria-hidden="true" data-segs><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+    <p class="sr-only" role="status" aria-live="polite" data-live></p>
+
+    <!-- 2. Needs a look (hidden once nothing is left, RV-07) -->
+    <h2 class="sec-h rise" style="--i:2" data-queue-h>Needs a look</h2>
+    <!-- SCORECARD ROUND 2026-12-01 · H2 wording · PO REVIEW 2026-12-17: moved here from the summary card (it introduces this list) -->
+    <p class="guess rise" style="--i:2" data-guess>We've sorted them into categories, with our best guess where we weren't sure. Change anything that's off.</p>
+    <ol class="queue" data-queue></ol>
+
+    <!-- Auto-matched (RV-12): known installment, linked to an existing debt record, so not asked -->
+    <div class="matched rise" style="--i:3" data-matched>
+      <span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>
+      <p><b>TechZone – laptop</b> · <span class="num">₪350</span></p>
+      <p class="sub"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Matched to your laptop, split into payments with interest (credit installments)</span></p><!-- SCORECARD ROUND 2026-12-01 · A12 -->
+    </div>
+
+    <section class="card sorted" data-sorted hidden aria-labelledby="sorted-h">
+      <svg viewBox="0 0 112 88" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <defs><radialGradient id="sg" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/></radialGradient></defs>
+        <g class="up2"><circle cx="98" cy="20" r="6" fill="#fff" stroke="#8DB8F2" stroke-width="2"/><circle cx="106" cy="6" r="3.5" fill="#fff" stroke="#8DB8F2" stroke-width="2"/></g>
+        <g class="up"><circle cx="14" cy="72" r="5" fill="#fff" stroke="#8DB8F2" stroke-width="2"/></g>
+        <g class="pop">
+          <circle cx="56" cy="46" r="38" fill="url(#sg)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".85"/>
+          <circle cx="56" cy="46" r="33" stroke="#fff" stroke-width="2"/>
+          <path d="M28 36a30 30 0 0 1 15-16" stroke="#fff" stroke-width="5"/>
+          <rect x="38" y="52" width="36" height="10" rx="4" fill="#fff" stroke="#1E2A55" stroke-width="2.5"/>
+          <rect x="38" y="39" width="36" height="10" rx="4" fill="#E6ECF8" stroke="#1E2A55" stroke-width="2.5"/>
+          <rect x="38" y="26" width="36" height="10" rx="4" fill="#fff" stroke="#1E2A55" stroke-width="2.5"/>
+          <circle cx="82" cy="66" r="11" fill="#0064E0" stroke="#fff" stroke-width="2.5"/><path d="m77 66.5 3.5 3.5 6.5-7" stroke="#fff" stroke-width="2.5"/>
+        </g>
+      </svg>
+      <div>
+        <h3 id="sorted-h" tabindex="-1" data-sorted-h>All checked. Ready to add.</h3>
+        <p data-sorted-p>Confirm to add October to your numbers.</p>
+      </div>
+    </section>
+
+    <!-- 4. All transactions (collapsed) -->
+    <!-- PO REVIEW 2026-12-17: the whole row is the disclosure button (accordion header pattern: button inside the heading) -->
+    <section class="card all rise" style="--i:4" aria-labelledby="all-tt">
+      <h2 class="all-h">
+        <button class="all-row" type="button" aria-expanded="false" aria-controls="groups" data-all>
+          <span class="all-t"><span class="all-tt" id="all-tt">All 45 transactions</span>
+            <span class="all-s">Change any category here, or later in Spending.</span></span>
+          <span class="all-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </h2>
+      <div class="groups" id="groups" hidden data-groups></div>
+    </section>
+
+    <!-- 5. Actions: the "keep our suggestion" line comes BEFORE Confirm, from every origin (RV-11). Confirm never blocks. -->
+    <div class="keep" data-keep hidden></div><!-- SCORECARD ROUND 2026-12-01 · D22: a list, so it's a div -->
+
+    <div class="acts">
+      <a class="btn btn-outline" href="overview.html" data-back>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        <span data-back-t>Back to Overview</span></a>
+      <button class="btn btn-primary" type="button" data-confirm>Confirm and add</button>
+    </div>
+
+    <footer class="foot">
+      <p>Breathing Room is for education and guidance. It isn't financial advice.</p>
+      <!-- PO REVIEW 2026-12-17 · S4: "Case study" link removed (it repeats) -->
+    </footer>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var qs = new URLSearchParams(location.search);
+  var from = qs.get('from') || 'overview';
+  var state = location.hash.slice(1);
+
+  /* ---- shared focused-flow stepper (FX-01): identical in household-step, statement-upload, statement-review ---- */
+  function renderStepper(nav, cur, href) {
+    var STEPS = [null, ['Household',0], ['Income',0], ['Fixed expenses',1], ['Card statements',1], ['Mortgage',2], ['Loans',2], ['Overdraft & card credit',2], ['Missed payments',2]];
+    var CH = ['Your household', 'Your spending', 'Your debts'];
+    var CHECKI = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
+    var html = CH.map(function (name, c) {
+      var nums = []; for (var i = 1; i <= 8; i++) if (STEPS[i][1] === c) nums.push(i);
+      var done = cur > nums[nums.length - 1], isCur = nums.indexOf(cur) > -1, first = nums[0];
+      var nm = first < cur
+        ? '<a class="ch-name" href="' + href(first) + '" data-goto="' + first + '">' + (done ? CHECKI : '') + name + (done ? '<span class="sr-only">, done</span>' : '') + '</a>'
+        : '<span class="ch-name" aria-hidden="true">' + name + '</span>';
+      return '<li class="ch' + (done ? ' is-done' : '') + (isCur ? ' is-cur' : '') + '" style="--n:' + nums.length + '">' + nm + '<ol class="segs">' +
+        nums.map(function (i) {
+          var st = i < cur ? 'done' : (i === cur ? 'cur' : '');
+          var lab = 'Step ' + i + ' of 8, ' + STEPS[i][0] + (i < cur ? ', done' : '');
+          return '<li class="sg ' + st + '"' + (i === cur ? ' aria-current="step"' : '') + '>' +
+            (i < cur ? '<a class="sg-a" href="' + href(i) + '" data-goto="' + i + '"><span class="sr-only">' + lab + '</span></a>' : '<span class="sr-only">' + lab + '</span>') + '</li>';
+        }).join('') + '</ol></li>';
+    }).join('') +
+      '<li class="ch ch-sum' + (cur === 9 ? ' is-cur' : '') + '" style="--n:1"><span class="ch-name" aria-hidden="true">Summary</span><ol class="segs"><li class="sg ' + (cur === 9 ? 'cur' : '') + '"' + (cur === 9 ? ' aria-current="step"' : '') + '><span class="sr-only">Summary</span></li></ol></li>';
+    /* NOA ROUND 2026-11-22 · A16: mobile indicator names the section, the chapter sits above it; it opens the full list */
+    var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var list = CH.map(function (name, c) {
+      var items = []; for (var i = 1; i <= 8; i++) if (STEPS[i][1] === c) items.push(i);
+      return '<li><p class="fl-chn">' + name + '</p><ol>' + items.map(function (i) {
+        return '<li class="fl-i' + (i < cur ? ' done' : (i === cur ? ' cur' : '')) + '">' + (i < cur
+          ? '<a href="' + href(i) + '" data-goto="' + i + '">' + CHECKI + STEPS[i][0] + '<span class="sr-only">, done</span></a>'
+          : '<span' + (i === cur ? ' aria-current="step"' : '') + '>' + STEPS[i][0] + (i === cur ? '<span class="sr-only">, current step</span>' : '') + '</span>') + '</li>';
+      }).join('') + '</ol></li>';
+    }).join('');
+    var fsCh = cur === 9 ? 'All sections' : CH[STEPS[cur][1]], fsS = cur === 9 ? 'Summary' : 'Step ' + cur + ' of 8 · ' + STEPS[cur][0];
+    nav.innerHTML = '<button class="flow-step" type="button" aria-expanded="false" aria-controls="flow-list" data-flow-btn>' +
+        '<span class="fs-t"><span class="fs-ch">' + fsCh + '</span><span class="fs-s">' + fsS + '</span></span>' + CHEV + '</button>' +
+      '<ol class="chs">' + html + '</ol>' +
+      '<ol class="flow-list" id="flow-list" aria-label="All setup sections" hidden>' + list + '</ol>';
+    var fb = nav.querySelector('[data-flow-btn]'), fl = nav.querySelector('#flow-list');
+    fb.addEventListener('click', function () { var o = fb.getAttribute('aria-expanded') !== 'true'; fb.setAttribute('aria-expanded', String(o)); fl.hidden = !o; });
+    nav.hidden = false;
+  }
+
+  /* PO REVIEW 2026-12-17 · monthly-flow stepper: the SAME markup and classes as renderStepper (.chs/.ch/.ch-name/.segs/.sg,
+     .flow-step + .flow-list on mobile), two steps: Add statement · Check. A done step is a link back.
+     Identical copy in statement-upload.html and statement-review.html. */
+  function renderMiniStepper(nav, cur, href) {
+    var STEPS = ['Add statement', 'Check'];
+    var CHECKI = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
+    var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var html = STEPS.map(function (name, k) {
+      var i = k + 1, done = i < cur, isCur = i === cur;
+      var lab = 'Step ' + i + ' of 2, ' + name + (done ? ', done' : '');
+      var nm = done
+        ? '<a class="ch-name" href="' + href(i) + '">' + CHECKI + name + '<span class="sr-only">, done</span></a>'
+        : '<span class="ch-name" aria-hidden="true">' + name + '</span>';
+      /* the bar link of a done step goes to the same place as its name, so it's one Tab stop (the name) */
+      var seg = done
+        ? '<a class="sg-a" href="' + href(i) + '" tabindex="-1" aria-hidden="true"></a>'
+        : '<span class="sr-only">' + lab + '</span>';
+      return '<li class="ch' + (done ? ' is-done' : '') + (isCur ? ' is-cur' : '') + '" style="--n:1">' + nm +
+        '<ol class="segs"><li class="sg ' + (done ? 'done' : (isCur ? 'cur' : '')) + '"' + (isCur ? ' aria-current="step"' : '') + '>' + seg + '</li></ol></li>';
+    }).join('');
+    var list = STEPS.map(function (name, k) {
+      var i = k + 1;
+      return '<li class="fl-i' + (i < cur ? ' done' : (i === cur ? ' cur' : '')) + '">' + (i < cur
+        ? '<a href="' + href(i) + '">' + CHECKI + name + '<span class="sr-only">, done</span></a>'
+        : '<span' + (i === cur ? ' aria-current="step"' : '') + '>' + name + (i === cur ? '<span class="sr-only">, current step</span>' : '') + '</span>') + '</li>';
+    }).join('');
+    nav.setAttribute('aria-label', 'Statement progress');
+    nav.innerHTML = '<button class="flow-step" type="button" aria-expanded="false" aria-controls="flow-list" data-flow-btn>' +
+        '<span class="fs-t"><span class="fs-ch">October statement</span><span class="fs-s">Step ' + cur + ' of 2 · ' + STEPS[cur - 1] + '</span></span>' + CHEV + '</button>' +
+      '<ol class="chs chs-2">' + html + '</ol>' +
+      '<ol class="flow-list" id="flow-list" aria-label="All steps" hidden><li><ol>' + list + '</ol></li></ol>';
+    var fb = nav.querySelector('[data-flow-btn]'), fl = nav.querySelector('#flow-list');
+    fb.addEventListener('click', function () { var o = fb.getAttribute('aria-expanded') !== 'true'; fb.setAttribute('aria-expanded', String(o)); fl.hidden = !o; });
+    nav.hidden = false;
+  }
+
+  /* ---- origin: the same "Back to {origin}" at the top and the bottom (RV-10, D9) ---- */
+  var ORIGINS = {
+    overview:   { text:'Back to Overview', href:'overview.html' },
+    onboarding: { text:'Back to Card statements', href:'household-step.html#step-4' },   /* FIX ROUND 1 · QA nice-to-have 6 */
+    household:  { text:'Back to household details', href:'household.html' },
+    spending:      { text:'Back to Spending', href:'spending.html' },
+    plan:          { text:'Back to your plan', href:'plan.html' },
+    debts:         { text:'Back to your debts', href:'debts.html' },
+    consolidation: { text:'Back to combining loans', href:'consolidation.html' }
+  };
+  if (!ORIGINS[from]) from = 'overview';
+  var O = ORIGINS[from];
+  $('[data-origin-t]').textContent = O.text; $('[data-origin]').href = O.href;
+  $('[data-back-t]').textContent = O.text; $('[data-back]').href = O.href;
+  if (from === 'onboarding') {
+    renderStepper($('[data-fbar-mid]'), 4, function (n) { return 'household-step.html#step-' + n; });
+  } else {
+    /* PO REVIEW 2026-12-17: the monthly flow gets the same visual stepper (2 steps) instead of "Step 2 of 2 · Check".
+       "Add statement" is done, so it links back to the upload screen with the same origin. */
+    renderMiniStepper($('[data-fbar-mid]'), 2, function () { return 'statement-upload.html?from=' + from; });
+  }
+  $('[data-ctx]').hidden = true;
+
+  /* ---- toggletip ---- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tip]'), open = $('[data-tip][aria-expanded="true"]');
+    if (open && open !== b && !e.target.closest('.tt')) { open.setAttribute('aria-expanded', 'false'); document.getElementById(open.getAttribute('aria-controls')).hidden = true; }
+    if (!b) return;
+    var on = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(on)); document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var o = $('[data-tip][aria-expanded="true"]'); if (!o) return;
+    o.setAttribute('aria-expanded', 'false'); document.getElementById(o.getAttribute('aria-controls')).hidden = true; o.focus();
+  });
+
+  var LABELS = { groceries:'Groceries', transport:'Fuel & transport', utilities:'Utilities', phone_internet:'Phone & internet',
+    insurance:'Insurance', health:'Health', kids:'Kids & childcare', subscriptions:'Subscriptions', dining:'Eating out',
+    clothing:'Clothing & shoes', home:'Home & household', leisure:'Leisure & trips', gifts:'Gifts & holidays', housing:'Housing', debt:'Debt payments' };
+  var PICK = ['groceries','dining','transport','utilities','phone_internet','housing','home','kids','health','clothing','insurance','subscriptions','leisure','gifts'];
+  var CARD = { one:'Card One ··4821', mer:'Meridian Card ··7390' };   /* FX-07 */
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  /* RV-01: purchase dates say "Bought"; lines dated in the charge month (loan repayments) say "Charged". Year only when it isn't 2026. */
+  function d(s) { var p = s.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1] + (p[0] !== '2026' ? ' ' + p[0] : ''); }
+  function dated(s) { return (s >= '2026-10-01' ? 'Charged ' : 'Bought ') + d(s); }
+  function money(n) { return '₪' + Math.round(n).toLocaleString('en-US'); }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  /* October 2026 statements, line by line (45). r = index into REVIEW. */
+  var TX = [
+    ["Building committee (va'ad bayit)",'2026-09-01','one','housing',250],["TeleNova Mobile",'2026-09-01','one','phone_internet',160],
+    ["FiberLink Home Internet",'2026-09-01','one','phone_internet',220],["StreamFlix",'2026-09-03','one','subscriptions',60],
+    ["ViewMax",'2026-09-03','one','subscriptions',50],["TuneBox Music",'2026-09-04','one','subscriptions',25],
+    ["CloudVault Storage",'2026-09-04','one','subscriptions',15],["Daily Herald Digital",'2026-09-06','one','subscriptions',45],
+    ["KidsLearn App",'2026-09-06','one','subscriptions',35],["Community Center – Maya's activities",'2026-09-01','one','kids',650],
+    ["School class fund & trip",'2026-09-06','one','kids',300],["FreshCart Supermarket",'2026-09-02','one','groceries',1080],
+    ["FreshCart Supermarket",'2026-09-09','one','groceries',1640],["Hadar Spice & Nut Market",'2026-09-10','one','groceries',410,0],
+    ["FreshCart Supermarket",'2026-09-18','one','groceries',1020],["FreshCart Supermarket",'2026-09-24','one','groceries',1310],
+    ["Corner Mini-Market",'2026-09-29','one','groceries',408],["PowerPlus Energy – electricity",'2026-09-03','one','utilities',620],
+    ["City Water Co.",'2026-09-15','one','utilities',160],["GreenCross Pharmacy",'2026-09-04','one','health',165],
+    ["ClearView Optics",'2026-09-17','one','health',235],["Urban Kids Wear",'2026-09-08','one','clothing',380],
+    ["Fashion Outlet",'2026-09-23','one','clothing',320],["Kitchen & Co – cookware set",'2026-09-07','one','home',240,4,'Payment 1 of 3',null,720],
+    ["HomeBase Hardware",'2026-09-25','one','home',210],["Sweet Basket – holiday gift baskets",'2026-09-08','one','gifts',520],
+    ["ToyLand",'2026-09-22','one','gifts',380],["GiftHub – gift card",'2026-09-27','one','gifts',400,1],
+    ["Galilee Hills Family Hotel",'2026-08-16','one','leisure',600,3,'Payment 2 of 6',null,3600],
+    ["ElectroHome – fridge & washing machine",'2025-12-18','one','home',300,null,'Payment 10 of 12'],
+    ["Card One personal loan",'2026-10-11','one','debt',402,null,'Payment 13 of 42'],["Revolving credit – monthly repayment",'2026-10-11','one','debt',400],
+    ["QuickFuel",'2026-09-02','mer','transport',360],["QuickFuel",'2026-09-14','mer','transport',390],["City Parking",'2026-09-17','mer','transport',60],
+    ["QuickFuel",'2026-09-28','mer','transport',290],["Cafe Lila",'2026-09-03','mer','dining',140],["Golden Crust Bakery",'2026-09-11','mer','dining',140],
+    ["Falafel Stand",'2026-09-11','mer','dining',90],["Olive Tree Restaurant",'2026-09-24','mer','dining',520],["Pizza Corner",'2026-09-27','mer','dining',160],
+    ["StarScreen Cinema",'2026-09-04','mer','leisure',180],["FunPark – Sukkot tickets",'2026-09-29','mer','leisure',420,2],
+    ["SafeRoad Insurance – car policy",'2026-03-20','mer','insurance',340,null,'Payment 7 of 12'],
+    ["TechZone – laptop",'2026-01-20','mer','debt',350,null,'Payment 9 of 12','Matched to your laptop, split into payments with interest (credit installments)']   /* SCORECARD ROUND 2026-12-01 · A12 */
+  ].map(function (a, i) { return { i:i, m:a[0], date:a[1], card:a[2], cat:a[3], cat0:a[3], amt:a[4], r:(a[5] == null ? null : a[5]), note:a[6] || '', match:a[7] || '', total:a[8] || 0 }; });
+
+  /* The 5 checks (finance item 11): 3 categories, 2 installment types. TechZone is auto-matched (RV-12).
+     NOA ROUND 2026-11-22 · A08: installments have NO pre-selected answer (val:null). "sug" is our suggested type: it's what
+     the numbers use for unchecked and "Not sure" items (settled: Not sure keeps the suggestion). A10: title = this month's charge. */
+  var REVIEW = [
+    { tx:13, kind:'cat' },
+    { tx:27, kind:'cat' },
+    { tx:42, kind:'cat' },
+    { tx:28, kind:'inst', val:null, sug:'free', n:2, of:6, key:'hotel' },
+    { tx:23, kind:'inst', val:null, sug:'free', n:1, of:3, key:'cookware' }   /* SCORECARD ROUND 2026-12-01 · key = the unsure= item key */
+  ];
+  var N = REVIEW.length;
+
+  /* PO REVIEW 2026-12-17: per-card split in the summary, derived from TX (every line already has its card):
+     Card One ··4821 = 32 lines, ₪13,010 · Meridian Card ··7390 = 13 lines, ₪3,440 · total 45, ₪16,450. */
+  (function () {
+    function row(name, list, cls) {
+      var sum = list.reduce(function (s, t) { return s + t.amt; }, 0);
+      return '<li' + (cls ? ' class="' + cls + '"' : '') + '><span><span class="c-n">' + name + '</span> <span class="c-c">· <span class="num">' + list.length + '</span>&nbsp;transactions</span></span>' +   /* QA 2026-12-17: number + unit stay together */
+        '<span class="c-a num">' + money(sum) + '</span></li>';
+    }
+    $('[data-cards]').innerHTML = ['one', 'mer'].map(function (c) {
+      return row(CARD[c], TX.filter(function (t) { return t.card === c; }));
+    }).join('') + row('Total', TX, 'c-total');
+  })();
+  REVIEW.forEach(function (r, k) { r.k = k; r.checked = false; r.changed = false; r.title = TX[r.tx].m; });
+  var firstInst = REVIEW.filter(function (r) { return r.kind === 'inst'; })[0].k;
+
+  var catOpts = function (sel) {
+    return PICK.map(function (c) { return '<option value="' + c + '"' + (c === sel ? ' selected' : '') + '>' + LABELS[c] + '</option>'; }).join('');
+  };
+  var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
+  var INFO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
+  function okName(r, verb) { return verb + ': ' + r.title + ', ' + money(TX[r.tx].amt); }   /* RV-09: unique accessible names */
+  /* SCORECARD ROUND 2026-12-01 · D22: what an installment is set to if it's left (finance "sug") */
+  function sugText(r) { return r.sug === 'credit' ? 'With interest (credit)' : 'Interest-free'; }
+
+  /* PO REVIEW 2026-12-17: the "What is this?" explainer (EXPLAIN), the long hint, "Same check as above…", the leave-line slot and
+     the 3-button segmented control are gone. Installment rows now use the category-row structure with an "Interest" dropdown. */
+  function itemHTML(r) {
+    var t = TX[r.tx], id = 'rv' + r.k, ctrl, why, hint = '', slot = '';
+    if (r.kind === 'cat') {
+      ctrl = '<div class="field"><label for="' + id + '-c">Category</label>' +
+        '<select class="input" id="' + id + '-c" data-cat>' + catOpts(t.cat) + '</select></div>';
+      why = "We weren't sure about the category.";
+      slot = '<button class="btn btn-soft" type="button" aria-label="' + esc(okName(r, 'Looks right')) + '" data-ok>' + CHECK + '<span data-ok-t>Looks right</span></button>';
+    } else {
+      /* PO REVIEW 2026-12-17: empty by default ("Choose…", no pre-selection, A08 kept). Picking a value checks the row,
+         the way "Looks right" does for a category row. Option label "With interest" (the chosen tag says "With interest (credit)"). */
+      ctrl = '<div class="field"><label for="' + id + '-i">Interest</label>' +
+        '<select class="input" id="' + id + '-i" aria-describedby="' + id + '-hint" data-inst>' +
+        '<option value="">Choose…</option>' +
+        '<option value="free">Interest-free</option>' +
+        '<option value="credit">With interest</option>' +
+        '<option value="unsure">Not sure</option>' +
+        '</select></div>';
+      /* NOA ROUND 2026-11-22 · A10: the total lives in the reason line, never in the title · SCORECARD ROUND 2026-12-01 · A28 "Paid in parts" */
+      why = 'Paid in parts · payment ' + r.n + '&nbsp;of&nbsp;' + r.of + (t.total ? ', of&nbsp;<span class="num">' + money(t.total) + '</span>&nbsp;total' : '');   /* QA 2026-12-17: no "total" orphan */
+      /* PO REVIEW 2026-12-17: one short line: where to look + what happens if skipped (replaces the hint and the leave-line) */
+      hint = '<p class="rv-hint" id="' + id + '-hint">Look for an interest amount next to this line on your statement. If you skip it, we\'ll count it as ' +
+        (r.sug === 'credit' ? 'with interest' : 'interest-free') + '.</p>';
+    }
+    return '<li data-k="' + r.k + '">' +
+      '<section class="card rv-card' + (r.kind === 'inst' ? ' rv-inst' : '') + '" aria-labelledby="' + id + '-h">' +
+        '<div><h3 id="' + id + '-h" tabindex="-1">' + esc(r.title) + ' · <span class="amt num">' + money(t.amt) + '</span></h3>' +
+        '<p class="rv-meta">' + dated(t.date) + ' · ' + CARD[t.card] + '</p>' +
+        '<p class="rv-why"><span class="dia" aria-hidden="true"></span><span><span class="sr-only">Needs a look: </span>' + why + '</span></p>' + hint + '</div>' +
+        '<div class="rv-ctrl">' + ctrl + slot + '</div>' +
+      '</section>' +
+      '<div class="card rv-done" hidden>' +
+        '<span class="ok" aria-hidden="true">' + CHECK + '</span>' +
+        '<p><b>' + esc(r.title) + '</b> · <span class="num">' + money(t.amt) + '</span><span class="tag" data-chosen></span><span class="sr-only">, checked</span></p>' +
+        '<button class="linkbtn" type="button" data-change aria-label="Change ' + esc(r.title) + '">Change</button>' +
+        (r.kind === 'inst' ? '<p class="rv-note" data-credit-note hidden>' + INFO + '<span>Noted. To count its interest, add it as a debt: we\'ll leave a reminder in Household details.</span></p>' +   /* SCORECARD ROUND 2026-12-01 · A12 */
+          /* PO REVIEW 2026-12-17: the "Not sure" reassurance (was under the radios) now shows in the checked row */
+          '<p class="rv-note" data-unsure-note hidden>' + INFO + '<span>No problem. We\'ll count it as ' + (r.sug === 'free' ? 'interest-free' : 'with interest') + ' for now and add it to "A few things to look at" in Household details, so you can check it later.</span></p>' : '') +
+      '</div></li>';
+  }
+  $('[data-queue]').innerHTML = REVIEW.map(itemHTML).join('');
+
+  var live = $('[data-live]');
+  function li(k) { return $('li[data-k="' + k + '"]'); }
+  function chosenText(r) { return r.kind === 'cat' ? LABELS[TX[r.tx].cat] : (r.val === 'free' ? 'Interest-free' : r.val === 'unsure' ? 'Check later' : 'With interest (credit)'); }   /* NOA ROUND 2026-11-22 · A08 */
+  function count() { return REVIEW.filter(function (r) { return r.checked; }).length; }
+  /* SCORECARD ROUND 2026-12-01 · what an unchecked item becomes: the category shown, or the picked / suggested type */
+  function setTo(r) {
+    if (r.kind === 'cat') return LABELS[TX[r.tx].cat];
+    return r.val === 'credit' ? 'With interest (credit)' : r.val === 'free' ? 'Interest-free' : sugText(r);
+  }
+
+  function progress(announce) {
+    var n = count(), all = n === N, left = N - n;
+    $('[data-rp-t]').textContent = all ? 'All checked' : n + ' of ' + N + ' checked';
+    $$('[data-segs] i').forEach(function (s, i) { s.classList.toggle('on', i < n); });
+    if (announce) live.textContent = all ? 'All checked. Ready to add.' : n + ' of ' + N + ' checked';
+    $('[data-sorted]').hidden = !all;
+    $('[data-queue-h]').hidden = all;       /* RV-07: no "Needs a look" heading over an all-checked list */
+    $('[data-guess]').hidden = all;
+    var keep = $('[data-keep]');            /* RV-11: said before Confirm, every origin */
+    keep.hidden = all;
+    /* SCORECARD ROUND 2026-12-01 · D22/H6: the promise is checkable – each unchecked item and what it will be set to */
+    keep.innerHTML = '<p>' + (left === 1 ? '1 item isn\'t checked yet. If you add now, it\'ll be set like this:' : left + ' items aren\'t checked yet. If you add now, they\'ll be set like this:') + '</p>' +
+      '<ul>' + REVIEW.filter(function (r) { return !r.checked; }).map(function (r) {
+        return '<li><b>' + esc(r.title) + '</b> · ' + setTo(r) + '</li>';
+      }).join('') + '</ul>' +
+      '<p class="keep-end">' + (left === 1 ? 'You can change it any time in Spending.' : 'You can change them any time in Spending.') + '</p>';
+    if (!$('[data-groups]').hidden) renderGroups();
+    return all;
+  }
+
+  function check(r, moveOn) {
+    r.checked = true;
+    var el = li(r.k);
+    $('[data-chosen]', el).textContent = chosenText(r);
+    var cn = $('[data-credit-note]', el); if (cn) cn.hidden = r.val !== 'credit';
+    var un = $('[data-unsure-note]', el); if (un) un.hidden = r.val !== 'unsure';   /* PO REVIEW 2026-12-17 */
+    $('.rv-card', el).hidden = true;
+    var done = $('.rv-done', el); done.hidden = false; done.classList.remove('enter'); void done.offsetWidth; done.classList.add('enter');
+    var all = progress(true);
+    if (!moveOn) return;
+    var next = REVIEW.filter(function (x) { return !x.checked && x.k > r.k; })[0] || REVIEW.filter(function (x) { return !x.checked; })[0];
+    if (next) $('#rv' + next.k + '-h').focus();
+    else if (all) $('[data-sorted-h]').focus();
+  }
+  function reopen(r) {
+    r.checked = false;
+    var el = li(r.k);
+    $('.rv-done', el).hidden = true; $('.rv-card', el).hidden = false;
+    /* PO REVIEW 2026-12-17: an installment reopens on "Choose…" (picking checks it again; the same value wouldn't fire change) */
+    var si = $('[data-inst]', el); if (si) { r.val = null; si.value = ''; }
+    progress(true);
+    $('#rv' + r.k + '-h').focus();
+  }
+  /* RV-08: a category change doesn't count as checked. It relabels the button to "Done"; only the button checks.
+     PO REVIEW 2026-12-17: installment rows have no button (the dropdown pick checks them), so this is category-only. */
+  function changed(r) {
+    if (r.changed) return;
+    var el = li(r.k), b = $('[data-ok]', el);
+    if (!b) return;
+    r.changed = true;
+    $('[data-ok-t]', b).textContent = 'Done';
+    b.setAttribute('aria-label', okName(r, 'Done'));
+  }
+
+  REVIEW.forEach(function (r) {
+    var el = li(r.k);
+    var ok = $('[data-ok]', el);
+    if (ok) ok.addEventListener('click', function () { check(r, true); });
+    $('[data-change]', el).addEventListener('click', function () { reopen(r); });
+    var sel = $('[data-cat]', el);
+    if (sel) sel.addEventListener('change', function () { TX[r.tx].cat = sel.value; changed(r); progress(false); });
+    /* PO REVIEW 2026-12-17: a pick in the Interest dropdown checks the row. Focus goes to the checked row's "Change", so a
+       keyboard user whose arrow key committed a value too early can reopen it in one step (not to the next item). */
+    var si = $('[data-inst]', el);
+    if (si) si.addEventListener('change', function () {
+      if (!si.value) return;
+      r.val = si.value;
+      check(r, false);
+      $('[data-change]', el).focus();
+    });
+  });
+
+  /* ---------- All transactions ---------- */
+  function renderGroups() {
+    var by = {};
+    TX.forEach(function (t) { (by[t.cat] = by[t.cat] || []).push(t); });
+    function sum(a) { return a.reduce(function (s, t) { return s + t.amt; }, 0); }
+    var keys = Object.keys(by).sort(function (a, b) { return sum(by[b]) - sum(by[a]); });
+    $('[data-groups]').innerHTML = keys.map(function (c) {
+      var rows = by[c];
+      return '<section class="grp" aria-label="' + LABELS[c] + '"><h3>' + LABELS[c] + ' <span>· ' + rows.length + ' · <span class="num">' + money(sum(rows)) + '</span></span></h3>' +
+        rows.map(function (t) {
+          var open = t.r != null && !REVIEW[t.r].checked;   /* RV-07: the chip only while unchecked */
+          var ctrl = c === 'debt'
+            ? '<span class="static">' + LABELS.debt + '</span>'
+            : '<select class="input" aria-label="Category for ' + esc(t.m) + ', ' + money(t.amt) + '" data-tx="' + t.i + '">' + catOpts(t.cat) + '</select>';
+          return '<div class="tr"><div><p class="tr-m">' + esc(t.m) + '</p>' +
+            '<p class="tr-meta"><span>' + dated(t.date) + ' · ' + CARD[t.card] + '</span>' +
+            (t.note ? '<span class="tag">' + t.note + '</span>' : '') +
+            (t.total ? '<span class="num">of&nbsp;' + money(t.total) + '&nbsp;total</span>' : '') +   /* NOA ROUND 2026-11-22 · A10 */
+            (t.match ? '<span>' + t.match + '</span>' : '') +
+            (open ? '<span class="chip chip-amber" style="padding:1px 8px;font-size:12px"><span class="dia" aria-hidden="true" style="width:7px;height:7px"></span>Needs a look</span>' : '') +
+            '</p></div><p class="tr-a num">' + money(t.amt) + '</p>' + ctrl + '</div>';
+        }).join('') + '</section>';
+    }).join('');
+  }
+  $('[data-groups]').addEventListener('change', function (e) {
+    var s = e.target.closest('[data-tx]'); if (!s) return;
+    var t = TX[+s.dataset.tx]; t.cat = s.value;
+    if (t.r != null) {   /* keep the queue item in sync */
+      var r = REVIEW[t.r], q = $('[data-cat]', li(r.k)); if (q) { q.value = t.cat; changed(r); }
+      if (r.checked) $('[data-chosen]', li(r.k)).textContent = chosenText(r);
+      else progress(false);   /* SCORECARD ROUND 2026-12-01: keep the "set like this" list true */
+    }
+    var keep = s.dataset.tx; renderGroups();
+    var again = $('[data-tx="' + keep + '"]'); if (again) again.focus();
+  });
+  var allBtn = $('[data-all]');
+  allBtn.addEventListener('click', function () {
+    var open = allBtn.getAttribute('aria-expanded') !== 'true';
+    if (open) renderGroups();
+    $('[data-groups]').hidden = !open;
+    allBtn.setAttribute('aria-expanded', String(open));   /* PO REVIEW 2026-12-17: the title stays; state = aria-expanded + chevron */
+  });
+
+  /* ---------- Confirm and add (always enabled) ---------- */
+  $('[data-confirm]').addEventListener('click', function () {
+    var b = this; if (b.getAttribute('aria-busy')) return;
+    b.setAttribute('aria-busy', 'true'); b.innerHTML = '<i class="spin" aria-hidden="true"></i>Confirm and add';
+    /* NOA ROUND 2026-11-22 · A01: Overview and every global entry land on the Overview "October added" state;
+       onboarding returns to step 5, the Household hub to the hub (unchanged). */
+    /* SCORECARD ROUND 2026-12-01 · A17/D22: Household returns to its own October state; every return shows the toast once
+       (toast=1, never carried). Items left on "Not sure" travel as unsure=<keys> and become Household to-dos.
+       Onboarding unchanged (its own toast already confirms). */
+    var unsure = REVIEW.filter(function (x) { return x.kind === 'inst' && x.val === 'unsure'; }).map(function (x) { return x.key; });
+    /* STAGE 4 · the answers go to the shared state: October is added (roll-forward, idempotent), the interest answers become
+       review.<key> (decision #7: "With interest" stays interest-free in the numbers and leaves a Household to-do), and
+       category changes become reviewCats[lineId]. lineId = '2026-10|date|merchant|amount', the same id Spending uses. */
+    if (window.BR && BR.state) {
+      BR.state.addOctober();
+      var ANS = { free:'interest_free', credit:'credit', unsure:'unsure' };
+      REVIEW.forEach(function (x) { if (x.kind === 'inst') BR.state.set('review.' + x.key, ANS[x.val] || 'interest_free'); });
+      var cats = BR.state.get('reviewCats') || {};
+      TX.forEach(function (t) {
+        var id = '2026-10|' + t.date + '|' + t.m + '|' + t.amt;
+        if (t.cat !== t.cat0) cats[id] = t.cat; else delete cats[id];
+      });
+      BR.state.set('reviewCats', cats);
+    }
+    /* FIX ROUND 1 · QA-S3, QA nice-to-have 1: October and the answers are in the state now, so the return links carry
+       only the one-time toast. location.replace: browser Back can't reopen this page and confirm again. */
+    var BRs = window.BR && BR.state;
+    var tail = BRs ? '?toast=1' : '?added=oct&toast=1' + (unsure.length ? '&unsure=' + unsure.join(',') : '');
+    var dest = from === 'onboarding' ? 'household-step.html?' + (BRs ? '' : 'oct=1&') + 'added=1' + (!BRs && unsure.length ? '&unsure=' + unsure.join(',') : '') + '#step-5'
+             : from === 'household' ? 'household.html' + tail
+             : 'overview.html' + tail;
+    setTimeout(function () { location.replace(dest); }, 500);
+  });
+
+  /* ---------- Review states ---------- */
+  if (state === 'all-checked') REVIEW.forEach(function (r) {
+    if (r.kind === 'inst' && !r.val) {   /* review state: the hotel answered "Not sure", the cookware interest-free */
+      r.val = r.k === firstInst ? 'unsure' : r.sug;
+      var si = $('[data-inst]', li(r.k)); if (si) si.value = r.val;   /* PO REVIEW 2026-12-17: dropdown instead of radios */
+    }
+    check(r, false);
+  });
+  if (state === 'empty') {
+    $('[data-queue]').hidden = true; $('[data-rp]').hidden = true;
+    progress(false);
+    $('[data-queue-h]').hidden = true; $('[data-guess]').hidden = true; $('[data-keep]').hidden = true;
+    $('[data-sorted]').hidden = false;
+    $('[data-sorted-h]').textContent = 'Everything sorted.';
+    $('[data-sorted-p]').textContent = 'Nothing needs a look this time.';
+  }
+  if (state === 'expanded') allBtn.click();
+  if (state !== 'empty' && state !== 'all-checked') progress(false);
+
+  /* FIX ROUND 1 · QA nice-to-have 1: no added=oct / unsure= link carry. October lives in the shared state (decision #1). */
+  /* FIX ROUND 1 · QA-S3: October already added in this tab (and not a review state) → the upload page's "up to date" */
+  function alreadyAdded() { return !state && window.BR && BR.state && BR.state.get('oct') && !/[?&](added=oct|oct=1)(&|$)/.test(location.search); }
+  if (alreadyAdded()) { location.replace('statement-upload.html?from=' + from); return; }
+  /* FIX ROUND 1 · NOA-05, QA-S3: back from the back/forward cache, the button is never left busy */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    if (alreadyAdded()) { location.replace('statement-upload.html?from=' + from); return; }
+    var cb = $('[data-confirm]'); cb.removeAttribute('aria-busy'); cb.textContent = 'Confirm and add';
+  });
+
+  setTimeout(function () { document.documentElement.classList.add('settled'); }, 3200);
+})();
+</script>
+</body>
+</html>

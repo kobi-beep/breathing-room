@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a statement – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel glyph only (Figtree has no U+20AA) -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+</script>
+<!--
+  STATEMENT UPLOAD (simulated) · Stage 3 hi-fi · ui · 2026-11-01 · fix round 2026-11-22 (critic-onboarding-flow UP-*, FX-*)
+  Shell: the ONE focused-flow shell shared 1:1 with household-step.html and statement-review.html (FX-01).
+         Logo left · stepper in the middle when from=onboarding (step 4 current) · "Step 1 of 2 · Add" on the right otherwise.
+  Origin via query:  ?from=overview (default) | ?from=onboarding | ?from=household | spending | plan | debts | consolidation
+  October already added: ?oct=1  (or hash #up-to-date) · SCORECARD ROUND 2026-12-01: also ?added=oct, whose links then all keep added=oct (+ unsure)
+  SCORECARD ROUND 2026-12-01 · H2: lede says one sample file covers both cards (matches the single add area)
+  Review states via hash:  #drag  #loading  #success  #error  #up-to-date
+  Any file, the file button and the sample button all load the same October sample (D9, D10).
+  Flow: Check a few transactions → statement-review.html?from=<origin>
+  PO REVIEW 2026-12-17: monthly flow uses the shared stepper markup/styles (2 steps: Add statement · Check) instead of the
+  "Step 1 of 2 · Add" text · S2 demo note bar · S1 no "demo/sample" in the lede or the privacy line · dropzone wording ·
+  S4 no "Case study" in the footer.
+-->
+<style>
+:root {
+  --background:#F6F8FB; --card:#FFFFFF; --border:#E4E9F2; --border-strong:#CED7E6; --muted:#F1F5FB;
+  --foreground:#0B1230; --text:#2B3550; --muted-foreground:#5B6785; --disabled-foreground:#8792AB;
+  --primary:#0064E0; --primary-hover:#0457CB; --primary-deep:#0049B0; --primary-foreground:#FFFFFF;
+  --primary-tint:#EBF3FE; --primary-tint-2:#D4E5FC; --primary-mid:#8DB8F2; --ring:#1876F2;
+  --illo-line:#1E2A55; --illo-fill:#E6ECF8;
+  --font:"Figtree", "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card:20px; --radius-inner:14px; --radius-control:12px; --radius-tag:6px; --radius-pill:100px;
+  --shadow-card:0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop:0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-7:28px; --s-8:32px; --s-10:40px; --s-12:48px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { font-family:var(--font); font-size:16px; line-height:1.5; color:var(--text); background:var(--background); -webkit-font-smoothing:antialiased; }
+h1, h2, h3, p { margin:0; }
+a { color:inherit; }
+button, input { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--ring); outline-offset:3px; border-radius:10px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.num { font-variant-numeric:tabular-nums; }
+.skip { position:absolute; left:16px; top:-60px; z-index:80; background:var(--foreground); color:#fff; padding:12px 18px; border-radius:var(--radius-pill); font-weight:700; text-decoration:none; }
+.skip:focus { top:12px; }
+
+/* ===== Buttons ===== */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 20px; border-radius:var(--radius-pill); border:0; cursor:pointer; font-size:15px; font-weight:700; text-decoration:none; white-space:nowrap; transition:background-color .15s; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-soft { background:var(--primary-tint); color:var(--primary-deep); }
+.btn-soft:hover { background:var(--primary-tint-2); }
+.btn-outline { background:#fff; color:var(--foreground); border:1px solid var(--border-strong); font-size:14px; }
+.btn-outline:hover { background:var(--muted); }
+.updated { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:var(--radius-tag); background:var(--primary-tint); color:var(--primary-deep); font-size:12px; font-weight:700; }
+.updated::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--primary); }
+.updated[hidden] { display:none; }   /* UP-01: the class rule used to override [hidden] */
+
+/* ===== Focused flow shell · shared 1:1 by household-step, statement-upload, statement-review (FX-01) ===== */
+.fbar { position:relative; z-index:20; background:#fff; border-bottom:1px solid var(--border); }
+.fbar-in { max-width:1240px; margin:0 auto; min-height:72px; padding:12px var(--s-10); display:grid; grid-template-columns:220px minmax(0,1fr) 220px; grid-template-areas:"logo mid right"; align-items:center; gap:var(--s-2) var(--s-6); }
+.fbar .logo { grid-area:logo; justify-self:start; display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 var(--s-2); margin-left:calc(-1 * var(--s-2)); color:var(--foreground); text-decoration:none; font-weight:700; font-size:18px; letter-spacing:-0.01em; border-radius:12px; }
+.logo-mark { position:relative; flex:0 0 24px; height:24px; border-radius:50%; border:2px solid var(--primary); }
+.logo-mark::after { content:""; position:absolute; width:7px; height:7px; border-radius:50%; background:var(--primary); top:3px; right:3px; }
+.fbar-mid { grid-area:mid; display:grid; justify-items:center; min-width:0; }
+.fbar-mid[hidden] { display:none; }
+.fbar-r { grid-area:right; justify-self:end; display:flex; align-items:center; gap:var(--s-2); min-width:0; }
+.ctx { font-size:14px; font-weight:500; color:var(--muted-foreground); white-space:nowrap; }   /* FX-02: plain text, not a grey "button" */
+.ctx[hidden] { display:none; }
+/* NOA ROUND 2026-11-22 · A16: mobile indicator = a button (chapter above, "Step n of 8 · {section}") that opens the 8-section list */
+.flow-step, .flow-list { display:none; }
+.chs { display:flex; gap:var(--s-3); max-width:680px; width:100%; margin:0; padding:0; list-style:none; }
+.chs ol { list-style:none; margin:0; padding:0; }
+.ch { flex:var(--n) 1 0; min-width:0; display:grid; gap:8px; }
+.ch-sum { flex:0 0 auto; }
+.ch-name { display:flex; align-items:center; gap:6px; min-height:20px; font-size:13px; font-weight:700; color:var(--muted-foreground); white-space:nowrap; text-decoration:none; justify-self:start; }
+a.ch-name { color:var(--foreground); border-radius:6px; }
+a.ch-name:hover { color:var(--primary-deep); text-decoration:underline; text-underline-offset:3px; }
+.ch.is-cur .ch-name { color:var(--primary-deep); }
+.ch-name svg { flex:0 0 auto; color:var(--primary); }
+.segs { display:flex; gap:4px; }
+.sg { position:relative; flex:1 1 0; height:6px; border-radius:99px; background:var(--border); }
+.ch-sum .sg { flex:0 0 22px; }
+.sg.done { background:var(--primary); }
+.sg.cur { background:linear-gradient(90deg, var(--primary) 0 55%, var(--primary-tint-2) 55%); }
+.sg.cur::after { content:""; position:absolute; left:55%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff 0 30%, #EAF2FE 60%, #C9DCF8 100%); border:2.5px solid var(--primary); box-shadow:0 3px 8px -3px rgba(0,60,160,.5); }
+/* HS-18: done steps are links. The hit area extends above and below the 6px bar (≥24px, WCAG 2.5.8). */
+.sg-a { position:absolute; left:0; right:0; top:-9px; bottom:-15px; border-radius:8px; }
+.sg-a:hover::before { content:""; position:absolute; left:0; right:0; top:9px; height:6px; border-radius:99px; background:var(--primary-deep); }
+.sg-a:focus-visible { outline-offset:0; }
+/* PO REVIEW 2026-12-17: the monthly 2-step flow reuses the same stepper parts, at a width that suits two steps */
+.chs.chs-2 { max-width:440px; }
+@media (max-width: 1180px) { .fbar-in { grid-template-columns:200px minmax(0,1fr) auto; } }
+@media (max-width: 860px) {
+  .fbar-in { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"logo right" "mid mid"; min-height:60px; padding:8px var(--s-4); gap:2px var(--s-3); }
+  .fbar .logo { font-size:16px; }
+  .fbar-mid { justify-items:stretch; gap:6px; padding-bottom:8px; }
+  .flow-step { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:44px; padding:2px 0; border:0; background:none; cursor:pointer; text-align:left; }
+  .flow-step svg { flex:0 0 auto; color:var(--primary); transition:transform .2s; }
+  .flow-step[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .fs-t { display:grid; min-width:0; }
+  .fs-ch { font-size:13px; font-weight:600; line-height:1.3; color:var(--muted-foreground); }
+  .fs-s { font-size:15px; font-weight:700; line-height:1.3; color:var(--foreground); }
+  .flow-list:not([hidden]) { display:grid; gap:var(--s-3); margin:0; padding:var(--s-3) 0 var(--s-1); list-style:none; border-top:1px solid var(--border); }
+  .flow-list ol { display:grid; gap:2px; margin:4px 0 0; padding:0; list-style:none; }
+  .fl-chn { font-size:13px; font-weight:700; color:var(--muted-foreground); }
+  .fl-i > a, .fl-i > span { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 10px; border-radius:10px; font-size:15px; font-weight:600; color:var(--muted-foreground); text-decoration:none; }
+  .fl-i > a { color:var(--primary-deep); font-weight:700; }
+  .fl-i > a svg { color:var(--primary); }
+  .fl-i.cur > span { background:var(--primary-tint); color:var(--primary-deep); font-weight:700; }
+  .chs { gap:4px; max-width:none; }
+  .ch { gap:0; }
+  .ch-name { display:none; }
+  .ctx { font-size:13px; }
+}
+/* ===== end shared shell ===== */
+
+main { padding:var(--s-8) var(--s-10) var(--s-12); }
+main:focus { outline:none; }
+/* PO REVIEW 2026-12-17 · S2: demo note bar, identical on every in-product screen */
+.demo-note { display:flex; gap:8px; align-items:flex-start; background:var(--primary-tint); color:var(--text); font-size:13px; line-height:1.45; padding:8px 14px; border-radius:var(--radius-control); margin-bottom:var(--s-6); }
+.demo-note svg { flex:0 0 auto; margin-top:1px; color:var(--primary); }
+.demo-note b { font-weight:600; }
+.col { max-width:760px; margin:0 auto; }
+.origin { display:inline-flex; align-items:center; gap:4px; min-height:44px; margin-left:-6px; padding:0 10px 0 4px; border-radius:12px; font-size:14px; font-weight:700; color:var(--primary); text-decoration:none; }
+.origin:hover { text-decoration:underline; text-underline-offset:4px; }
+h1 { margin-top:var(--s-2); font-size:28px; font-weight:700; letter-spacing:-0.02em; line-height:1.2; color:var(--foreground); }
+h1:focus { outline:none; }
+.lede { margin-top:6px; font-size:16px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+
+/* ===== Privacy line: under the lede, before the add area (UP-05) ===== */
+.privacy { display:flex; align-items:flex-start; gap:10px; margin-top:var(--s-4); padding:12px 16px; border-radius:var(--radius-inner); background:var(--muted); font-size:14px; font-weight:600; color:var(--text); }
+.privacy[hidden] { display:none; }
+.privacy svg { flex:0 0 auto; margin-top:1px; color:var(--primary); }
+/* NOA ROUND 2026-11-22 · A06: where-to-get-it line. Plain text, one line, quieter than the privacy block. */
+.where { display:flex; align-items:flex-start; gap:10px; margin-top:var(--s-3); font-size:14px; font-weight:500; color:var(--muted-foreground); }
+.where[hidden] { display:none; }
+.where svg { flex:0 0 auto; margin-top:2px; color:var(--muted-foreground); }
+
+/* ===== Add area: two ways (UP-06). Desktop: drop zone (with "choose a file" inside) + sample peer ===== */
+.add { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:var(--s-4); margin-top:var(--s-5); }
+.dz { position:relative; display:grid; justify-items:center; align-content:center; gap:6px; min-height:300px; padding:var(--s-6) var(--s-6) var(--s-7);
+  text-align:center; border:2px dashed #B9CCEA; border-radius:var(--radius-card); background:#FAFBFD; transition:border-color .2s, background-color .2s; }
+.dz.over { border-color:var(--primary); border-style:solid; background:var(--primary-tint); }
+.dz-art { width:220px; height:150px; overflow:visible; }
+.dz-label { margin-top:var(--s-2); font-size:18px; font-weight:700; color:var(--foreground); letter-spacing:-0.01em; }
+.dz-or { font-size:15px; font-weight:600; color:var(--muted-foreground); }
+.dz [data-idle] { display:grid; justify-items:center; gap:2px; }
+.dz [data-idle][hidden], .dz [data-busy][hidden], .dz [data-err][hidden] { display:none; }
+/* "choose a file": a real button, styled as a link inside the zone on desktop (WCAG 2.5.7) */
+.choose { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 10px; border:0; background:none; border-radius:10px; cursor:pointer; font-size:15px; font-weight:700; color:var(--primary); text-decoration:underline; text-underline-offset:4px; }
+.choose:hover { color:var(--primary-deep); }
+.choose svg { display:none; }
+
+/* Illustration parts and their states */
+.paper { transition:transform .6s var(--ease); transform-box:view-box; }
+.bub { transition:transform .5s var(--ease); transform-box:fill-box; transform-origin:center; }
+.trail { transition:opacity .3s; }
+.dz.over .paper { transform:translate(54px, -6px) rotate(4deg); }
+.dz.over .bub { transform:scale(1.06); }
+.dz.busy .paper { transform:translate(96px, 12px) scale(.72); }
+.dz.busy .trail, .dz.over .trail { opacity:0; }
+.dz.busy .badge-add { opacity:0; }
+.motion .dz:not(.over):not(.busy) .drift { animation:drift 6.5s ease-in-out infinite alternate; transform-box:view-box; }
+.motion .dz.busy .lines path { animation:sortl 1.1s ease-in-out infinite alternate; }
+.motion .dz.busy .lines path:nth-child(2) { animation-delay:.2s; }
+.motion .dz.busy .lines path:nth-child(3) { animation-delay:.4s; }
+@keyframes drift { from { transform:translate(0, 2px) rotate(0deg); } to { transform:translate(4px, -5px) rotate(-2deg); } }
+@keyframes sortl { from { opacity:1; } to { opacity:.35; } }
+
+/* Upload progress (step text + determinate bar + Cancel). Focus goes to the step text (UP-07). */
+.prog { width:min(360px, 100%); display:grid; gap:10px; margin-top:var(--s-3); text-align:left; }
+.prog-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.prog-step { font-size:16px; font-weight:700; color:var(--foreground); border-radius:6px; }
+.prog-step:focus { outline:none; }
+.prog-step:focus-visible { outline:3px solid var(--ring); outline-offset:3px; }
+.prog-bar { height:8px; border-radius:99px; background:var(--primary-tint-2); overflow:hidden; }
+.prog-bar b { display:block; height:100%; width:0; border-radius:99px; background:var(--primary); }
+
+/* Neutral block error (no amber, no red for a system hiccup) */
+.errblock { display:grid; justify-items:center; gap:12px; margin-top:var(--s-2); }
+.errblock p { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:700; color:var(--foreground); }
+.errblock .row { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+
+/* Sample card: heading + button only (UP-02/UP-03). The description is for screen readers. */
+.sample { display:flex; flex-direction:column; justify-content:center; gap:var(--s-4); padding:var(--s-6); }
+.sample h2 { font-size:18px; font-weight:700; letter-spacing:-0.01em; color:var(--foreground); line-height:1.3; }
+
+/* Success (replaces the add area)
+   QA 2026-12-17: scoped to .card.done. A bare ".done" also matched the stepper's done segments (.sg.done) and
+   done list items (.fl-i.done) from onboarding, which inflated them into big blue pills. */
+.card.done { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--s-5); align-items:center; margin-top:var(--s-6); padding:var(--s-7);
+  border-color:#B8D2F7; background:linear-gradient(100deg, #F2F7FF 0%, #fff 60%); }
+.card.done[hidden], .add[hidden], .uptodate[hidden], [data-flow][hidden] { display:none; }
+.done-art { width:96px; height:96px; }
+.card.done h2 { font-size:20px; font-weight:700; letter-spacing:-0.015em; color:var(--foreground); line-height:1.35; }
+.card.done h2:focus { outline:none; }
+.card.done p { margin-top:4px; font-size:15px; color:var(--muted-foreground); font-weight:600; }
+.card.done .btn { margin-top:var(--s-4); }
+.motion .card.done:not([hidden]) .pop { animation:bubpop .6s var(--ease) both; transform-box:fill-box; transform-origin:center; }
+@keyframes bubpop { 0% { transform:scale(.5); opacity:0; } 60% { transform:scale(1.08); opacity:1; } 100% { transform:scale(1); } }
+
+/* Up to date */
+.uptodate { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--s-4); align-items:start; margin-top:var(--s-6); padding:var(--s-7); }
+.ok-ico { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--primary-tint); color:var(--primary); }
+.uptodate .btn { margin-top:var(--s-4); }
+
+/* Already added (list-row dividers: border-top on the li, no radius) */
+.onfile { margin-top:var(--s-6); padding:var(--s-6) var(--s-7); }
+.onfile h2 { font-size:18px; font-weight:700; letter-spacing:-0.01em; color:var(--foreground); }
+.onfile ul { list-style:none; margin:var(--s-3) 0 0; padding:0; }
+.onfile li { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:14px; padding:12px 0; }
+.onfile li + li { border-top:1px solid var(--border); }
+.c-ico { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--muted); color:#1E2A55; }
+.onfile b { color:var(--foreground); font-weight:700; }
+.onfile span.m { font-size:15px; }
+
+/* Footer (focused flow: disclaimer only, FX-03 / _shared footer rule) */
+.foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; margin-top:var(--s-10); padding-top:var(--s-5); border-top:1px solid var(--border); font-size:13px; color:var(--muted-foreground); }
+.foot a { display:inline-flex; align-items:center; min-height:24px; font-weight:700; color:var(--primary); text-decoration:none; border-radius:6px; }
+.foot a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+/* ===== Motion ===== */
+.motion .rise { opacity:0; transform:translateY(10px); animation:rise .5s var(--ease) forwards; animation-delay:calc(var(--i,0) * 70ms); }
+.settled .rise { animation:none !important; opacity:1 !important; transform:none !important; }
+@keyframes rise { to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+/* ===== Responsive ===== */
+@media (max-width: 860px) {
+  main { padding:var(--s-4) var(--s-4) var(--s-10); }
+  h1 { font-size:24px; }
+  /* Mobile (UP-04/UP-06): nothing to drop. Sample first and primary, Choose a file second, both full width. No drop art. */
+  .add { display:flex; flex-direction:column; gap:10px; }
+  .sample { order:-1; padding:0; border:0; background:transparent; box-shadow:none; gap:10px; }
+  .sample h2 { font-size:16px; }
+  .sample .btn { width:100%; min-height:48px; background:var(--primary); color:#fff; }
+  .dz { min-height:0; padding:0; border:0; background:transparent; }
+  .dz-art, .dz-label, .or-t { display:none; }
+  .dz-or { width:100%; }
+  .dz.busy .dz-art { display:none; }
+  .choose { width:100%; justify-content:center; min-height:48px; padding:0 20px; border:1px solid var(--border-strong); border-radius:var(--radius-pill); background:#fff; color:var(--foreground); text-decoration:none; }
+  .choose:hover { background:var(--muted); color:var(--foreground); }
+  .choose svg { display:block; }
+  .dz [data-idle] { justify-items:stretch; }
+  .prog { width:100%; margin-top:var(--s-2); }
+  .card.done { grid-template-columns:1fr; justify-items:start; padding:var(--s-5); }
+  .done-art { width:72px; height:72px; }
+  .card.done .btn { width:100%; }
+  .uptodate { padding:var(--s-5); }
+  .uptodate .btn { width:100%; }
+  .onfile { padding:var(--s-5); }
+  .onfile li { grid-template-columns:40px minmax(0,1fr); }
+  .onfile li .updated { grid-column:2; justify-self:start; }
+  .foot { display:block; }
+  .foot > * + * { margin-top:10px; }
+}
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- Shared focused-flow shell (FX-01) -->
+<header class="fbar">
+  <div class="fbar-in">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav class="fbar-mid" aria-label="Setup progress" data-fbar-mid hidden></nav>
+    <div class="fbar-r"><span class="ctx" data-ctx>Step 1 of 2 · Add</span></div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="col">
+    <!-- PO REVIEW 2026-12-17 · S2: the one place that says "demo" -->
+    <div class="demo-note" role="note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+      <span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" data-start-over aria-label="Start over: clear your changes">Start over</a></span>
+    </div>
+    <a class="origin rise" style="--i:0" href="overview.html" data-origin>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      <span>Back to Overview</span></a>
+
+    <!-- ===== Default / loading / success ===== -->
+    <div data-flow>
+      <!-- NOA ROUND 2026-11-22 · A06: h1 names the month, lede names both cards, then the where-to-get-it line,
+           then privacy, then the add area (D21 order: which file / from where → is it safe → action) -->
+      <h1 class="rise" style="--i:0" tabindex="-1" data-h1>Add your October 2026 statement</h1>
+      <!-- SCORECARD ROUND 2026-12-01 · H2: the text matches the single add area (multi-file upload is stage 4) -->
+      <!-- PO REVIEW 2026-12-17 · S1: reads as the user's own setup; demo honesty lives in the note bar -->
+      <p class="lede rise" style="--i:1">For Card One ··4821 and Meridian Card ··7390. One file can cover both cards. We'll sort it into categories, and you'll check a few.</p>
+      <p class="where rise" style="--i:2" data-where>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
+        <span>Download it from your card company's website or app, usually under monthly statements. A PDF or Excel file works.</span></p>
+
+      <!-- UP-05: the privacy line answers the fear before the action · NOA ROUND 2026-11-22 · A07 wording -->
+      <p class="privacy rise" style="--i:2" data-privacy>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+        <span>Your file stays private. It never leaves your browser.</span></p><!-- PO REVIEW 2026-12-17 · S1: neutral and true; no "demo" -->
+
+
+      <div class="add rise" style="--i:3" data-add>
+        <!-- Drop zone. Not the only way in: "choose a file" is a real button (WCAG 2.5.7). -->
+        <div class="dz" data-dz>
+          <svg class="dz-art" viewBox="0 0 220 150" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <defs>
+              <radialGradient id="bg1" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/></radialGradient>
+            </defs>
+            <circle cx="206" cy="26" r="6" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+            <circle cx="192" cy="8" r="3.5" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+            <g class="bub">
+              <circle cx="150" cy="76" r="56" fill="url(#bg1)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".8"/>
+              <circle cx="150" cy="76" r="50.5" stroke="#fff" stroke-width="2"/>
+              <path d="M110 58a44 44 0 0 1 22-24" stroke="#fff" stroke-width="6"/>
+              <circle cx="176" cy="104" r="2.5" fill="#8DB8F2" stroke="none"/>
+            </g>
+            <path class="trail" d="M62 120c14 18 40 16 52-2" stroke="#8DB8F2" stroke-width="2.5" stroke-dasharray="0.5 8"/>
+            <g class="paper"><g class="drift"><g transform="rotate(-9 50 66)">
+              <rect x="26" y="34" width="50" height="66" rx="7" fill="#fff" stroke="#1E2A55" stroke-width="2.5"/>
+              <path d="M26 46h50" stroke="#C9DCF8" stroke-width="2"/>
+              <rect x="33" y="38" width="16" height="4" rx="2" fill="#1E2A55" stroke="none"/>
+              <g class="lines" stroke-width="2.5"><path d="M33 58h18M60 58h8" stroke="#8DB8F2"/><path d="M33 69h14M60 69h8" stroke="#8DB8F2"/><path d="M33 80h20M60 80h8" stroke="#8DB8F2"/></g>
+              <path d="M33 91h10" stroke="#0064E0"/>
+            </g></g></g>
+            <g class="badge-add"><circle cx="190" cy="118" r="12" fill="#0064E0" stroke="#fff" stroke-width="2.5"/><path d="M190 112.5v11M184.5 118h11" stroke="#fff" stroke-width="2.5"/></g>
+          </svg>
+
+          <div data-idle>
+            <p class="dz-label" data-dz-label>Drag and drop your statement here</p><!-- PO REVIEW 2026-12-17: + "or choose a file" below -->
+
+            <p class="dz-or"><span class="or-t">or </span><button class="choose" type="button" data-choose>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 14.5v3a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-3"/></svg>
+              <span data-choose-t>choose a file</span></button></p>
+            <input class="sr-only" type="file" tabindex="-1" aria-hidden="true" accept=".pdf,.xls,.xlsx,.csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" data-file>
+          </div>
+
+          <div class="prog" data-busy hidden>
+            <div class="prog-top">
+              <p class="prog-step" role="status" aria-live="polite" tabindex="-1" data-step>Reading…</p>
+              <button class="btn btn-outline" type="button" data-cancel>Cancel</button>
+            </div>
+            <div class="prog-bar" role="progressbar" aria-label="Loading the October statement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-bar><b></b></div>
+          </div>
+
+          <div class="errblock" data-err hidden>
+            <p data-err-p><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6785" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.1"/></svg>That didn't work. Try again, or use the sample statement.</p>
+            <div class="row"><button class="btn btn-outline" type="button" data-retry>Try again</button><button class="btn btn-soft" type="button" data-sample>Use the sample statement</button></div>
+          </div>
+        </div>
+
+        <!-- Sample: heading + button only (UP-02/UP-03). First and primary on mobile (UP-06). -->
+        <div class="card sample" data-sample-card>
+          <h2 id="sample-h">No file? Use ours.</h2>
+          <p class="sr-only" id="sample-d">It's the October statement for Noa &amp; Daniel.</p>
+          <button class="btn btn-soft" type="button" data-sample aria-describedby="sample-d">Use the sample statement</button>
+        </div>
+      </div>
+
+      <!-- Success: focus moves to the message, then Check a few transactions -->
+      <section class="card done" data-done hidden aria-labelledby="done-h">
+        <svg class="done-art" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <defs><radialGradient id="bg2" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/></radialGradient></defs>
+          <g class="pop">
+            <circle cx="46" cy="50" r="36" fill="url(#bg2)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".85"/>
+            <circle cx="46" cy="50" r="31.5" stroke="#fff" stroke-width="2"/>
+            <path d="M20 40a28 28 0 0 1 14-15" stroke="#fff" stroke-width="5"/>
+            <g transform="rotate(-6 46 50)"><rect x="32" y="32" width="28" height="36" rx="5" fill="#fff" stroke="#1E2A55" stroke-width="2.5"/><path d="M38 42h10M38 50h14M38 58h8" stroke="#8DB8F2" stroke-width="2.5"/></g>
+            <circle cx="66" cy="70" r="11" fill="#0064E0" stroke="#fff" stroke-width="2.5"/><path d="m61 70.5 3.5 3.5 6.5-7" stroke="#fff" stroke-width="2.5"/>
+          </g>
+          <circle cx="84" cy="18" r="5" fill="#fff" stroke="#8DB8F2" stroke-width="2"/><circle cx="90" cy="34" r="3" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+        </svg>
+        <div>
+          <h2 id="done-h" tabindex="-1">Sample October statement loaded. Your file was only checked, in your browser.</h2><!-- NOA ROUND 2026-11-22 · A07 · FIX ROUND 1: QA-S7 -->
+          <p class="num">45 transactions from 2 cards.</p>
+          <a class="btn btn-primary" href="statement-review.html" data-review>Check a few transactions
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== Up to date (October already added): no drop zone ===== -->
+    <section class="card uptodate" data-uptodate hidden aria-labelledby="utd-h">
+      <span class="ok-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>
+      <div>
+        <h1 id="utd-h" style="margin-top:0" tabindex="-1">You're up to date</h1>
+        <p class="lede">Your latest statement is October 2026. Next month's will be ready to add once it arrives.</p>
+        <a class="btn btn-primary" href="overview.html" data-utd-btn>Back to your overview</a>
+      </div>
+    </section>
+
+    <!-- ===== Already added ===== -->
+    <section class="card onfile rise" style="--i:4" aria-labelledby="onfile-h">
+      <h2 id="onfile-h">Already added</h2>
+      <ul>
+        <li><span class="c-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span>
+          <span class="m"><b>Card One ··4821:</b> <span data-range>April–September 2026</span></span><span class="updated" data-upd hidden>Updated</span></li>
+        <li><span class="c-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span>
+          <span class="m"><b>Meridian Card ··7390:</b> <span data-range>April–September 2026</span></span><span class="updated" data-upd hidden>Updated</span></li>
+      </ul>
+    </section>
+
+    <footer class="foot">
+      <p>Breathing Room is for education and guidance. It isn't financial advice.</p>
+      <!-- PO REVIEW 2026-12-17 · S4: "Case study" link removed (it repeats) -->
+    </footer>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var qs = new URLSearchParams(location.search);
+  var from = qs.get('from') || 'overview';
+  var state = location.hash.slice(1);
+  /* SCORECARD ROUND 2026-12-01 · A29: an October-state address (added=oct) opens "up to date" too (IA §6) */
+  var addedOct = qs.get('added') === 'oct';
+  /* STAGE 4 · decision #1: once October is added in this tab (shared state), the page opens "up to date" */
+  var oct = qs.get('oct') === '1' || state === 'up-to-date' || addedOct || !!(window.BR && BR.state && BR.state.get('oct'));
+  /* FIX ROUND 1 · NOA-05: back from the review page (back/forward cache) the page reads the state again */
+  window.addEventListener('pageshow', function (e) { if (e.persisted && !oct && window.BR && BR.state && BR.state.get('oct')) location.reload(); });
+
+  /* ---- shared focused-flow stepper (FX-01): identical in household-step, statement-upload, statement-review ---- */
+  function renderStepper(nav, cur, href) {
+    var STEPS = [null, ['Household',0], ['Income',0], ['Fixed expenses',1], ['Card statements',1], ['Mortgage',2], ['Loans',2], ['Overdraft & card credit',2], ['Missed payments',2]];
+    var CH = ['Your household', 'Your spending', 'Your debts'];
+    var CHECKI = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
+    var html = CH.map(function (name, c) {
+      var nums = []; for (var i = 1; i <= 8; i++) if (STEPS[i][1] === c) nums.push(i);
+      var done = cur > nums[nums.length - 1], isCur = nums.indexOf(cur) > -1, first = nums[0];
+      var nm = first < cur
+        ? '<a class="ch-name" href="' + href(first) + '" data-goto="' + first + '">' + (done ? CHECKI : '') + name + (done ? '<span class="sr-only">, done</span>' : '') + '</a>'
+        : '<span class="ch-name" aria-hidden="true">' + name + '</span>';
+      return '<li class="ch' + (done ? ' is-done' : '') + (isCur ? ' is-cur' : '') + '" style="--n:' + nums.length + '">' + nm + '<ol class="segs">' +
+        nums.map(function (i) {
+          var st = i < cur ? 'done' : (i === cur ? 'cur' : '');
+          var lab = 'Step ' + i + ' of 8, ' + STEPS[i][0] + (i < cur ? ', done' : '');
+          return '<li class="sg ' + st + '"' + (i === cur ? ' aria-current="step"' : '') + '>' +
+            (i < cur ? '<a class="sg-a" href="' + href(i) + '" data-goto="' + i + '"><span class="sr-only">' + lab + '</span></a>' : '<span class="sr-only">' + lab + '</span>') + '</li>';
+        }).join('') + '</ol></li>';
+    }).join('') +
+      '<li class="ch ch-sum' + (cur === 9 ? ' is-cur' : '') + '" style="--n:1"><span class="ch-name" aria-hidden="true">Summary</span><ol class="segs"><li class="sg ' + (cur === 9 ? 'cur' : '') + '"' + (cur === 9 ? ' aria-current="step"' : '') + '><span class="sr-only">Summary</span></li></ol></li>';
+    /* NOA ROUND 2026-11-22 · A16: mobile indicator names the section, the chapter sits above it; it opens the full list */
+    var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var list = CH.map(function (name, c) {
+      var items = []; for (var i = 1; i <= 8; i++) if (STEPS[i][1] === c) items.push(i);
+      return '<li><p class="fl-chn">' + name + '</p><ol>' + items.map(function (i) {
+        return '<li class="fl-i' + (i < cur ? ' done' : (i === cur ? ' cur' : '')) + '">' + (i < cur
+          ? '<a href="' + href(i) + '" data-goto="' + i + '">' + CHECKI + STEPS[i][0] + '<span class="sr-only">, done</span></a>'
+          : '<span' + (i === cur ? ' aria-current="step"' : '') + '>' + STEPS[i][0] + (i === cur ? '<span class="sr-only">, current step</span>' : '') + '</span>') + '</li>';
+      }).join('') + '</ol></li>';
+    }).join('');
+    var fsCh = cur === 9 ? 'All sections' : CH[STEPS[cur][1]], fsS = cur === 9 ? 'Summary' : 'Step ' + cur + ' of 8 · ' + STEPS[cur][0];
+    nav.innerHTML = '<button class="flow-step" type="button" aria-expanded="false" aria-controls="flow-list" data-flow-btn>' +
+        '<span class="fs-t"><span class="fs-ch">' + fsCh + '</span><span class="fs-s">' + fsS + '</span></span>' + CHEV + '</button>' +
+      '<ol class="chs">' + html + '</ol>' +
+      '<ol class="flow-list" id="flow-list" aria-label="All setup sections" hidden>' + list + '</ol>';
+    var fb = nav.querySelector('[data-flow-btn]'), fl = nav.querySelector('#flow-list');
+    fb.addEventListener('click', function () { var o = fb.getAttribute('aria-expanded') !== 'true'; fb.setAttribute('aria-expanded', String(o)); fl.hidden = !o; });
+    nav.hidden = false;
+  }
+
+  /* PO REVIEW 2026-12-17 · monthly-flow stepper: the SAME markup and classes as renderStepper (.chs/.ch/.ch-name/.segs/.sg,
+     .flow-step + .flow-list on mobile), two steps: Add statement · Check. A done step is a link back.
+     Identical copy in statement-upload.html and statement-review.html. */
+  function renderMiniStepper(nav, cur, href) {
+    var STEPS = ['Add statement', 'Check'];
+    var CHECKI = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
+    var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var html = STEPS.map(function (name, k) {
+      var i = k + 1, done = i < cur, isCur = i === cur;
+      var lab = 'Step ' + i + ' of 2, ' + name + (done ? ', done' : '');
+      var nm = done
+        ? '<a class="ch-name" href="' + href(i) + '">' + CHECKI + name + '<span class="sr-only">, done</span></a>'
+        : '<span class="ch-name" aria-hidden="true">' + name + '</span>';
+      /* the bar link of a done step goes to the same place as its name, so it's one Tab stop (the name) */
+      var seg = done
+        ? '<a class="sg-a" href="' + href(i) + '" tabindex="-1" aria-hidden="true"></a>'
+        : '<span class="sr-only">' + lab + '</span>';
+      return '<li class="ch' + (done ? ' is-done' : '') + (isCur ? ' is-cur' : '') + '" style="--n:1">' + nm +
+        '<ol class="segs"><li class="sg ' + (done ? 'done' : (isCur ? 'cur' : '')) + '"' + (isCur ? ' aria-current="step"' : '') + '>' + seg + '</li></ol></li>';
+    }).join('');
+    var list = STEPS.map(function (name, k) {
+      var i = k + 1;
+      return '<li class="fl-i' + (i < cur ? ' done' : (i === cur ? ' cur' : '')) + '">' + (i < cur
+        ? '<a href="' + href(i) + '">' + CHECKI + name + '<span class="sr-only">, done</span></a>'
+        : '<span' + (i === cur ? ' aria-current="step"' : '') + '>' + name + (i === cur ? '<span class="sr-only">, current step</span>' : '') + '</span>') + '</li>';
+    }).join('');
+    nav.setAttribute('aria-label', 'Statement progress');
+    nav.innerHTML = '<button class="flow-step" type="button" aria-expanded="false" aria-controls="flow-list" data-flow-btn>' +
+        '<span class="fs-t"><span class="fs-ch">October statement</span><span class="fs-s">Step ' + cur + ' of 2 · ' + STEPS[cur - 1] + '</span></span>' + CHEV + '</button>' +
+      '<ol class="chs chs-2">' + html + '</ol>' +
+      '<ol class="flow-list" id="flow-list" aria-label="All steps" hidden><li><ol>' + list + '</ol></li></ol>';
+    var fb = nav.querySelector('[data-flow-btn]'), fl = nav.querySelector('#flow-list');
+    fb.addEventListener('click', function () { var o = fb.getAttribute('aria-expanded') !== 'true'; fb.setAttribute('aria-expanded', String(o)); fl.hidden = !o; });
+    nav.hidden = false;
+  }
+
+  /* ---- origin: the exit matches the entry (D9) ---- */
+  var ORIGIN = {
+    overview:   { text:'Back to Overview', href:'overview.html' },
+    /* QA 2026-12-17: this page IS step 4 in onboarding (the stepper says so), so the back link names the previous step */
+    onboarding: { text:'Back to Card statements', href:'household-step.html#step-4' },
+    household:  { text:'Back to household details', href:'household.html' },
+    spending:      { text:'Back to Spending', href:'spending.html' },
+    plan:          { text:'Back to your plan', href:'plan.html' },
+    debts:         { text:'Back to your debts', href:'debts.html' },
+    consolidation: { text:'Back to combining loans', href:'consolidation.html' }
+  }[from] || null;
+  if (!ORIGIN) { from = 'overview'; ORIGIN = { text:'Back to Overview', href:'overview.html' }; }
+  $('[data-origin] span').textContent = ORIGIN.text;
+  $('[data-origin]').href = ORIGIN.href;
+  $('[data-review]').href = 'statement-review.html?from=' + from;
+  /* FX-01: from onboarding the shell keeps the stepper (step 4 current) instead of a context label */
+  if (from === 'onboarding') {
+    renderStepper($('[data-fbar-mid]'), 4, function (n) { return 'household-step.html#step-' + n; });
+    /* QA 2026-12-17: onboarding heading matches the step name ("Card statements"), not the monthly "October" wording */
+    $('[data-h1]').textContent = 'Add your card statements';
+    document.title = 'Add your card statements – Breathing Room';
+  } else {
+    /* PO REVIEW 2026-12-17: the monthly flow gets the same visual stepper (2 steps) instead of "Step 1 of 2 · Add" */
+    renderMiniStepper($('[data-fbar-mid]'), 1, function () { return 'statement-upload.html?from=' + from; });
+  }
+  $('[data-ctx]').hidden = true;
+
+  /* ---- up to date ---- */
+  if (oct) {
+    $('[data-flow]').hidden = true;
+    $('[data-uptodate]').hidden = false;
+    $$('[data-range]').forEach(function (r) { r.textContent = 'April–October 2026'; });
+    $$('[data-upd]').forEach(function (u) { u.hidden = false; });   /* UP-01: "Updated" only once October is in */
+    var b = $('[data-utd-btn]');
+    if (from === 'onboarding') { b.textContent = 'Continue to step 5'; b.href = 'household-step.html?oct=1#step-5'; }
+    else if (from !== 'overview') { b.textContent = ORIGIN.text; b.href = ORIGIN.href; }   /* FIX ROUND 1 · QA nice-to-have 5 */
+    finish(); return;
+  }
+
+  var dz = $('[data-dz]'), idle = $('[data-idle]'), busyEl = $('[data-busy]'), errEl = $('[data-err]');
+  var label = $('[data-dz-label]'), stepEl = $('[data-step]'), bar = $('[data-bar]');
+  var raf = null, t0 = 0, cancelled = false;
+  var mobile = window.matchMedia('(max-width: 860px)');
+  function syncChoose() { $('[data-choose-t]').textContent = mobile.matches ? 'Choose a file' : 'choose a file'; }
+  syncChoose(); if (mobile.addEventListener) mobile.addEventListener('change', syncChoose);
+
+  function show(which) {
+    idle.hidden = which !== 'idle'; busyEl.hidden = which !== 'busy'; errEl.hidden = which !== 'err';
+    $('[data-sample-card]').hidden = which === 'err';   /* FIX ROUND 1 · NOA-14: the error already offers the sample */
+    dz.classList.toggle('busy', which === 'busy');
+  }
+  /* ---- the simulated read: ~1.5s, two step texts, a cancel ---- */
+  function start(hold) {
+    cancelled = false; show('busy'); dz.classList.remove('over');
+    stepEl.textContent = 'Reading…';
+    setBar(0);
+    stepEl.focus();   /* UP-07: focus on the status text; Cancel is the next Tab stop */
+    if (hold) { setBar(42); return; }
+    t0 = performance.now();
+    (function tick(now) {
+      if (cancelled) return;
+      var p = Math.min(1, (now - t0) / 1500);
+      setBar(Math.round(p * 100));
+      if (p > .45 && stepEl.textContent !== 'Sorting into categories…') stepEl.textContent = 'Sorting into categories…';
+      if (p < 1) raf = requestAnimationFrame(tick); else success();
+    })(t0);
+  }
+  function setBar(v) { bar.firstElementChild.style.width = v + '%'; bar.setAttribute('aria-valuenow', v); }
+  function success() {
+    $('[data-add]').hidden = true;
+    $('[data-privacy]').hidden = true;   /* the success line repeats the privacy promise (D10) */
+    $('[data-where]').hidden = true;     /* NOA ROUND 2026-11-22: the file is in, "where to get it" is done */
+    var d = $('[data-done]'); d.hidden = false;
+    $('#done-h').focus();
+  }
+  $('[data-cancel]').addEventListener('click', function () {
+    cancelled = true; cancelAnimationFrame(raf); show('idle');
+    label.textContent = 'Upload cancelled.';
+    setTimeout(function () { label.textContent = 'Drag and drop your statement here'; }, 2600);   /* PO REVIEW 2026-12-17 */
+    $('[data-choose]').focus();
+  });
+  $$('[data-sample]').forEach(function (b) { b.addEventListener('click', function () { start(); }); });
+  var file = $('[data-file]');
+  /* STAGE 4 · content stage4-states §8: specific errors for files that can't work. The file is only checked here, in the
+     browser (type, size, first bytes); nothing is uploaded. A file that passes loads the sample statement, as before. */
+  var ERRS = {
+    type:     ['That type of file won\'t work here. Choose a PDF or Excel file from your card company.', 'Choose another file'],   /* FIX ROUND 1 · NOA-14, QA nice-to-have 3: same as the helper line */
+    empty:    ['This file is empty. Download the statement again, then choose the new file.', 'Choose another file'],
+    unread:   ['We couldn\'t read this file. It may be damaged or locked with a password. Try downloading it again.', 'Choose another file'],
+    multiple: ['One file at a time, please. Choose the one to add first.', 'Choose a file']
+  };
+  var errP = $('[data-err-p]'), errIcon = errP.querySelector('svg').outerHTML, retry = $('[data-retry]'), errKind = null;
+  function fail(kind) {
+    errKind = kind;
+    var e = ERRS[kind] || ['That didn\'t work. Try again, or use the sample statement.', 'Try again'];
+    errP.innerHTML = errIcon + e[0]; retry.textContent = e[1];
+    errP.setAttribute('role', 'alert');   /* FIX ROUND 1 · QA nice-to-have 4: the message only, not the buttons */
+    show('err'); file.value = '';
+    if (ERRS[kind]) retry.focus();
+  }
+  function check(list, dropped) {
+    if (!list || !list.length) { if (dropped) fail('generic'); return; }   /* QA nice-to-have 4: something that isn't a file */
+    if (list.length > 1) return fail('multiple');
+    var f = list[0], ext = (/\.([a-z0-9]+)$/i.exec(f.name || '') || [])[1];
+    ext = ext ? ext.toLowerCase() : '';
+    if (['pdf', 'xls', 'xlsx', 'csv'].indexOf(ext) < 0) return fail('type');
+    if (!f.size) return fail('empty');
+    var rd = new FileReader();
+    rd.onerror = function () { fail('unread'); };
+    rd.onload = function () {
+      var b = new Uint8Array(rd.result), head = String.fromCharCode.apply(null, Array.prototype.slice.call(b, 0, 8));
+      var okHead = ext === 'pdf' ? head.indexOf('%PDF') === 0
+        : ext === 'xlsx' ? head.indexOf('PK') === 0
+        : ext === 'xls' ? (b[0] === 0xD0 && b[1] === 0xCF) || /^\s*</.test(head)      /* binary Excel, or the HTML/XML some banks export as .xls */
+        : b.indexOf(0) < 0;                                                            /* csv: plain text */
+      var locked = ext === 'pdf' && /\/Encrypt/.test(String.fromCharCode.apply(null, Array.prototype.slice.call(b, 0, Math.min(b.length, 65536))));
+      if (!okHead || locked) fail('unread'); else start();
+    };
+    rd.readAsArrayBuffer(f.slice(0, 1048576));
+  }
+  retry.addEventListener('click', function () { if (ERRS[errKind]) file.click(); else start(); });
+  $('[data-choose]').addEventListener('click', function () { file.click(); });
+  file.addEventListener('change', function () { check(file.files); });
+
+  /* ---- drag and drop (desktop enhancement only) ---- */
+  var depth = 0;
+  function over(on) { dz.classList.toggle('over', on); label.textContent = on ? 'Drop to add' : 'Drag and drop your statement here'; }   /* PO REVIEW 2026-12-17 */
+  dz.addEventListener('dragenter', function (e) { e.preventDefault(); depth++; if (idle.hidden) return; over(true); });
+  dz.addEventListener('dragover', function (e) { e.preventDefault(); });
+  dz.addEventListener('dragleave', function () { depth = Math.max(0, depth - 1); if (!depth) over(false); });
+  dz.addEventListener('drop', function (e) { e.preventDefault(); depth = 0; if (idle.hidden && errEl.hidden) return; over(false); check(e.dataTransfer && e.dataTransfer.files, true); });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  /* ---- review states ---- */
+  if (state === 'drag') over(true);
+  if (state === 'loading') start(true);
+  if (state === 'success') success();
+  if (state === 'error') show('err');
+
+  finish();
+  /* FIX ROUND 1 · QA nice-to-have 1: no added=oct / unsure= link carry. October lives in the shared state (decision #1). */
+  function finish() { setTimeout(function () { document.documentElement.classList.add('settled'); }, 3200); }
+})();
+</script>
+</body>
+</html>

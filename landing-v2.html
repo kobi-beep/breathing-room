@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo loaded for the shekel glyph only (U+20AA); Figtree has no ₪ -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<!--
+  Stage 3 fix round (2026-11-22): LP-01–LP-29 except C-2 (hero photo) and C-3 (colour bands), per
+  docs/review/fix-round-brief.md, ux D20, content 2026-11-22 sections, finance stage3-critic-numbers.md.
+-->
+<style>
+  /* ==================================================================
+     HERO – based on hero-v4.html (approved). 2026-11-22 fix round
+     changed it here only: no copy fade-in (LP-01), text-link header
+     (LP-07/08), secondary text CTA, compact peek strip (LP-02), peek
+     labels/axis (LP-21, C-1, C-6). hero-v4.html is now superseded.
+     ================================================================== */
+  /* ------------------------------------------------------------------
+     Tokens (direction D "Cobalt", hero subset)
+     ------------------------------------------------------------------ */
+  :root {
+    --cobalt-light: #4169BE;   /* lit centre of the studio wall */
+    --cobalt:       #3B5FB5;   /* base backdrop, white text = 6.0:1 */
+    --cobalt-deep:  #3254A8;   /* corner falloff */
+    --cobalt-tint:  #E6ECF8;
+    --cobalt-mid:   #9DB3E6;
+    --ink:          #0B1230;   /* navy from E */
+    --slate:        #5B6785;   /* small labels in the peek, 5.9:1 on white */
+    --surface:      #F5F7FC;   /* tiles inside the peek */
+    --hairline:     #E3E8F3;
+    --attention:     #F2A918;  /* amber fill: shortfall accent, never red */
+    --attention-ink: #8A5A00;  /* amber text, AA on its tint */
+    --attention-tint:#FDF1D6;
+    --white:        #FFFFFF;
+    --white-soft:   #E8EEFB;   /* subline, 5.3:1 on --cobalt */
+    --focus:        #FFFFFF;
+
+    --font: "Figtree", "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --radius-pill: 100px;
+    --content-max: 1440px;
+    --gutter: clamp(20px, 5.5vw, 88px);
+    --ease-out: cubic-bezier(.2, .7, .2, 1);
+    --ease-soft: cubic-bezier(.25, .8, .25, 1);
+    --wall-centre:  #4A70C2;   /* lit centre of the photo's wall */
+    --wall-edge:    #3355A8;   /* wall at its edges; white text 7.0:1 */
+    --stage-r:      60px;      /* how far the photo bleeds past the right edge */
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--white);
+    background: var(--cobalt);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- Hero shell: full-bleed cobalt, content capped ---------- */
+  /* PO REVIEW 2026-12-17: the hero is no longer a full-viewport block. Its height
+     comes from its content (nav, two-line headline, sub, CTAs, dashboard slice)
+     plus a short top/bottom pad, so there is much less empty blue. */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--wall-edge);
+    display: flex;
+    flex-direction: column;
+  }
+  .inner {
+    position: relative;
+    container-type: inline-size;   /* lets bubbles know where the copy ends */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+  }
+
+  /* ---------- Nav (as v3) ---------- */
+  .nav {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 16px var(--gutter);   /* PO REVIEW 2026-12-17: was 20px */
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--white);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+  .logo-mark {
+    position: relative;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--white);
+    top: 3px; right: 3px;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0; padding: 0;
+    list-style: none;
+  }
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    color: var(--white);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,.12); }
+  /* LP-07: no header button. "Walk through the setup" (PO REVIEW 2026-12-17, S3; was "Try the setup") is a plain text link like the
+     others, so the hero CTA is the only button above the fold. */
+
+  /* ---------- Copy (as v3, top-aligned) ---------- */
+  .hero-body {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    /* PO REVIEW 2026-12-17: was clamp(24px, 7vh, 96px) top / 0 bottom */
+    padding: clamp(16px, 3vh, 32px) var(--gutter) 52px;
+  }
+  .copy { max-width: 600px; }
+
+  h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(44px, 4.9vw, 76px);   /* PO REVIEW 2026-12-17: size unchanged */
+    line-height: 1.04;
+    letter-spacing: -0.028em;
+    max-width: 8.6em;
+    text-wrap: balance;
+  }
+  /* PO REVIEW 2026-12-17: two lines on desktop at the same size.
+     The column widens and line 1 ("Stop holding your breath") is kept whole,
+     so the break always lands before "at the bank app.". */
+  @media (min-width: 1181px) {
+    .copy { max-width: 880px; }
+    h1 { max-width: none; }
+    h1 .nw { white-space: nowrap; }
+  }
+  .sub {
+    margin: 22px 0 0;   /* PO REVIEW 2026-12-17: was 28px */
+    max-width: 30em;
+    font-size: clamp(17px, 1.4vw, 21px);
+    line-height: 1.5;
+    font-weight: 400;
+    color: var(--white);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    margin-top: 32px;   /* PO REVIEW 2026-12-17: was 40px */
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 30px;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    box-shadow: 0 10px 30px -12px rgba(11,18,48,.55);
+    transition: transform .18s var(--ease-out), box-shadow .18s var(--ease-out);
+  }
+  .cta svg { transition: transform .18s var(--ease-out); }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px rgba(11,18,48,.6); }
+  .cta:hover svg { transform: translateX(3px); }
+  .cta:active { transform: translateY(0); }
+
+  a:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: absolute;
+    right: calc(-1 * var(--stage-r));
+    bottom: 0;
+    height: min(84%, calc(100% - 110px));   /* PO REVIEW 2026-12-17: shorter hero, keep her size */
+    aspect-ratio: 2000 / 1116;
+    margin: 0;
+  }
+  .stage > img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 30%, #000 88%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 15%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 30%, #000 88%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 15%);
+    mask-composite: intersect;
+  }
+  .backlight {
+    position: absolute;
+    z-index: 0;
+    left: -45%;
+    width: 180%;
+    top: -65%;
+    height: 200%;
+    pointer-events: none;
+    background: radial-gradient(closest-side,
+      rgba(74,112,194,1)   0%,
+      rgba(74,112,194,.82) 25%,
+      rgba(74,112,194,.5)  50%,
+      rgba(74,112,194,.2)  75%,
+      rgba(74,112,194,0)   100%);
+  }
+  /* PO REVIEW 2026-12-17: .glow and the absolutely placed .dash peek removed;
+     replaced by the in-flow dashboard slice (.hs) below the CTAs. */
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: #D3DBEC; }
+
+  /* ---------- PO REVIEW 2026-12-17: hero dashboard slice (.hs) ----------
+     A richer, more colourful crop of the real Overview for September:
+     the month's three KPIs (amber "Short by" tile), the Apr–Sep "left each
+     month" bars with the amber September bar and the −₪1,500 average line,
+     and the cobalt "Pay going to debt" ring. It reuses the bento's .m-kpi
+     and .lc parts (defined further down), so both slices share one visual
+     language. In flow under the CTAs at every width; it replaces both the
+     absolute desktop peek (.dash) and the phone strip (.peek-strip). */
+  .hs {
+    --lc-h: 84px;
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin-top: 36px;
+    background: var(--white);
+    color: var(--ink);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.6),
+      0 50px 90px -30px rgba(11,18,48,.6),
+      0 18px 36px -14px rgba(11,18,48,.4);
+    font-variant-numeric: tabular-nums;
+  }
+  .hs-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px;
+    background: #F3F6FC;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 13px; font-weight: 700;
+  }
+  .hs-bar .muted { color: var(--slate); font-weight: 600; }
+  .hs-body { display: grid; gap: 12px; padding: 14px; background: var(--surface); }
+  .hs .m-kpi { box-shadow: 0 1px 2px rgba(11,18,48,.06); }
+  .hs .m-kpi.in { background: var(--cobalt-tint); }          /* slate label 5.0:1 on it */
+  .hs .m-kpi.short { background: var(--attention-tint); }    /* amber-ink value, AA on its tint */
+  .hs .m-kpi .v { font-size: clamp(18px, 1.6vw, 23px); white-space: nowrap; }
+  .hs-low { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 12px; }
+  .hs .left-chart { margin-top: 0; display: flex; flex-direction: column; }
+  .hs .lc { flex: 1; }
+  .hs .lc-bar { background: var(--cobalt-mid); }             /* past months: soft cobalt, not grey */
+  .hs .lc-col.worst .lc-bar { background: #6F86C6; }
+  .hs .lc-col.now .lc-bar { background: var(--attention); }  /* only September is amber */
+  .hs-ratio {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--cobalt);
+    color: var(--white);                                      /* 6.0:1 */
+  }
+  .hs-ratio svg { display: block; width: 56px; height: 56px; margin-bottom: 6px; transform: rotate(-90deg); }
+  .hs-ratio .rv { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .hs-ratio .rl { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .hs-ratio .rb { font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--white-soft); }   /* 5.3:1 */
+  @media (max-width: 600px) {
+    .hs { margin-top: 28px; }
+    .hs-low { grid-template-columns: 1fr; }
+    .hs-ratio { grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+    .hs-ratio svg { grid-row: span 3; margin: 0; }
+  }
+  @media (max-width: 400px) {
+    .hs-body { padding: 10px; gap: 10px; }
+  }
+
+  /* ---------- Bubbles ---------- */
+  .riser {
+    position: absolute;
+    z-index: 2;
+    bottom: var(--rest, 50%);
+    width: 0; height: 0;
+    pointer-events: none;
+  }
+  .bubble {
+    position: absolute;
+    left: var(--x, 0px);
+    bottom: var(--y, 0px);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 58%, rgba(255,255,255,.12) 78%, rgba(255,255,255,.32) 100%),
+      rgba(255,255,255,.035);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.42),
+      0 0 calc(var(--s) * .35) rgba(255,255,255,.10);
+  }
+  .bubble::before {
+    content: "";
+    position: absolute;
+    inset: 16%;
+    border-radius: 50%;
+    border-top: max(1.2px, calc(var(--s) * .075)) solid rgba(255,255,255,.85);
+    transform: rotate(-45deg);
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    width: max(1.5px, calc(var(--s) * .1));
+    height: max(1.5px, calc(var(--s) * .1));
+    top: 60%; right: 22%;
+    border-radius: 50%;
+    background: rgba(255,255,255,.55);
+  }
+  .stage .near {
+    /* PO REVIEW 2026-12-17: copy column is wider now (was min(600px, 42vw)) */
+    --L: max(33%, calc(var(--gutter) + min(700px, 49vw) + 24px - 100cqw - var(--stage-r) + 100%));
+    left: max(var(--L), calc(var(--L) + (48% - var(--L)) * var(--f)));
+  }
+  .n1 { --f: .00; --rest: 48%; --d: 18s; --delay: -1s;   }
+  .n2 { --f: .55; --rest: 82%; --d: 15s; --delay: -9s;   }
+  .n3 { --f: .30; --rest: 66%; --d: 20s; --delay: -13s;  }
+  .n4 { --f: .85; --rest: 56%; --d: 22s; --delay: -4.5s; }
+  .n5 { --f: .70; --rest: 96%; --d: 14s; --delay: -6.5s; }
+  .n6 { --f: .15; --rest: 90%; --d: 24s; --delay: -19s;  }
+  .n7 { --f: 1.0; --rest: 74%; --d: 17s; --delay: -15s;  }
+  .bubbles-far { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: none; }
+  @media (min-width: 1600px) { .bubbles-far { display: block; } }
+  .fl1 { left:  calc((100% - var(--content-max)) / 2 * .25); --rest: 30%; --d: 26s; --delay: -5s;  }
+  .fl2 { left:  calc((100% - var(--content-max)) / 2 * .60); --rest: 62%; --d: 21s; --delay: -14s; }
+  .fr1 { right: calc((100% - var(--content-max)) / 2 * .30); --rest: 44%; --d: 28s; --delay: -10s; }
+  .fr2 { right: calc((100% - var(--content-max)) / 2 * .65); --rest: 70%; --d: 23s; --delay: -19s; }
+  .fr3 { right: calc((100% - var(--content-max)) / 2 * .10); --rest: 18%; --d: 19s; --delay: -2s;  }
+  .m1, .m2 { display: none; }
+
+  /* ---------- Hero motion ---------- */
+  /* LP-01: headline, subline and CTAs are fully visible on first paint.
+     Motion only on the photo, the product peek and the bubbles. Peek
+     starts at 0.2s; the chart is drawn by ~1.4s. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stage > img {
+      opacity: 0;
+      transform: scale(1.035);
+      transform-origin: 70% 40%;
+      animation: settle .9s var(--ease-out) forwards;
+    }
+    /* PO REVIEW 2026-12-17: the new slice surfaces, then its bars drop in
+       month by month and the debt ring draws. */
+    .hs {
+      opacity: 0;
+      transform: translateY(32px);
+      animation: surface .8s var(--ease-soft) .2s forwards;
+    }
+    .hs .lc-bar {
+      transform-origin: top center;
+      transform: scaleY(0);
+      animation: growY .6s var(--ease-soft) calc(.55s + var(--n, 0) * 70ms) forwards;
+    }
+    .hs .lc-val { opacity: 0; animation: fade .3s ease-out 1.2s forwards; }
+    .hs-arc { stroke-dasharray: 0 163.4; animation: ring .9s var(--ease-soft) .7s forwards; }
+    .stage .riser {
+      bottom: 34%;
+      opacity: 0;
+      animation: riseNear var(--d) linear var(--delay) infinite;
+    }
+    .bubbles-far .riser {
+      bottom: -60px;
+      opacity: 0;
+      animation: riseFar var(--d) linear var(--delay) infinite;
+    }
+    .bubble { animation: sway var(--sw, 5s) ease-in-out infinite alternate; }
+  }
+  @keyframes rise    { to { opacity: 1; transform: none; } }
+  @keyframes settle  { to { opacity: 1; transform: none; } }
+  @keyframes surface { to { opacity: 1; transform: none; } }
+  @keyframes reveal  { to { clip-path: inset(-12px -12px -12px -12px); } }
+  @keyframes fade    { to { opacity: 1; } }
+  @keyframes growY   { to { transform: scaleY(1); } }   /* PO REVIEW 2026-12-17 */
+  @keyframes ring    { to { stroke-dasharray: 61.8 163.4; } }   /* 37.8% of 2π·26 */
+  @keyframes riseNear {
+    0%   { bottom: 34%; opacity: 0; }
+    6%   { opacity: 1; }
+    80%  { opacity: 1; }
+    100% { bottom: calc(100% + 60px); opacity: 0; }
+  }
+  @keyframes riseFar {
+    0%   { transform: translateY(0);       opacity: 0; }
+    10%  { opacity: 1; }
+    82%  { opacity: 1; }
+    100% { transform: translateY(-1150px); opacity: 0; }
+  }
+  @keyframes riseMobile {
+    0%   { transform: translateY(0);      opacity: 0; }
+    20%  { opacity: 1; }
+    75%  { opacity: 1; }
+    100% { transform: translateY(-150px); opacity: 0; }
+  }
+  @keyframes sway {
+    from { translate: -7px 0; }
+    to   { translate: 7px 0; }
+  }
+
+  @media (max-width: 1180px) and (min-width: 861px) {
+    :root { --stage-r: 40px; }
+    h1 { font-size: clamp(44px, 5.2vw, 60px); }
+    .copy { max-width: 480px; }
+    .nav-links { gap: 2px; }
+    .nav-links a { padding: 0 12px; }
+    /* PO REVIEW 2026-12-17: the hero is content-height now and taller than
+       wide here, so the photo is sized by width (not height) to keep her
+       clear of the copy column and the slice. */
+    .stage { height: auto; width: min(64%, 760px); }
+  }
+  /* PO REVIEW 2026-12-17: the ≤1100px / ≤700px-tall rule that swapped the
+     desktop peek for the strip is gone: one slice (.hs) at every size. */
+  @media (max-width: 860px) {
+    .nav { padding-top: 12px; padding-bottom: 12px; }
+    /* ux: the mobile header keeps the name and [Case study] only */
+    .nav-links li:not(.keep-sm) { display: none; }
+    .hero-body { padding: 24px var(--gutter) 0; }
+    .copy { max-width: none; }
+    h1 { font-size: clamp(40px, 11vw, 60px); max-width: 9em; }
+    .sub { margin-top: 18px; font-size: 17px; }
+    .actions { margin-top: 28px; gap: 8px 24px; }
+    .cta { min-height: 52px; padding: 0 26px; font-size: 16px; }
+    .stage {
+      position: relative;
+      right: auto;
+      height: auto;
+      width: 100%;
+      aspect-ratio: auto;
+      margin-top: -40px;   /* the photo's faded top slides under the peek strip */
+    }
+    .stage > img {
+      position: static;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 880 / 1116;
+      object-fit: cover;
+      object-position: 86% 0;
+      max-height: 560px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 16%);
+    }
+    .hero {
+      background: radial-gradient(ellipse 70% 80% at 62% 32%, var(--cobalt-light) 0%, var(--cobalt) 48%, var(--cobalt-deep) 100%);
+    }
+    .backlight, .bubbles-far { display: none; }
+    .stage .riser { display: none; }
+    .stage .m1, .stage .m2 { display: block; bottom: 84%; }
+    .m1 { left: 84%; --rest: 0px; --d: 11s; --delay: -2s; }
+    .m2 { left: 92%; --rest: 0px; --d: 14s; --delay: -8s; }
+  }
+  @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+    .stage .m1, .stage .m2 {
+      bottom: 84%;
+      opacity: 0;
+      animation: riseMobile var(--d) linear var(--delay) infinite;
+    }
+  }
+  @media (max-width: 400px) {
+    .nav { gap: 12px; }
+    .nav-links a { padding: 0 10px; }
+    .logo { font-size: 17px; }
+    .logo-mark { width: 22px; height: 22px; }
+    .logo-mark::after { width: 7px; height: 7px; top: 2px; right: 2px; }
+  }
+
+  /* ==================================================================
+     LANDING SECTIONS (new in v2)
+     Inside the app-like light part: calm, white / cool grey, ink text.
+     Same type logic as the hero: Figtree 700, tight tracking, balanced
+     lines, large but never condensed.
+     ================================================================== */
+  :root {
+    --page:      #FFFFFF;
+    --page-alt:  #F3F6FB;   /* very light cool grey for alternating sections */
+    --text:      #2B3550;   /* body text on white, 11.9:1 */
+    --line:      #E3E8F3;
+    --card-shadow: 0 1px 2px rgba(11,18,48,.05), 0 12px 32px -18px rgba(11,18,48,.22);
+    --h2: clamp(34px, 3.6vw, 56px);
+    --h3: clamp(20px, 1.55vw, 24px);
+    --lead: clamp(18px, 1.4vw, 21px);
+    --body: 17px;
+  }
+  .light { background: var(--page); color: var(--ink); }
+  .light.alt { background: var(--page-alt); }
+  .light a:focus-visible { outline-color: var(--cobalt); }
+  .wrap {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+  .section { padding: 60px 0; }   /* PO REVIEW 2026-12-17: 60px top/bottom (was clamp(56px, 6.8vw, 100px)) */
+  @media (max-width: 860px) { .section { padding: 44px 0; } }   /* PO REVIEW 2026-12-17: phones */
+
+  .eyebrow {
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--cobalt);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--h2);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .lead {
+    margin: 20px 0 0;
+    max-width: 34em;
+    font-size: var(--lead);
+    line-height: 1.5;
+    color: var(--text);
+    text-wrap: pretty;
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--h3);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .body {
+    margin: 10px 0 0;
+    font-size: var(--body);
+    line-height: 1.55;
+    color: var(--text);
+    text-wrap: pretty;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Two-column section header ----------
+     Heading left, intro right; the intro's last line sits on the
+     heading's last baseline so the right side is never empty. */
+  .sec-head {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 20px 64px;
+    align-items: last baseline;
+  }
+  .sec-head .lead { margin: 0; max-width: 28em; }
+  /* PO REVIEW 2026-12-17: stacked header – the lead sits directly under the
+     H2, on the same left edge (used by "Short again" and "What you get"). */
+  .sec-head.stacked { grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+  .sec-head.stacked .lead { max-width: 34em; }
+
+  /* PO REVIEW 2026-12-17: the thin "Noa & Daniel are made up…" strip under the
+     hero is deleted; #about-demo now lives on the data note in How it works. */
+
+  /* ---------- B. Sound familiar? ---------- */
+  .fam-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 44px;
+  }
+  .fam-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--page-alt);
+    border-radius: 24px;
+    padding: 24px 24px 30px;
+  }
+  .fam-visual {
+    position: relative;
+    height: 262px;   /* 4 chip rows + the "Total = ?" row, none overlapping */
+    margin-bottom: 26px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Closing statement: sits right under the cards, as a confident line */
+  .fam-close {
+    margin: 32px 0 0;
+    max-width: 22em;
+    font-size: clamp(26px, 2.6vw, 40px);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .fam-close em { font-style: normal; color: var(--cobalt); }   /* 6.0:1 on white */
+
+  /* Visual 1: accounts scattered across institutions, nobody adds them up */
+  .acct {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px 9px 9px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    transform: rotate(var(--r, 0deg));
+    white-space: nowrap;
+  }
+  .acct .mark {
+    width: 30px; height: 30px; border-radius: 9px;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800; letter-spacing: .02em;
+    color: var(--white); background: var(--bg, var(--cobalt));
+  }
+  .acct .who { display: block; font-size: 12px; font-weight: 600; color: var(--slate); line-height: 1.2; }
+  .acct .amt { display: block; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  /* Four chips on four separate rows: scattered left/right, but never
+     overlapping vertically, so no amount can be covered at any width. */
+  .a1 { left: 0;    top: 0;     --r: -3deg; }
+  .a2 { right: 0;   top: 56px;  --r: 3deg; --bg: var(--ink); }
+  .a3 { left: 5%;   top: 112px; --r: 1.5deg; --bg: #6F86C6; }
+  .a4 { right: 3%;  top: 168px; --r: -2deg; --bg: #2D3A66; }
+  .sum-q {
+    position: absolute;
+    left: 2%;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1.5px dashed #AEBBD8;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--slate);
+    background: rgba(255,255,255,.6);
+  }
+
+  /* Visual 2: small payments that add up */
+  .inst {
+    position: absolute;
+    inset: 0;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .inst-row {
+    display: grid;
+    grid-template-columns: 10px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #EEF2F8;
+  }
+  .inst-row .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .inst-row .nm { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inst-row .nm small { color: var(--slate); font-weight: 500; font-size: 12px; margin-left: 6px; }
+  .inst-row .v { font-weight: 700; color: var(--ink); }
+  /* LP-03: compact 3-row version (same ₪1,757 total) for phones, where the
+     5-row list would be too tall (LP-15). */
+  .inst.compact { display: none; }
+  .inst.compact .nm { white-space: normal; }
+  .stack {
+    display: flex;
+    height: 12px;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: auto;
+    gap: 2px;
+  }
+  .stack i { display: block; background: var(--c); flex: var(--w) 0 0; }
+  .inst-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--slate);
+  }
+  .inst-total b { font-size: 20px; color: var(--ink); letter-spacing: -0.01em; }
+
+  /* Visual 3: which first? */
+  .choice {
+    position: absolute;
+    left: 0;
+    right: 26%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    font-size: 14px;
+  }
+  .choice .radio { flex: 0 0 18px; height: 18px; border-radius: 50%; border: 2px solid #AEBBD8; }
+  .choice .ct { display: block; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  .choice .cs { display: block; font-size: 12px; font-weight: 600; color: var(--slate); }
+  .c1 { top: 8px; }
+  .c2 { top: 88px; }
+  .c3 { top: 168px; border-style: dashed; border-color: #AEBBD8; box-shadow: none; background: rgba(255,255,255,.6); }
+  .qmark {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 150px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--cobalt);
+    opacity: .9;
+    letter-spacing: -0.04em;
+  }
+
+  /* ---------- C. What you get (bento) ---------- */
+  /* The band: back into the hero's world. Deep cobalt into navy, white
+     product tiles floating on it like the hero's peek, a few bubbles. */
+  .band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--white);
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 0%, rgba(74,112,194,.55), rgba(74,112,194,0) 70%),
+      linear-gradient(180deg, #3355A8 0%, #27468F 45%, #1B2F6E 100%);
+  }
+  .band > .wrap { position: relative; z-index: 1; }
+  .band h2 { color: var(--white); }
+  .band .eyebrow { color: #C9D6F5; }                 /* 6.4:1 on #3355A8 */
+  .band .lead { color: #DCE5FA; }                    /* 5.8:1 on #3355A8 */
+  .band a:focus-visible { outline-color: var(--white); }
+  .head-aside { display: grid; gap: 8px; justify-items: start; }
+  /* PO REVIEW 2026-12-17: H2 now runs on one line at full width; the lead and
+     its link share one row under it instead of a second column. */
+  .sec-head.stacked .head-aside { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--white);
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 5px;
+    text-decoration-color: rgba(255,255,255,.5);
+  }
+  .text-link:hover { text-decoration-color: var(--white); }
+
+  .band-bubbles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .band-bubbles .riser { bottom: var(--rest); }
+  /* LP-24: one rising cluster in the gutter between the tiles (the focal
+     point), instead of single specks at the far edges. */
+  .bb5 { left: 57.2%; --rest: 12%; --d: 16s; --delay: -6s;  }
+  .bb6 { left: 57.6%; --rest: 40%; --d: 19s; --delay: -13s; }
+  @media (max-width: 1100px) { .band-bubbles { display: none; } }   /* tiles go full width: no gutter to rise in */
+  @media (prefers-reduced-motion: no-preference) {
+    .band-bubbles .riser {
+      bottom: -60px;
+      opacity: 0;
+      animation: riseBand var(--d) linear var(--delay) infinite;
+    }
+  }
+  @keyframes riseBand {
+    0%   { transform: translateY(0); opacity: 0; }
+    10%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translateY(-1400px); opacity: 0; }
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    margin-top: 44px;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: clamp(24px, 2.4vw, 36px);
+    /* same float as the hero's peek */
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.5),
+      0 44px 80px -34px rgba(5,10,32,.65),
+      0 14px 30px -16px rgba(5,10,32,.45);
+  }
+  .t-month  { grid-column: span 7; }
+  .t-debt   { grid-column: span 5; }
+  .t-plan   { grid-column: span 7; }
+  /* People: the one calm, non-product tile. Glass on the band, white text. */
+  .t-people {
+    grid-column: span 5;
+    background: rgba(255,255,255,.08);
+    border-color: rgba(255,255,255,.22);
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .t-people h3 { color: var(--white); }
+  .t-people .body { color: #DCE5FA; }
+  .quote {
+    margin: auto 0;
+    padding-left: 18px;
+    border-left: 3px solid rgba(255,255,255,.55);
+    font-size: clamp(20px, 1.7vw, 26px);
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--white);
+    text-wrap: balance;
+  }
+  .tile-text { max-width: 34em; }
+
+  /* the product slice: same card language as the hero peek */
+  .ui {
+    margin-top: auto;
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .ui-head span { color: var(--slate); font-weight: 600; }
+
+  /* Month at a glance */
+  .m-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .m-kpi {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .m-kpi .l { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--slate); }
+  .m-kpi .l i { width: 9px; height: 9px; border-radius: 50%; background: var(--cobalt); }
+  .m-kpi .l i.o { background: var(--ink); }
+  .m-kpi .l i.a { background: var(--attention); border-radius: 2px; transform: rotate(45deg); }
+  .m-kpi .v { display: block; margin-top: 4px; font-size: clamp(18px, 1.6vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+  .m-kpi.short .v { color: var(--attention-ink); }   /* amber diet: diamond + value only, no amber bar */
+  .m-kpi .tag {
+    display: inline-block; margin-top: 6px;
+    font-size: 12px; font-weight: 700;
+    color: var(--attention-ink); background: var(--attention-tint);
+    padding: 2px 8px; border-radius: 99px;
+  }
+  .left-chart { margin-top: 16px; background: var(--white); border-radius: 14px; padding: 14px 16px 10px; }
+  .left-chart .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; font-weight: 600; color: var(--slate); }
+  .left-chart .avg-key { display: inline-flex; align-items: center; gap: 6px; }
+  .left-chart .avg-key i { width: 16px; border-top: 1.5px dashed var(--slate); }
+  .lc {
+    position: relative;
+    display: grid;
+    /* NOA ROUND 2026-11-22 · A11: minmax(0,1fr) so the (hidden, nowrap) value
+       labels can't widen the columns past the card on phones (that pushed
+       September out at the right). Columns stretch to one height so the month
+       labels share one baseline under the deepest bar. */
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
+    margin-top: 10px;
+    border-top: 1.5px solid var(--ink);   /* the zero line */
+    padding-top: 0;
+  }
+  /* LP-03: the Apr–Sep average (−₪1,500) drawn on the bars, so the
+     September ₪2,100 and the plan's "average ₪1,500" visibly reconcile. */
+  .lc-avg {
+    position: absolute; left: 0; right: 0;
+    top: calc(1500 / 3500 * var(--lc-h));
+    border-top: 1.5px dashed var(--slate);
+    pointer-events: none;
+  }
+  .lc-col { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  /* Amber diet: past months neutral grey, only September (the month
+     being looked at) carries the amber shortfall marker. Values shown
+     for September and the lowest month; the rest are on hover (title). */
+  .t-month { --lc-h: 96px; }
+  .lc-bar {
+    width: 100%;
+    max-width: 38px;
+    height: calc(var(--v) / 3500 * var(--lc-h));
+    background: #DCE3F1;
+    border-radius: 0 0 6px 6px;
+  }
+  .lc-col.now .lc-bar { background: var(--attention); }
+  .lc-val { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--attention-ink); visibility: hidden; white-space: nowrap; }
+  .lc-col.now .lc-val, .lc-col.worst .lc-val { visibility: visible; }
+  .lc-col.worst .lc-val { color: var(--slate); }
+  /* NOA ROUND 2026-11-22 · A11: month labels pinned to the bottom of the column
+     (one shared row below every bar), so short bars like May no longer put
+     their label up on the dashed average line. */
+  .lc-mo { margin-top: auto; padding-top: 2px; font-size: 12px; font-weight: 600; color: var(--slate); }
+  /* LP-25: the slice follows the text at the tile's normal gap; any spare
+     height (when the Debt tile next to it is taller) goes into the chart
+     card, not into a dead gap between text and slice. */
+  .t-month .ui { margin-top: 0; flex: 1; display: flex; flex-direction: column; }
+  .t-month .left-chart { flex: 1; }
+  .lc-col.now .lc-mo { color: var(--ink); font-weight: 700; }
+
+  /* Debt in three groups */
+  .d-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 14px 16px;
+    background: var(--white);
+    border-radius: 14px;
+  }
+  .d-row + .d-row { margin-top: 10px; }
+  .d-name { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; }
+  .d-name i { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+  .d-what { grid-column: 1; font-size: 13px; color: var(--slate); font-weight: 500; }
+  .d-bal { grid-row: 1; grid-column: 2; text-align: right; font-size: 15px; font-weight: 700; }
+  .d-mo { grid-column: 2; text-align: right; font-size: 13px; font-weight: 600; color: var(--slate); }
+  .d-meter { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: #EEF2F8; margin-top: 6px; overflow: hidden; }
+  .d-meter b { display: block; height: 100%; width: var(--w); background: var(--c); border-radius: 99px; transform-origin: left center; }
+  .d-note { margin: 12px 2px 0; font-size: 13px; color: var(--slate); font-weight: 500; }
+
+  /* Plan */
+  .issue {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--attention-tint);
+    color: var(--attention-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+  .issue b { color: #5C3C00; }
+  .issue .dia { flex: 0 0 10px; height: 10px; margin-top: 5px; background: var(--attention); transform: rotate(45deg); border-radius: 2px; }
+  .steps { list-style: none; margin: 0; padding: 0; position: relative; }
+  .steps::before {
+    content: ""; position: absolute; left: 15px; top: 18px; bottom: 18px;
+    border-left: 2px dashed #C9D2E6;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 0;
+  }
+  .step .n {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 800;
+    background: var(--white); color: var(--slate);
+    border: 2px solid #C9D2E6;
+  }
+  .step.now .n { background: var(--cobalt); color: var(--white); border-color: var(--cobalt); }
+  .step .st { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+  .step .ss { display: block; font-size: 13px; font-weight: 500; color: var(--slate); }
+  .step:not(.now) .st { color: #3A4563; font-weight: 600; }
+  .step .go {
+    font-size: 12px; font-weight: 700; color: var(--cobalt);
+    background: var(--cobalt-tint); padding: 4px 10px; border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  /* People */
+  .t-people .ui { background: var(--white); margin-top: 0; }
+  /* LP-11: no invented logo for a real organisation; name + tags only. */
+  .org { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .org-name { font-size: 18px; font-weight: 700; }
+  .org-tags { display: flex; gap: 6px; }
+  .org-tags span {
+    font-size: 12px; font-weight: 700; color: var(--cobalt);
+    background: var(--cobalt-tint); padding: 3px 9px; border-radius: 99px;
+  }
+  /* LP-11: a real link now (new tab), so it keeps its link affordance. */
+  .org-link {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    min-height: 48px;
+    margin-top: 16px; padding: 12px 14px;
+    border: 1.5px solid #D6DFF2; border-radius: 12px;
+    font-size: 15px; font-weight: 700; color: var(--cobalt);
+    text-decoration: none;
+    transition: background-color .15s, border-color .15s;
+  }
+  .org-link:hover { background: var(--cobalt-tint); border-color: var(--cobalt-mid); }
+  .org-link:hover .ol-text { text-decoration: underline; text-underline-offset: 4px; }
+  .band .t-people .org-link:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }   /* sits on the white card */
+
+  /* ==================================================================
+     5. HOW IT WORKS – a rising path: step 1 lowest, step 3 at the
+     surface. Echoes "come up for air"; one dashed line joins the numbers.
+     ================================================================== */
+  .how .sec-head { margin-bottom: clamp(32px, 4vw, 56px); }
+  .journey {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: none;
+  }
+  /* LP-14: left-aligned like every other section; titles share one
+     baseline. The rising idea lives only in the circles: each sits in a
+     fixed 104px lane, 40 / 20 / 0px from the top, and a dashed segment
+     joins each circle centre to the next one. Each segment is an SVG that
+     starts at its own circle centre (left: 32px) and is exactly one column
+     wide, so it ends at the next centre at any width. */
+  .step-j {
+    position: relative;
+    padding: 0 clamp(20px, 3vw, 48px) 0 0;
+  }
+  .sj-lane { position: relative; height: 104px; margin-bottom: 18px; }
+  .sj-num {
+    position: absolute;
+    left: 0;
+    top: var(--lift);
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--page);
+    border: 2px solid var(--cobalt-mid);
+    color: var(--cobalt);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    z-index: 1;
+  }
+  .step-j:nth-child(1) { --lift: 40px; --next: 20px; }
+  .step-j:nth-child(2) { --lift: 20px; --next: 0px; }
+  .step-j:nth-child(3) { --lift: 0px; }
+  .sj-seg {
+    position: absolute;
+    left: 32px; top: 0;
+    width: 100%; height: 104px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .step-j.surface .sj-num { background: var(--cobalt); border-color: var(--cobalt); color: var(--white); }
+  .step-j h3 { max-width: 16em; }
+  .step-j .body { max-width: 22em; }
+
+  /* PO REVIEW 2026-12-17: the monthly loop is no longer a boxed callout; it
+     continues step 3's paragraph, emphasised by weight only. */
+  .step-j .body .then { font-weight: 600; color: var(--ink); }
+
+  /* PO REVIEW 2026-12-17: two quiet notes right under the steps, no
+     illustration. Left: the data promise (#about-demo), folded in from the
+     deleted "Your data stays with you" section. Right: the one idea kept
+     from the deleted "No magic" section, with its two formula chips. */
+  .how-notes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin-top: 40px;
+  }
+  .how-note {
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: var(--page-alt);
+  }
+  .how-note h3 { font-size: 19px; }
+  .how-note p { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--text); text-wrap: pretty; }
+  .how-note p strong { color: var(--ink); font-weight: 700; }
+  .how-note > p:first-child { margin-top: 0; }
+  /* #about-demo (the app's "About this demo" and the nav's "Privacy") lands
+     with air above it and shows where focus went (moved from the old strip). */
+  .how-note.about { scroll-margin-top: 48px; }
+  .how-note.about:focus { outline: none; }
+  .how-note.about:focus-visible, .how-note.about.arrived { outline: 3px solid var(--cobalt); outline-offset: 4px; }   /* 6.0:1 on white */
+  .formulas { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .formulas li {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .formulas b { color: var(--ink); font-weight: 700; }
+  @media (max-width: 860px) {
+    .how-notes { grid-template-columns: 1fr; margin-top: 32px; }
+    .how-note { padding: 18px 20px; }
+  }
+
+  /* LP-06: the primary CTA repeated where intent peaks (filled cobalt on light) */
+  .how-cta { margin-top: 40px; }   /* PO REVIEW 2026-12-17: was clamp(40px, 4.4vw, 64px) */
+  .cta.on-light { background: var(--cobalt); color: var(--white); box-shadow: 0 10px 30px -14px rgba(59,95,181,.7); }
+  .cta.on-light:hover { background: #3254A8; }
+
+  /* PO REVIEW 2026-12-17: section 6 "No magic" (navy) deleted. */
+
+  /* PO REVIEW 2026-12-17: section 7 "Your data stays with you" (with its
+     bubble illustration) deleted; its promise is the #about-demo note above,
+     and the "Guidance, not financial advice" line moved to the footer. */
+
+  /* ==================================================================
+     8. CLOSING – back in the hero's world: same cobalt, same woman,
+     same bubbles. Text left, a crop of the photo right.
+     ================================================================== */
+  .closing {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--wall-edge);
+    color: var(--white);
+  }
+  .closing .wrap {
+    position: relative;
+    z-index: 2;
+    min-height: clamp(380px, 30vw, 440px);   /* PO REVIEW 2026-12-17: was clamp(440px, 38vw, 540px) */
+    display: flex;
+    align-items: center;
+  }
+  .closing-copy { position: relative; z-index: 2; max-width: 560px; padding: 60px 0; }   /* PO REVIEW 2026-12-17: 60px */
+  .closing h2 { color: var(--white); }   /* LP-05: same --h2 as every section */
+  .closing .lead { color: var(--white); margin-top: 20px; }
+  .closing .actions { margin-top: 36px; }
+  .closing a:focus-visible { outline-color: var(--white); }
+  .closing-photo {
+    position: absolute;
+    z-index: 1;
+    right: 0; bottom: 0;
+    height: 100%;
+    width: min(54%, 820px);
+    margin: 0;
+  }
+  .closing-photo .backlight { left: -30%; width: 160%; top: -40%; height: 170%; }
+  .closing-photo img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* relief photo: she spans ~52–94% of the frame, so crop further right
+       and start the right fade later, to keep her sleeve and fist whole */
+    object-position: 92% 0;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 34%, #000 95%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 15%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 34%, #000 95%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 15%);
+    mask-composite: intersect;
+  }
+  .closing-bubbles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .closing-bubbles .riser { bottom: var(--rest); }
+  /* Layer sits inside .wrap, so positions track the copy column:
+     two in the left gutter, two just past the copy, over the photo's faded edge. */
+  /* LP-24: one cluster just past the copy, rising over the photo's faded
+     edge towards her (the focal point); the edge specks are gone. */
+  .cb3 { left: calc(var(--gutter) + 610px); --rest: 20%; --d: 17s; --delay: -6s;  }
+  .cb4 { left: calc(var(--gutter) + 640px); --rest: 46%; --d: 21s; --delay: -14s; }
+  @media (prefers-reduced-motion: no-preference) {
+    .closing-bubbles .riser {
+      bottom: -60px;
+      opacity: 0;
+      animation: riseClose var(--d) linear var(--delay) infinite;
+    }
+  }
+  @keyframes riseClose {
+    0%   { transform: translateY(0); opacity: 0; }
+    12%  { opacity: 1; }
+    82%  { opacity: 1; }
+    100% { transform: translateY(-720px); opacity: 0; }
+  }
+
+  /* ==================================================================
+     9. FOOTER – navy, compact
+     ================================================================== */
+  .footer {
+    background: var(--ink);
+    color: #C9D2EC;                      /* 11.7:1 on navy */
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .footer .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 28px 64px;
+    padding-top: 40px;
+    padding-bottom: 24px;
+  }
+  .footer .logo { color: var(--white); }
+  .footer p { margin: 0; }
+  .footer .case p + p { margin-top: 4px; }
+  .footer .case strong { color: var(--white); font-weight: 600; }
+  .footer .text-link { margin-top: 6px; font-size: 15px; }
+  /* SCORECARD ROUND 2026-12-01: A3 interim – heading + quiet "coming soon" (plain text, not a link) */
+  .footer .case { scroll-margin-top: 24px; }
+  .footer .case-h {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.4;
+    color: var(--white);
+  }
+  .footer .case p.case-soon {
+    margin-top: 10px;
+    font-size: 14px;
+    font-style: italic;
+    color: #A9B4D6;                      /* 8.6:1 on navy, same as the legal line */
+  }
+  .footer a:focus-visible { outline-color: var(--white); }
+  /* PO REVIEW 2026-12-17: the "Guidance, not financial advice" line moved here
+     from the deleted Trust section. */
+  .footer .advice { margin-top: 14px; max-width: 30em; font-size: 14px; line-height: 1.55; color: #C9D2EC; }   /* 11.7:1 on navy */
+  .footer .advice strong { color: var(--white); font-weight: 600; }
+  .footer .legal {
+    grid-column: 1 / -1;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.14);
+    font-size: 14px;
+    color: #A9B4D6;                      /* 8.6:1 on navy */
+  }
+
+  /* ---------- Responsive for sections 5–9 ---------- */
+  @media (max-width: 1100px) {
+    /* PO REVIEW 2026-12-17: .rules-body / .trust-grid rules removed with their sections */
+    .closing-photo { width: 50%; }
+  }
+  @media (max-width: 860px) {
+    /* Journey becomes a vertical path on the left */
+    .journey { grid-template-columns: 1fr; gap: 28px; padding-left: 0; }
+    /* vertical path: a dashed segment from each circle down to the next
+       (stops at step 3, so it doesn't run past the loop line) */
+    .step-j:not(:last-child)::before {
+      content: ""; position: absolute; left: 31px; top: 64px; bottom: -28px;
+      border-left: 2px dashed var(--cobalt-mid);
+    }
+    .step-j { padding: 0 0 0 84px; min-height: 64px; }
+    .sj-lane { position: static; height: 0; margin: 0; }
+    .sj-num { top: 0; }
+    .sj-seg { display: none; }
+    .cta.on-light { width: 100%; justify-content: center; }
+
+    .closing { display: flex; flex-direction: column; }
+    .closing-photo { order: 2; }               /* text first, photo below, as in the hero */
+    .closing .wrap { display: block; min-height: 0; width: 100%; }
+    .closing-copy { padding: 44px 0 8px; }   /* PO REVIEW 2026-12-17: was 64px */
+    .closing-photo { position: relative; width: 100%; height: auto; }
+    .closing-photo .backlight { display: none; }
+    .closing-photo img {
+      height: auto;
+      aspect-ratio: 880 / 1116;
+      max-height: 440px;
+      object-position: 90% 0;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
+    }
+    .closing { background: radial-gradient(ellipse 80% 70% at 60% 70%, var(--cobalt-light) 0%, var(--cobalt) 50%, var(--cobalt-deep) 100%); }
+    .cb3, .cb4 { display: none; }
+
+    .footer .wrap { grid-template-columns: 1fr; padding-top: 40px; }
+  }
+
+  /* ---------- Scroll reveal (rise 12px + fade, fast) ----------
+     Content is visible by default. JS opts in to the hidden state only
+     when IntersectionObserver exists and motion is allowed; a timer
+     reveals everything after 2.5s no matter what. */
+  .js-reveal .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .5s ease-out, transform .5s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .js-reveal .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) {
+    .fam-grid { grid-template-columns: 1fr 1fr; }
+    .fam-card:last-child { grid-column: 1 / -1; }
+    .t-month, .t-debt, .t-plan, .t-people { grid-column: span 12; }
+  }
+  @media (max-width: 860px) {
+    .fam-grid { grid-template-columns: 1fr; margin-top: 36px; gap: 16px; }
+    .fam-card:last-child { grid-column: auto; }
+    .fam-card { padding: 20px 20px 26px; }
+    .bento { gap: 16px; margin-top: 36px; }
+    .tile { border-radius: 22px; gap: 22px; }
+    .fam-close { margin-top: 32px; }
+    .sec-head { grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    /* PO REVIEW 2026-12-17: .fiction phone rules removed with the strip */
+    /* LP-15: only one card keeps a visual on phones (card 2, compact) */
+    .fam-card:nth-child(1) .fam-visual, .fam-card:nth-child(3) .fam-visual { display: none; }
+    .fam-card:nth-child(2) .fam-visual { height: auto; }
+    .inst.full { display: none; }
+    .inst.compact { display: flex; position: static; }
+  }
+  @media (max-width: 420px) {
+    .m-kpis { grid-template-columns: 1fr 1fr; }
+    .m-kpi.short { grid-column: 1 / -1; }
+    .lc { gap: 6px; }
+    .lc-col.worst .lc-val { visibility: hidden; }   /* two labels would collide; Aug stays on hover */
+    /* NOA ROUND 2026-11-22 · A11: at ~31px a column is narrower than "−₪2,100".
+       September's value moves into the free row under the plot (where Aug's
+       hidden value would sit), right-aligned to the chart edge, so it reads
+       leftwards into empty space instead of being cut at the right or
+       running into Aug's bar. */
+    .left-chart { padding-left: 12px; padding-right: 12px; }
+    .lc-col.now .lc-val { position: absolute; right: 0; top: calc(var(--lc-h) + 4px); margin: 0; }
+    .qmark { font-size: 110px; }
+    .choice { right: 22%; }
+    .step { grid-template-columns: 32px 1fr; }
+    .step .go { grid-column: 2; justify-self: start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HERO (exact copy of hero-v4) ================= -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+
+  <div class="bubbles-far" aria-hidden="true">
+    <span class="riser fl1"><i class="bubble" style="--s:26px; --sw:5.5s"></i></span>
+    <span class="riser fl2">
+      <i class="bubble" style="--s:10px; --sw:4.2s"></i>
+      <i class="bubble" style="--s:6px; --x:14px; --y:18px; --sw:3.5s"></i>
+    </span>
+    <span class="riser fr1"><i class="bubble" style="--s:34px; --sw:6s"></i></span>
+    <span class="riser fr2">
+      <i class="bubble" style="--s:12px; --sw:4.5s"></i>
+      <i class="bubble" style="--s:7px; --x:16px; --y:20px; --sw:3.8s"></i>
+    </span>
+    <span class="riser fr3"><i class="bubble" style="--s:16px; --sw:5s"></i></span>
+  </div>
+
+  <div class="inner">
+    <header class="nav">
+      <a class="logo" href="#top" aria-label="Breathing Room, home">
+        <span class="logo-mark" aria-hidden="true"></span>
+        Breathing Room
+      </a>
+      <!-- LP-07/LP-08: text links only, one label "Case study" (kept on mobile).
+           Case study has no real URL yet: #case-study (footer block) until the PO supplies it. -->
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#about-demo">Privacy</a><!-- PO REVIEW 2026-12-17: the Privacy section is gone; points to the data note in How it works --></li>
+          <li class="keep-sm"><a href="#case-study">Case study</a></li>
+          <li><a href="sign-up.html">Walk through the setup</a><!-- PO REVIEW 2026-12-17: S3 (was "Try the setup") --></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="hero-body">
+      <div class="copy">
+        <!-- PO REVIEW 2026-12-17: two lines on desktop, same size; line 1 kept whole -->
+        <h1 id="hero-title"><span class="nw">Stop holding your breath</span> at the bank app.</h1>
+        <!-- PO REVIEW 2026-12-17: new sub-headline (PO wording) -->
+        <p class="sub">See your income, spending and debt in one calm view, and get a plan built from your own numbers.</p>
+        <div class="actions">
+          <a class="cta" href="overview.html">
+            Explore the demo<!-- PO REVIEW 2026-12-17: S3 -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <!-- ux block 2: secondary CTA as a text link, so the CTA stays the only button -->
+          <a class="text-link" href="sign-up.html">Walk through the setup</a><!-- PO REVIEW 2026-12-17: S3 -->
+        </div>
+
+        <!-- PO REVIEW 2026-12-17: richer, more colourful slice of the real Overview
+             (September). Replaces the desktop peek (.dash) and the phone strip.
+             Numbers from mock-data.json: in 25,192 · out 27,292 · short 2,100;
+             left each month Apr–Sep −600 · −300 · −1,000 · −1,500 · −3,500 · −2,100,
+             average −1,500; pay going to debt 37.8% of average take-home pay. -->
+        <div class="hs" aria-hidden="true">
+          <div class="hs-bar"><span class="dots"><i></i><i></i><i></i></span><span>Overview <span class="muted">· September</span></span></div>
+          <div class="hs-body">
+            <div class="m-kpis">
+              <div class="m-kpi in"><span class="l"><i></i>Money in</span><span class="v">₪25,192</span></div>
+              <div class="m-kpi"><span class="l"><i class="o"></i>Money out</span><span class="v">₪27,292</span></div>
+              <div class="m-kpi short"><span class="l"><i class="a"></i>Short by</span><span class="v">₪2,100</span></div>
+            </div>
+            <div class="hs-low">
+              <div class="left-chart">
+                <span class="cap"><span>Left each month, Apr–Sep</span><span class="avg-key" style="white-space: nowrap"><i></i>Average monthly gap −₪1,500</span></span>
+                <div class="lc">
+                  <span class="lc-avg"></span>
+                  <div class="lc-col" style="--v:600; --n:0"><span class="lc-bar"></span><span class="lc-val">−₪600</span><span class="lc-mo">Apr</span></div>
+                  <div class="lc-col" style="--v:300; --n:1"><span class="lc-bar"></span><span class="lc-val">−₪300</span><span class="lc-mo">May</span></div>
+                  <div class="lc-col" style="--v:1000; --n:2"><span class="lc-bar"></span><span class="lc-val">−₪1,000</span><span class="lc-mo">Jun</span></div>
+                  <div class="lc-col" style="--v:1500; --n:3"><span class="lc-bar"></span><span class="lc-val">−₪1,500</span><span class="lc-mo">Jul</span></div>
+                  <div class="lc-col worst" style="--v:3500; --n:4"><span class="lc-bar"></span><span class="lc-val">−₪3,500</span><span class="lc-mo">Aug</span></div>
+                  <div class="lc-col now" style="--v:2100; --n:5"><span class="lc-bar"></span><span class="lc-val">−₪2,100</span><span class="lc-mo">Sep</span></div>
+                </div>
+              </div>
+              <div class="hs-ratio">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,.25)" stroke-width="8"/>
+                  <circle class="hs-arc" cx="32" cy="32" r="26" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="61.8 163.4"/>
+                </svg>
+                <span class="rv">37.8%</span>
+                <span class="rl">Pay going to debt</span>
+                <span class="rb">of average take-home pay</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figure class="stage">
+      <div class="backlight" aria-hidden="true"></div>
+
+      <img src="assets/hero-woman.jpg" width="2000" height="1116"
+           alt="A woman pinches her nose and puffs her cheeks, as if about to jump into a pool, while staring at her phone.">
+
+      <!-- PO REVIEW 2026-12-17: .glow (light behind the old peek) removed -->
+
+      <span class="riser near n1" aria-hidden="true"><i class="bubble" style="--s:40px; --sw:6.5s"></i></span>
+      <span class="riser near n2" aria-hidden="true">
+        <i class="bubble" style="--s:14px; --sw:4.2s"></i>
+        <i class="bubble" style="--s:7px; --x:18px; --y:22px; --sw:3.6s"></i>
+      </span>
+      <span class="riser near n3" aria-hidden="true"><i class="bubble" style="--s:18px; --sw:5s"></i></span>
+      <span class="riser near n4" aria-hidden="true">
+        <i class="bubble" style="--s:22px; --sw:5.6s"></i>
+        <i class="bubble" style="--s:9px; --x:4px; --y:34px; --sw:3.9s"></i>
+        <i class="bubble" style="--s:12px; --x:16px; --y:52px; --sw:4.6s"></i>
+      </span>
+      <span class="riser near n5" aria-hidden="true"><i class="bubble" style="--s:8px; --sw:3.5s"></i></span>
+      <span class="riser near n6" aria-hidden="true">
+        <i class="bubble" style="--s:28px; --sw:6s"></i>
+        <i class="bubble" style="--s:6px; --x:32px; --y:30px; --sw:3.4s"></i>
+      </span>
+      <span class="riser near n7" aria-hidden="true">
+        <i class="bubble" style="--s:13px; --sw:4.8s"></i>
+        <i class="bubble" style="--s:6px; --x:-2px; --y:24px; --sw:3.2s"></i>
+      </span>
+
+      <span class="riser m1" aria-hidden="true">
+        <i class="bubble" style="--s:16px; --sw:4.5s"></i>
+        <i class="bubble" style="--s:7px; --x:20px; --y:24px; --sw:3.6s"></i>
+      </span>
+      <span class="riser m2" aria-hidden="true"><i class="bubble" style="--s:11px; --sw:5s"></i></span>
+
+      <!-- PO REVIEW 2026-12-17: the absolute product peek (.dash) moved out of the
+           photo stage; the new slice (.hs) sits in the copy column under the CTAs. -->
+    </figure>
+  </div>
+</section>
+
+<!-- ================= B. Sound familiar? ================= -->
+<section class="light section fam" aria-labelledby="fam-title">
+  <div class="wrap">
+    <!-- PO REVIEW 2026-12-17: the "Noa & Daniel are made up…" strip is deleted;
+         #about-demo moved to the data note in How it works.
+         Header stacked: the lead sits directly under the H2, left-aligned with it. -->
+    <header class="sec-head stacked reveal">
+      <div>
+        <h2 id="fam-title">Short again this month?</h2>
+      </div>
+      <p class="lead">You're not reckless. You just can't see it all in one place. And that's really common.</p>
+    </header>
+
+    <div class="fam-grid">
+      <!-- 1. Money everywhere: five institutions, no total -->
+      <article class="fam-card reveal" style="--i:0">
+        <!-- TODO: placeholder; restyle to match the final approved dashboard components (PO disliked current component style) -->
+        <div class="fam-visual" aria-hidden="true">
+          <div class="acct a1"><span class="mark">HB</span><span><span class="who">Harbor Bank · money in</span><span class="amt">₪25,192</span></span></div>
+          <div class="acct a2"><span class="mark">SB</span><span><span class="who">Summit Bank · mortgage</span><span class="amt">₪6,291 / mo</span></span></div>
+          <div class="acct a3"><span class="mark">C1</span><span><span class="who">Card One ··4821 · revolving</span><span class="amt">₪7,200</span></span></div>
+          <div class="acct a4"><span class="mark">LA</span><span><span class="who">Lighthouse Auto · car loan</span><span class="amt">₪1,354 / mo</span></span></div>
+          <span class="sum-q">Total = ?</span>
+        </div>
+        <h3>The money is everywhere</h3>
+        <p class="body">Salary in one bank, the mortgage in another, card credit, a car loan on top. Nobody adds it all up.</p>
+      </article>
+
+      <!-- 2. Small payments that add up. LP-03: all 3 interest-free installments
+           (= the Debt tile's ₪1,240), the laptop and today's overdraft interest (₪167). -->
+      <article class="fam-card reveal" style="--i:1">
+        <!-- TODO: placeholder; restyle to match the final approved dashboard components (PO disliked current component style) -->
+        <div class="fam-visual" aria-hidden="true">
+          <div class="inst full">
+            <div class="inst-row" style="--c:#9DB3E6"><i class="sw"></i><span class="nm">Fridge &amp; washer<small>9 of 12</small></span><span class="v">₪300</span></div>
+            <div class="inst-row" style="--c:#6F86C6"><i class="sw"></i><span class="nm">Car insurance<small>6 of 12</small></span><span class="v">₪340</span></div>
+            <div class="inst-row" style="--c:#3B5FB5"><i class="sw"></i><span class="nm">Galilee hotel<small>1 of 6</small></span><span class="v">₪600</span></div>
+            <div class="inst-row" style="--c:#2D3A66"><i class="sw"></i><span class="nm">Laptop<small>with interest</small></span><span class="v">₪350</span></div>
+            <div class="inst-row" style="--c:#0B1230"><i class="sw"></i><span class="nm">Overdraft interest</span><span class="v">₪167</span></div>
+            <div class="stack">
+              <i style="--c:#9DB3E6; --w:300"></i><i style="--c:#6F86C6; --w:340"></i><i style="--c:#3B5FB5; --w:600"></i><i style="--c:#2D3A66; --w:350"></i><i style="--c:#0B1230; --w:167"></i>
+            </div>
+            <div class="inst-total"><span>Together, every month</span><b class="num">₪1,757</b></div>
+          </div>
+          <!-- phones: content's compact version, same total -->
+          <div class="inst compact">
+            <div class="inst-row" style="--c:#9DB3E6"><i class="sw"></i><span class="nm">Interest-free installments (3)</span><span class="v">₪1,240</span></div>
+            <div class="inst-row" style="--c:#2D3A66"><i class="sw"></i><span class="nm">Laptop, with interest</span><span class="v">₪350</span></div>
+            <div class="inst-row" style="--c:#0B1230"><i class="sw"></i><span class="nm">Overdraft interest</span><span class="v">₪167</span></div>
+            <div class="stack" style="margin-top: 12px">
+              <i style="--c:#9DB3E6; --w:1240"></i><i style="--c:#2D3A66; --w:350"></i><i style="--c:#0B1230; --w:167"></i>
+            </div>
+            <div class="inst-total"><span>Together, every month</span><b class="num">₪1,757</b></div>
+          </div>
+        </div>
+        <h3>Small payments add up</h3>
+        <!-- SCORECARD ROUND 2026-12-01: A28, "installments" never alone -->
+        <p class="body">Interest-free installments and an overdraft that never quite clears don't look scary on their own. Together, they shape every month.</p>
+      </article>
+
+      <!-- 3. What first? -->
+      <article class="fam-card reveal" style="--i:2">
+        <!-- TODO: placeholder; restyle to match the final approved dashboard components (PO disliked current component style) -->
+        <div class="fam-visual" aria-hidden="true">
+          <div class="choice c1"><span class="radio"></span><span><span class="ct">The overdraft first?</span><span class="cs">₪16,000 · 12.5%</span></span></div>
+          <div class="choice c2"><span class="radio"></span><span><span class="ct">The card's revolving credit?</span><span class="cs">₪7,200 · 14.5%</span></span></div>
+          <div class="choice c3"><span class="radio"></span><span><span class="ct">A new loan to cover it all?</span></span></div>
+          <span class="qmark">?</span>
+        </div>
+        <h3>What comes first</h3>
+        <p class="body">Even when you know something's off, it's hard to know which debt to tackle, or whether a new loan would help or hurt.</p>
+      </article>
+    </div>
+    <!-- LP-16: closing line cut -->
+  </div>
+</section>
+
+<!-- ================= C. What you get ================= -->
+<section class="band section" aria-labelledby="get-title">
+  <div class="band-bubbles" aria-hidden="true">
+    <span class="riser bb5">
+      <i class="bubble" style="--s:14px; --sw:4.4s"></i>
+      <i class="bubble" style="--s:7px; --x:-8px; --y:22px; --sw:3.6s"></i>
+    </span>
+    <span class="riser bb6">
+      <i class="bubble" style="--s:10px; --sw:5s"></i>
+      <i class="bubble" style="--s:5px; --x:6px; --y:18px; --sw:3.4s"></i>
+    </span>
+  </div>
+
+  <div class="wrap">
+    <!-- PO REVIEW 2026-12-17: stacked header so the H2 runs on one line at the
+         same size; lead + link share one row under it. No names in the lead. -->
+    <header class="sec-head stacked reveal">
+      <div>
+        <p class="eyebrow">What you get</p>
+        <h2 id="get-title">Everything in one picture. And a plan.</h2>
+      </div>
+      <div class="head-aside">
+        <p class="lead">Here's how it looks in the demo.</p>
+        <a class="text-link" href="overview.html">Explore the demo <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+
+    <div class="bento">
+      <!-- 1. Month at a glance -->
+      <article class="tile t-month reveal" style="--i:0">
+        <div class="tile-text">
+          <h3>Your whole month at a glance</h3>
+          <p class="body">What came in, what went out, and what's left (or missing). Every month, side by side.</p>
+        </div>
+        <!-- TODO: placeholder; restyle to match the final approved dashboard components (PO disliked current component style) -->
+        <div class="ui" aria-hidden="true">
+          <div class="ui-head">September <span>Noa &amp; Daniel</span></div>
+          <div class="m-kpis">
+            <div class="m-kpi"><span class="l"><i></i>Money in</span><span class="v">₪25,192</span></div>
+            <div class="m-kpi"><span class="l"><i class="o"></i>Money out</span><span class="v">₪27,292</span></div>
+            <div class="m-kpi short"><span class="l"><i class="a"></i>Short by</span><span class="v">₪2,100</span></div>
+          </div>
+          <!-- LP-21 role: the hero peek shows the in/out trend (Overview); this tile shows
+               the gap itself, month by month, with the Apr–Sep average that the plan uses.
+               ₪2,100 = September · ₪1,500 = average (−9,000 / 6). -->
+          <div class="left-chart">
+            <span class="cap"><span>Left each month, Apr–Sep</span><span class="avg-key" style="white-space: nowrap"><i></i>Average monthly gap −₪1,500</span><!-- SCORECARD ROUND 2026-12-01: A28 one name for the −₪1,500 --></span>
+            <div class="lc">
+              <span class="lc-avg"></span>
+              <div class="lc-col" style="--v:600" title="Apr: −₪600"><span class="lc-bar"></span><span class="lc-val">−₪600</span><span class="lc-mo">Apr</span></div>
+              <div class="lc-col" style="--v:300" title="May: −₪300"><span class="lc-bar"></span><span class="lc-val">−₪300</span><span class="lc-mo">May</span></div>
+              <div class="lc-col" style="--v:1000" title="Jun: −₪1,000"><span class="lc-bar"></span><span class="lc-val">−₪1,000</span><span class="lc-mo">Jun</span></div>
+              <div class="lc-col" style="--v:1500" title="Jul: −₪1,500"><span class="lc-bar"></span><span class="lc-val">−₪1,500</span><span class="lc-mo">Jul</span></div>
+              <div class="lc-col worst" style="--v:3500" title="Aug: −₪3,500"><span class="lc-bar"></span><span class="lc-val">−₪3,500</span><span class="lc-mo">Aug</span></div>
+              <div class="lc-col now" style="--v:2100" title="Sep: −₪2,100"><span class="lc-bar"></span><span class="lc-val">−₪2,100</span><span class="lc-mo">Sep</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Debt in three groups -->
+      <article class="tile t-debt reveal" style="--i:1">
+        <div class="tile-text">
+          <h3>Debt, without the panic</h3>
+          <p class="body">Your debt in three clear groups: short-term debt, interest-free installments, and your home. No scary single number.</p>
+        </div>
+        <!-- TODO: placeholder; restyle to match the final approved dashboard components (PO disliked current component style) -->
+        <div class="ui" aria-hidden="true">
+          <!-- DB-02: the app's one order everywhere: Short-term · Committed · Home -->
+          <div class="d-row" style="--c:#0B1230; --w:42%">
+            <span class="d-name"><i></i>Short-term debt</span>
+            <span class="d-bal">₪75,069</span>
+            <span class="d-what">Overdraft, card credit, loans</span>
+            <span class="d-mo">₪2,673 / mo</span>
+            <span class="d-meter"><b></b></span>
+          </div>
+          <div class="d-row" style="--c:#9DB3E6; --w:20%">
+            <span class="d-name"><i></i>Interest-free installments</span>
+            <span class="d-bal">₪5,940 left</span>
+            <span class="d-what">3 interest-free</span>
+            <span class="d-mo">₪1,240 / mo</span>
+            <span class="d-meter"><b></b></span>
+          </div>
+          <div class="d-row" style="--c:#3B5FB5; --w:100%">
+            <span class="d-name"><i></i>Home (mortgage)</span>
+            <span class="d-bal">₪1,060,000</span>
+            <span class="d-what">3 tracks</span>
+            <span class="d-mo">₪6,291 / mo</span>
+            <span class="d-meter"><b></b></span>
+          </div>
+          <p class="d-note">Bars show the monthly payment, not the balance.</p>
+        </div>
+      </article>
+
+      <!-- 3. Plan -->
+      <article class="tile t-plan reveal" style="--i:0">
+        <div class="tile-text">
+          <h3>A plan you can actually start</h3>
+          <p class="body">The main issue in one sentence, your options side by side, and 3 to 5 steps in order. Step 1 comes first: close the monthly gap.</p>
+        </div>
+        <!-- TODO: placeholder; restyle to match the final approved dashboard components (PO disliked current component style) -->
+        <div class="ui" aria-hidden="true">
+          <div class="issue"><span class="dia"></span><span><b>Main issue:</b> short-term, expensive debt is taking ₪2,673 a month.</span></div>
+          <ol class="steps">
+            <li class="step now"><span class="n">1</span><span class="st">Close the average ₪1,500 monthly gap</span><span class="go">Start here</span></li>
+            <li class="step"><span class="n">2</span><span class="st">Pay down short-term debt<span class="ss">₪3,173 a month: today's ₪2,673 plus ₪500 extra</span></span></li>
+            <li class="step"><span class="n">3</span><span class="st">Ask your bank about the overdraft</span></li>
+          </ol>
+        </div>
+      </article>
+
+      <!-- 4. People -->
+      <article class="tile t-people reveal" style="--i:1">
+        <div class="tile-text">
+          <h3>People, when it's too much</h3>
+          <p class="body">When your numbers need more than an app, we point you to free help from nonprofits like Paamonim.</p>
+        </div>
+        <!-- placeholder line, for content to confirm -->
+        <p class="quote">You don't have to figure this out alone.</p>
+        <!-- TODO: placeholder; restyle to match the final approved dashboard components (PO disliked current component style) -->
+        <!-- LP-11: a real link (new tab). No invented logo for a real organisation.
+             Accessible name keeps the visible words first (WCAG 2.5.3), then content's name. -->
+        <div class="ui">
+          <div class="org">
+            <span class="org-name">Paamonim</span>
+            <span class="org-tags" aria-hidden="true"><span>Free</span><span>Nonprofit</span></span>
+          </div>
+          <a class="org-link" href="https://www.paamonim.org/" target="_blank" rel="noopener"
+             aria-label="Talk to someone, for free: Paamonim homepage (opens in a new tab)"><span class="ol-text">Talk to someone, for free</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. How it works (light) ================= -->
+<section class="light section how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <!-- LP-13: h2 only, no lead -->
+    <header class="sec-head reveal">
+      <div>
+        <h2 id="how-title">How it works</h2>
+      </div>
+    </header>
+
+    <!-- LP-14: one title baseline; the rise is in the circles only (64px).
+         Each dashed segment runs from this circle's centre to the next one's. -->
+    <ol class="journey">
+      <li class="step-j reveal" style="--i:0">
+        <div class="sj-lane" aria-hidden="true">
+          <svg class="sj-seg"><line x1="0" y1="72" x2="100%" y2="52" stroke="#9DB3E6" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round"/></svg>
+          <span class="sj-num">1</span>
+        </div>
+        <h3>Add your numbers</h3>
+        <p class="body">Income, fixed expenses, loans and mortgage. It takes a few minutes, and you can change anything later.</p>
+      </li>
+      <li class="step-j reveal" style="--i:1">
+        <div class="sj-lane" aria-hidden="true">
+          <svg class="sj-seg"><line x1="0" y1="52" x2="100%" y2="32" stroke="#9DB3E6" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round"/></svg>
+          <span class="sj-num">2</span>
+        </div>
+        <h3>Upload a card statement</h3>
+        <p class="body">We sort the transactions automatically, and you check the few we weren't sure about. In this demo, we load a sample statement.</p>
+      </li>
+      <li class="step-j surface reveal" style="--i:2">
+        <div class="sj-lane" aria-hidden="true">
+          <span class="sj-num">3</span>
+        </div>
+        <h3>Get your picture and your plan</h3>
+        <!-- PO REVIEW 2026-12-17: the monthly loop continues this paragraph (no box), weight 600 -->
+        <p class="body">See your month clearly, find the main issue, and get your first steps. <span class="then">Then, each month: add the new statement and watch your picture update.</span></p>
+      </li>
+    </ol>
+
+    <!-- PO REVIEW 2026-12-17: two compact notes under the steps (no illustration).
+         #about-demo is the target of the app's "About this demo" and the nav's
+         "Privacy". Not a .reveal, so it's visible on arrival; focused by the script below. -->
+    <div class="how-notes">
+      <div class="how-note about" id="about-demo" tabindex="-1">
+        <h3>Your data stays with you</h3>
+        <p>Nothing leaves your browser, and it all clears when you close the tab.<br>Noa &amp; Daniel and their numbers are made up.</p>
+      </div>
+      <div class="how-note">
+        <!-- the one idea kept from the deleted "No magic" section -->
+        <p><strong>No magic:</strong> every number comes from your inputs and open rules.</p>
+        <ul class="formulas" aria-label="Examples of the fixed rules">
+          <li><b>Left</b> = Money in − Money out</li>
+          <li><b>Pay going to debt</b> = Debt payments ÷ Average take-home pay</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- LP-06: primary CTA repeated after How it works (flows.md A1) -->
+    <div class="how-cta reveal">
+      <a class="cta on-light" href="overview.html">
+        Explore the demo<!-- PO REVIEW 2026-12-17: S3 -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PO REVIEW 2026-12-17: sections 6 "No magic" and 7 "Your data stays with you"
+     deleted. Their key ideas live in the How it works notes (#about-demo);
+     the "Guidance, not financial advice" line moved to the footer. -->
+
+<!-- ================= 8. Closing CTA (cobalt, the hero's world) ================= -->
+<section class="closing" aria-labelledby="close-title">
+  <figure class="closing-photo">
+    <div class="backlight" aria-hidden="true"></div>
+    <img src="assets/closing-woman-relief.jpg" width="2000" height="1116" loading="lazy"
+         alt="The same woman, now smiling with relief at her phone, one hand in a small fist of 'yes'.">
+
+  </figure>
+  <div class="wrap">
+    <div class="closing-bubbles" aria-hidden="true">
+      <span class="riser cb3">
+        <i class="bubble" style="--s:22px; --sw:6s"></i>
+        <i class="bubble" style="--s:8px; --x:26px; --y:30px; --sw:3.8s"></i>
+      </span>
+      <span class="riser cb4">
+        <i class="bubble" style="--s:12px; --sw:4.4s"></i>
+        <i class="bubble" style="--s:6px; --x:-12px; --y:20px; --sw:3.6s"></i>
+      </span>
+    </div>
+    <div class="closing-copy reveal">
+      <h2 id="close-title">Breathe out. Meet Noa &amp; Daniel.</h2>
+      <p class="lead">Their month, the main issue, and a plan worked out from their numbers.</p>
+      <div class="actions">
+        <a class="cta" href="overview.html">
+          Explore the demo<!-- PO REVIEW 2026-12-17: S3 -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a class="text-link" href="sign-up.html">Walk through the setup</a><!-- PO REVIEW 2026-12-17: S3 -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9. Footer (navy) ================= -->
+<footer class="footer">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#top" aria-label="Breathing Room, home">
+        <span class="logo-mark" aria-hidden="true"></span>
+        Breathing Room
+      </a>
+      <!-- PO REVIEW 2026-12-17: disclaimer moved here from the deleted Trust section (replaces CS-06) -->
+      <p class="advice"><strong>Guidance, not financial advice.</strong> We're not licensed advisors, and we don't recommend, sell or arrange any financial product.</p>
+    </div>
+    <!-- SCORECARD ROUND 2026-12-01: A3 interim (D22). The block gets a small heading;
+         the self-pointing "Case study →" link becomes quiet plain text (no link styling,
+         no arrow, not focusable) until stage 4 supplies the real URL. -->
+    <section class="case" id="case-study" aria-labelledby="case-title">
+      <h2 class="case-h" id="case-title">Case study</h2>
+      <p><strong>Breathing Room was designed and built by a team of AI agents, directed by Kobi, a UX lead.</strong></p>
+      <p>The plan itself doesn't use AI. It runs on fixed rules.</p>
+      <p class="case-soon">Full case study coming soon.</p>
+    </section>
+    <p class="legal">© 2026 Kobi. A portfolio project.</p>
+  </div>
+</footer>
+
+<script>
+  /* Scroll reveal with failsafes: nothing is hidden unless JS, IO and
+     motion are all available, and everything is shown after 2.5s anyway. */
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    document.documentElement.classList.add('js-reveal');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+    els.forEach(function (el) { io.observe(el); });
+    setTimeout(function () { els.forEach(function (el) { el.classList.add('in'); }); }, 2500);
+  })();
+
+  /* SCORECARD ROUND 2026-12-01: arriving from the app's "About this demo"
+     (#about-demo) moves focus to the data note in How it works
+     (PO REVIEW 2026-12-17: was the strip under the hero) and marks it
+     until focus leaves, so the demo facts are what the user reads first. */
+  (function () {
+    function arrive() {
+      if (location.hash !== '#about-demo') return;
+      var el = document.getElementById('about-demo');
+      if (!el) return;
+      el.classList.add('arrived');
+      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+      el.scrollIntoView({ block: 'start' });
+      el.addEventListener('blur', function off() {
+        el.classList.remove('arrived');
+        el.removeEventListener('blur', off);
+      });
+    }
+    if (document.readyState === 'complete') arrive();
+    else window.addEventListener('load', arrive);
+    window.addEventListener('hashchange', arrive);
+  })();
+</script>
+
+</body>
+</html>

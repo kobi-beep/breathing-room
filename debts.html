@@ -1,0 +1,1718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debts – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel sign only (U+20AA), after Figtree in --font -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  /* Motion is opt-in: only when JS runs and the user hasn't asked for
+     reduced motion. Without this class everything renders in its final state. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+  }
+</script>
+<style>
+/* =====================================================================
+   TOKENS – identical to overview.html / design-system.html
+   ===================================================================== */
+:root {
+  --background:        #F6F8FB;
+  --card:              #FFFFFF;
+  --border:            #E4E9F2;
+  --border-strong:     #CED7E6;
+  --muted:             #F1F5FB;
+
+  --foreground:        #0B1230;
+  --text:              #2B3550;
+  --muted-foreground:  #5B6785;
+  --disabled-foreground:#8792AB;
+
+  --primary:           #0064E0;
+  --primary-hover:     #0457CB;
+  --primary-deep:      #0049B0;
+  --primary-foreground:#FFFFFF;
+  --primary-tint:      #EBF3FE;
+  --primary-tint-2:    #D4E5FC;
+  --primary-mid:       #8DB8F2;
+  --ring:              #1876F2;
+
+  --attention:         #F2A918;
+  --attention-soft:    #F7D58A;
+  --attention-ink:     #8A5A00;
+  --attention-tint:    #FDF1D6;
+
+  --critical-ink:      #B0122E;
+  --critical-tint:     #FDE8EC;
+
+  --chart-in:          var(--primary);
+  --chart-out:         #1E2A55;
+  --chart-grid:        #EBEFF6;
+  --chart-limit:       #5B6785;
+  --scale-off:         #E4E9F2;   /* inactive scale segment (amber diet) */
+
+  --font: "Figtree", "Heebo", system-ui, sans-serif;   /* Heebo = ₪ only (FX-04) */
+  --text-xs: 13px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px;
+  --text-xl: 20px; --text-2xl: 28px; --text-kpi: 40px;
+
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-control: 12px;
+  --radius-pill: 100px;
+  --shadow-card: 0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop: 0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  --sidebar-w: 248px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+.nw { white-space: nowrap; }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 10px; }
+main:focus { outline: none; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 95;
+  background: var(--foreground); color: #fff; padding: 12px 18px;
+  border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+/* =====================================================================
+   SHELL – same as overview.html
+   ===================================================================== */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: var(--s-6);
+  padding: var(--s-6) var(--s-4);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 var(--s-3);
+  color: var(--foreground); text-decoration: none;
+  font-weight: 700; font-size: 18px; letter-spacing: -0.01em;
+}
+.logo-mark { position: relative; flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary); }
+.logo-mark::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); top: 3px; right: 3px; }
+.nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px;
+  color: var(--text); text-decoration: none;
+  font-size: 15px; font-weight: 600;
+  transition: background-color .15s;
+}
+.nav a svg { flex: 0 0 22px; color: var(--muted-foreground); }
+.nav a:hover { background: var(--muted); }
+.nav a[aria-current="page"], .nav a[aria-current="true"] { background: var(--primary-tint); color: var(--primary-deep); }
+.nav a[aria-current="page"] svg, .nav a[aria-current="true"] svg { color: var(--primary); }
+.rail-action { padding: 0 var(--s-1); }
+.rail-action .btn { width: 100%; }
+.signed {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 var(--s-3);
+  font-size: 13px; font-weight: 600; color: var(--muted-foreground);
+}
+.signed .av {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary-tint); color: var(--primary-deep); font-size: 13px; font-weight: 800;
+}
+.signed b { color: var(--foreground); font-weight: 700; }
+.side-foot { margin-top: auto; display: grid; gap: 2px; padding-top: var(--s-4); border-top: 1px solid var(--border); }
+.side-foot a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-decoration: none;
+}
+.side-foot a:hover { background: var(--muted); color: var(--foreground); }
+.topbar, .monthbar, .tabbar { display: none; }
+
+/* =====================================================================
+   PAGE
+   ===================================================================== */
+main { padding: var(--s-8) var(--s-10) var(--s-12); }
+.page { max-width: 1160px; margin: 0 auto; }
+/* Page header (DB-13): breadcrumb above, then the h1 row; actions sit on the h1 line */
+.page-head { margin-bottom: var(--s-6); }
+.head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-6); flex-wrap: wrap; }
+h1 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1.2; }
+.head-actions { display: flex; align-items: center; gap: var(--s-3); }
+.intro { margin-top: 6px; font-size: 16px; color: var(--text); max-width: 40em; }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--primary); letter-spacing: .01em; }
+
+.crumbs { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0 0 4px; padding: 0; font-size: 14px; font-weight: 700; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; color: var(--primary); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.crumbs .sepc { color: #A9B3C8; }
+.crumbs [aria-current="page"] { color: var(--muted-foreground); }
+
+/* Scope pill: static, same slot and shape as the month selector (D3) */
+.scope-pill {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 3px 18px 3px 14px;
+  border-radius: var(--radius-pill); background: var(--muted); border: 1px solid var(--border);
+  font-size: 15px; font-weight: 700; color: var(--foreground); white-space: nowrap;
+}
+.scope-pill svg { color: var(--muted-foreground); flex: 0 0 auto; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius-pill); border: 0; cursor: pointer;
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, transform .15s var(--ease), box-shadow .15s;
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-soft { background: var(--primary-tint); color: var(--primary-deep); }
+.btn-soft:hover { background: var(--primary-tint-2); }
+.btn-white { background: #fff; color: var(--foreground); box-shadow: 0 8px 20px -10px rgba(0,20,70,.6); }
+.btn-white:hover { transform: translateY(-1px); }
+.btn-white svg { transition: transform .15s var(--ease); }
+.btn-white:hover svg { transform: translateX(3px); }
+.link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; font-weight: 700; color: var(--primary); text-decoration: none;
+}
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; flex: 0 0 auto;
+}
+.icon-btn:hover { background: var(--muted); color: var(--foreground); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--s-7);
+  min-width: 0;
+}
+h2 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); line-height: 1.3; }
+/* Chips (X-07): ≤ ~3 words, no full stop */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.chip-blue { background: var(--primary-tint); color: var(--primary-deep); }
+.chip-amber { background: var(--attention-tint); color: var(--attention-ink); }
+.chip-grey { background: var(--muted); color: var(--muted-foreground); }
+.dia { display: inline-block; width: 9px; height: 9px; background: var(--attention); border-radius: 2px; transform: rotate(45deg); flex: 0 0 auto; }
+.updated { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--primary-tint); color: var(--primary-deep); font-size: 12px; font-weight: 700; }
+.updated::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+
+/* Info toggletip */
+.tt-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+.info-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -10px -12px -8px;
+  border: 0; background: transparent; border-radius: 50%; color: var(--muted-foreground); cursor: pointer;
+}
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--primary); }
+.tt {
+  position: absolute; z-index: 15; left: 50%; bottom: calc(100% + 10px);
+  transform: translateX(calc(-30% + var(--dx, 0px)));
+  width: 300px; padding: 12px 14px; border-radius: 12px;
+  background: var(--foreground); color: #fff; text-align: left;
+  font-size: 13px; font-weight: 500; line-height: 1.45; white-space: normal; letter-spacing: 0;
+  box-shadow: var(--shadow-pop);
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+}
+.tt::after { content: ""; position: absolute; top: 100%; left: 30%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--foreground); }
+.tt-wrap:hover .tt, .tt-wrap:focus-within .tt, .tt.open { opacity: 1; visibility: visible; }
+
+/* ---------- 1. Pay going to debt: full indicator (C-1, X-01) ---------- */
+.ratio-card { padding: var(--s-6) var(--s-7); }
+.ratio-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.ratio-top h2 { font-size: 18px; }
+.ratio-top h2 a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -10px 0; color: var(--primary-deep); text-decoration: none; }
+.ratio-top h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ratio-top .chip { margin-left: auto; }
+.ratio-text { margin-top: 6px; font-size: 16px; font-weight: 500; color: var(--text); }
+.ratio-text b { font-size: 18px; color: var(--foreground); }
+.ratio-base { margin-top: 2px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+/* Amber diet: inactive segments neutral grey; only the active band carries amber */
+.scale { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 20px; max-width: 560px; }
+.scale i { height: 8px; border-radius: 99px; background: var(--scale-off); }
+.scale i.on { background: var(--attention-soft); }
+.scale-lbl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; max-width: 560px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+.scale-lbl span:nth-child(2) { text-align: center; }
+.scale-lbl span:nth-child(3) { text-align: right; }
+.scale-lbl .on { color: var(--attention-ink); font-weight: 700; }
+.bubble-mk {
+  position: absolute; top: 50%; left: var(--at, 59%);
+  width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 30%, #EAF2FE 60%, #C9DCF8 100%);
+  border: 2.5px solid var(--primary);
+  box-shadow: 0 4px 10px -4px rgba(0,60,160,.5);
+}
+.bubble-mk::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border-top: 2.5px solid #fff; transform: rotate(-45deg); }
+.bubble-mk::after { content: ""; position: absolute; width: 3px; height: 3px; right: 5px; bottom: 6px; border-radius: 50%; background: rgba(0,100,224,.45); }
+
+/* ---------- Disclosure groups: the header IS the group summary (DB-01) ---------- */
+.group { padding: 0; margin-top: var(--s-6); scroll-margin-top: var(--s-6); }
+.group > h2 { font-size: inherit; letter-spacing: 0; }
+.disc {
+  width: 100%; display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: var(--s-4);
+  min-height: 92px; padding: var(--s-5) var(--s-7);
+  border: 0; background: transparent; text-align: left; cursor: pointer;
+  border-radius: var(--radius-card);
+}
+.disc:hover { background: #FBFCFE; }
+.disc:hover .disc-chev { background: var(--primary-tint); color: var(--primary); }
+.d-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--muted); color: var(--chart-out); }
+.d-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+.d-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.d-l1 > * { max-width: 100%; min-width: 0; }
+.d-l2, .d-note { min-width: 0; }
+.disc { min-width: 0; max-width: 100%; }
+.group, .group > h2 { min-width: 0; max-width: 100%; }
+.d-l2 { font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.d-l2 b { font-size: 16px; font-weight: 700; color: var(--foreground); letter-spacing: -0.01em; }
+.d-l2 .sep { margin: 0 8px; color: #A9B3C8; }
+.d-note { font-size: 14px; font-weight: 600; color: var(--text); }
+.g-title { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); line-height: 1.3; }
+.disc-chev {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--muted); color: var(--foreground);
+  transition: background-color .15s, color .15s;
+}
+.disc-chev svg { transition: transform .25s var(--ease); }
+.disc[aria-expanded="true"] .disc-chev svg { transform: rotate(180deg); }
+.disc-body { display: grid; grid-template-rows: 1fr; }
+.disc-inner { min-height: 0; }
+.group.closed .disc-body { grid-template-rows: 0fr; }
+.group.closed .disc-inner { overflow: hidden; visibility: hidden; }
+.disc-ready .disc-body { transition: grid-template-rows .3s var(--ease); }
+.disc-ready .group.closed .disc-inner { transition: visibility 0s linear .3s; }
+.pad { padding: var(--s-4) var(--s-7) var(--s-6); border-top: 1px solid var(--border); }
+
+/* ---------- Debt table (DB-08: no Type column; DB-09: sorted by rate, captioned) ---------- */
+.dtable { width: 100%; border-collapse: collapse; font-size: 15px; }
+.dtable caption.sort-cap {
+  caption-side: top; text-align: left; padding: 0 0 6px;
+  font-size: 13px; font-weight: 700; color: var(--muted-foreground);
+}
+.sort-cap svg { vertical-align: -3px; margin-right: 4px; }
+.dtable th { text-align: right; font-size: 13px; font-weight: 700; color: var(--muted-foreground); padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: bottom; line-height: 1.3; }
+.dtable th:first-child, .dtable td:first-child { text-align: left; }
+.dtable td, .dtable tbody th { text-align: right; padding: 14px 12px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; color: var(--foreground); vertical-align: middle; }
+.dtable tbody tr:last-child > * { border-bottom: 0; }
+.dtable tbody th { text-align: left; font-size: 15px; font-weight: 700; }
+.dtable tbody tr { transition: background-color .15s; }
+.dtable tbody tr:hover { background: #FBFCFE; }
+.dtable .left { text-align: left; }
+.t-name { display: inline-flex; align-items: center; font-size: 16px; font-weight: 700; color: var(--foreground); }
+.t-sub { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.t-sub .tt-wrap { vertical-align: -2px; }
+.t-sub .info-btn { width: 40px; height: 40px; margin: -12px -10px -12px -8px; }
+.t-val { font-size: 16px; font-weight: 700; color: var(--foreground); }
+.t-via { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--text); white-space: nowrap; }
+.t-via > svg { color: var(--muted-foreground); flex: 0 0 auto; }
+.t-end { font-size: 15px; font-weight: 600; color: var(--foreground); }
+.t-end .t-sub { font-weight: 500; }
+.col-edit { width: 56px; }
+/* DB-12: a quiet icon button per row, revealed on hover/focus (always shown on touch) */
+.row-edit {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -10px -6px -10px 0; border-radius: 50%;
+  color: var(--muted-foreground); text-decoration: none; opacity: 0; transition: opacity .15s, background-color .15s;
+}
+.dtable tbody tr:hover .row-edit, .row-edit:focus-visible { opacity: 1; }
+.row-edit:hover { background: var(--primary-tint); color: var(--primary); }
+@media (hover: none) { .row-edit { opacity: 1; } }
+
+/* Use-vs-limit bar (overdraft). Always paired with the text "of ₪Y limit". */
+.use-bar {
+  position: relative; display: block; width: 132px; height: 6px; margin: 8px 0 2px auto;
+  border-radius: 99px; background: var(--muted); box-shadow: inset 0 0 0 1px var(--border);
+}
+.use-bar b { display: block; height: 100%; width: var(--w); border-radius: 99px; background: var(--primary); transform-origin: left; }
+.use-bar::after { content: ""; position: absolute; right: -3px; top: -5px; height: 16px; border-left: 2px dashed var(--chart-limit); }
+
+/* DB-06: one visible note list under the table. Bullets = small filled dots, never hollow circles. */
+.notes { list-style: none; margin: var(--s-4) 0 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--border); display: grid; gap: 6px; }
+.notes li { position: relative; padding-left: 16px; font-size: 14px; font-weight: 500; color: var(--text); max-width: 64em; }
+.notes li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted-foreground); }
+.notes b { font-weight: 700; color: var(--foreground); }
+
+/* ---------- 3. Cobalt bridge: this screen's one next-step card (C-4) ----------
+   DB-10: the art has its own zone (left), the button sits after the sentence,
+   nothing runs under anything. */
+.bridge {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: 132px minmax(0,1fr) auto; align-items: center; gap: var(--s-4) var(--s-7);
+  margin-top: var(--s-6); padding: var(--s-6) var(--s-8) var(--s-6) var(--s-6);
+  background:
+    radial-gradient(ellipse 50% 90% at 92% 0%, rgba(80,150,255,.5), rgba(80,150,255,0) 70%),
+    linear-gradient(120deg, #0064E0 0%, #0052C2 60%, #0A44A0 100%);
+  border: 0; color: #fff;
+}
+.bridge-art { width: 132px; height: auto; display: block; }
+.bridge .eyebrow { color: #EAF2FF; }
+.bridge-text { margin-top: 4px; max-width: 28em; font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -0.012em; color: #fff; text-wrap: pretty; }
+.bridge :focus-visible { outline-color: #fff; }
+
+/* ---------- 4. Committed installments ---------- */
+.inst-list { list-style: none; margin: 0; padding: 0; }
+.inst {
+  display: grid; grid-template-columns: minmax(0,1.4fr) 140px minmax(0,1.7fr) 140px 130px; align-items: center; gap: var(--s-4);
+  min-height: 64px; padding: 10px 0;
+}
+.inst + .inst { border-top: 1px solid var(--border); }
+.i-name { font-size: 16px; font-weight: 700; color: var(--foreground); }
+.i-amt { font-size: 14px; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; }
+.i-amt b { font-size: 16px; font-weight: 700; color: var(--foreground); }
+.i-prog { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.i-end { font-size: 14px; font-weight: 600; color: var(--text); }
+.i-card { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+/* Payment pips: decorative; "Payment n of N" carries the meaning */
+.pips { display: inline-flex; gap: 3px; flex: 0 0 auto; }
+.pips i { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.pips i.on { background: var(--primary); box-shadow: none; }
+
+/* ---------- 5. Home ---------- */
+.home-sum {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;
+  padding: var(--s-4) var(--s-5); border-radius: var(--radius-inner); background: var(--muted);
+}
+.home-sum .d-l2 { color: var(--text); }
+.fixed-line { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--text); }
+.fixed-line .mini { display: inline-flex; gap: 3px; width: 88px; height: 8px; }
+.fixed-line .mini b { display: block; height: 100%; border-radius: 99px; }
+.fixed-line .mini .fx { background: repeating-linear-gradient(135deg, #C9D3E6 0 4px, #AEB9D1 4px 7px); }
+.fixed-line .mini .fl { background: var(--primary); }
+.sec-foot { display: flex; justify-content: flex-start; margin-top: var(--s-5); }
+
+/* ---------- Footer ---------- */
+.foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px;
+  margin-top: var(--s-10); padding-top: var(--s-5); border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--muted-foreground);
+}
+.foot p + p { margin-top: 2px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--primary); text-decoration: none; }
+.foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* =====================================================================
+   FIX ROUND 2026-11-22 – shared shell pieces (identical on every app screen)
+   ===================================================================== */
+/* Mobile menu sheet (X-02) */
+.sheet-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(11,18,48,.32); }
+.sheet {
+  position: fixed; z-index: 91; left: 0; right: 0; bottom: 0;
+  max-height: calc(100vh - 40px); overflow: auto;
+  padding: var(--s-2) var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom));
+  background: #fff; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: 0 -16px 40px -16px rgba(11,18,48,.35);
+}
+.sheet[hidden], .sheet-scrim[hidden] { display: none; }
+.sheet-grab { display: block; width: 40px; height: 4px; margin: 0 auto var(--s-2); border-radius: 99px; background: var(--border-strong); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.sheet-head h2 { font-size: 18px; }
+.sheet-head .icon-btn { margin-right: -10px; }
+.sheet .signed { padding: 0; margin-top: var(--s-2); font-size: 15px; }
+.sheet-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; border-top: 1px solid var(--border); }
+.sheet-list li { border-bottom: 1px solid var(--border); }
+.sheet-list a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; font-size: 16px; font-weight: 600; color: var(--foreground); text-decoration: none;
+}
+.sheet-list a svg { flex: 0 0 auto; color: #A9B3C8; }
+.sheet-list a:hover { color: var(--primary-deep); }
+.sheet-list a:hover svg { color: var(--primary); }
+.motion .sheet.enter { animation: sheetup .25s var(--ease); }
+@keyframes sheetup { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+body.sheet-open { overflow: hidden; }
+
+/* NOA ROUND 2026-11-22 – shared shell: B12 free help, B21 name (identical to overview.html) */
+.signed > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.side-foot a.help-item { gap: 10px; color: var(--foreground); }
+.side-foot a.help-item svg { flex: 0 0 auto; color: var(--primary); }
+.sheet-list .sheet-signed .signed { min-height: 52px; margin: 0; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+/* NOA ROUND 2026-11-22 – Debts */
+/* B09: neutral text tag on the revolving row (grey, never amber); sits after the name, wraps under it if tight */
+.rate-tag { margin: 2px 0 0 8px; vertical-align: 1px; }
+/* FIX ROUND 1 · QA-S9 / FIN-S10: a missing rate or payment */
+.t-need { display: block; margin-top: 4px; max-width: 22em; white-space: normal; font-size: 13px; font-weight: 500; color: var(--text); }
+.t-need .link { min-height: 0; font-size: inherit; }
+/* B09/B18: plain meaning, as visible text under the row name */
+.t-plain { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--text); }
+/* A15 */
+.ratio-note { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--text); }
+/* B19 */
+.g-plain { font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+
+/* =====================================================================
+   SCORECARD ROUND 2026-12-01 – Debts
+   ===================================================================== */
+/* D22 shell: free help in the menu sheet carries the rail's chat icon */
+.sheet-list a .sh-l { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.sheet-list a .sh-l svg { color: var(--primary); }
+/* A29: ?added=oct is a real state. One "Updated with October" marker, next to the h1 */
+.h1-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
+[data-oct-only][hidden], .updated[hidden] { display: none; }
+/* STAGE 4 (content stage4-states §5): C4 "You updated this" on an edited row; C7 note on a "with interest" purchase */
+.c-name .upd-you { display: flex; width: fit-content; margin-top: 6px; }
+.inst .i-credit { grid-column: 1 / -1; flex: 1 1 100%; order: 6; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.inst .i-credit .link { min-height: 0; font-size: 14px; }
+[data-note][hidden], [data-fixed-line][hidden], .nw[hidden], .sep[hidden], .chip[hidden], table[hidden] { display: none; }
+/* A25: the revolving end date and its assumption read as one cell */
+.t-end .t-assume { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); max-width: 22em; }
+
+/* =====================================================================
+   DESIGN REFERENCE – other states (DB-15). Hidden by default behind a small
+   fixed "Show other states" toggle, so it never reads as part of the screen.
+   ===================================================================== */
+.ref-toggle {
+  position: fixed; z-index: 80; right: 16px; bottom: 16px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1px dashed #A9B6CE; border-radius: var(--radius-pill); background: rgba(255,255,255,.96);
+  box-shadow: var(--shadow-pop); cursor: pointer;
+  font-size: 13px; font-weight: 700; color: var(--muted-foreground);
+}
+.ref-toggle:hover { color: var(--foreground); border-color: var(--muted-foreground); }
+.ref[hidden], .ref-toggle[hidden] { display: none; }   /* NOA ROUND 2026-11-22 (B06): toggle only with ?states */
+.ref { margin-top: var(--s-12); padding: var(--s-7); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); background: #FBFCFE; }
+.ref-eb { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
+.ref > h2 { margin-top: 4px; }
+.ref > h2:focus { outline: none; }
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s-6); margin-top: var(--s-5); }
+.ref-item > h3 { margin-bottom: var(--s-3); font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.ref-item .card { padding: var(--s-5); }
+
+.sk { display: block; border-radius: 10px; background: linear-gradient(90deg, #EEF2F8 0%, #F6F8FC 50%, #EEF2F8 100%); background-size: 200% 100%; }
+.motion .sk { animation: sh 1.4s linear infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+
+.empty { display: grid; justify-items: center; gap: 10px; padding: 28px 24px; text-align: center; border: 2px dashed #C9D6EC; border-radius: var(--radius-card); background: #FAFBFD; }
+.empty h4 { margin: 0; font-size: 18px; font-weight: 700; color: var(--foreground); }
+.empty-art { width: 150px; height: 112px; }
+.calm-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 6px 6px 18px; border-radius: var(--radius-inner); background: var(--muted); font-size: 15px; font-weight: 600; color: var(--foreground); }
+.calm-empty + .calm-empty { margin-top: 10px; }
+.errblock { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 18px 20px; border-radius: var(--radius-inner); background: var(--muted); }
+.errblock p { font-size: 15px; font-weight: 600; color: var(--foreground); flex: 1 1 200px; }
+
+/* Row note: neutral by default. Amber diet: no amber border, no amber note fill;
+   the "Needs a look" chip (diamond + words) is the one amber marker. */
+.row-card { padding: var(--s-4); border-bottom: 1px solid var(--border); }
+.row-card .d-l1 { justify-content: space-between; }
+.d-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--foreground); }
+.missing { color: var(--muted-foreground); font-weight: 600; }
+.row-note { display: flex; align-items: flex-start; gap: 10px; margin-top: var(--s-3); padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; background: var(--muted); color: var(--text); }
+.row-note svg { flex: 0 0 auto; color: var(--muted-foreground); margin-top: 1px; }
+.row-note a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; font-weight: 700; color: var(--primary); }
+.plan-out { display: block; margin-top: 2px; font-weight: 700; color: var(--foreground); }
+
+/* =====================================================================
+   MOTION – same system as overview. Off under reduced motion; .settled failsafe.
+   ===================================================================== */
+.motion .rise { opacity: 0; transform: translateY(10px); animation: rise .5s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.motion .bubble-mk { opacity: 0; transform: translateY(8px); animation: bob 1s var(--ease) .7s forwards; }
+.motion .use-bar b { transform: scaleX(0); animation: grow .9s var(--ease) .5s forwards; }
+.motion .pips i.on { opacity: 0; transform: scale(.4); animation: pip .35s var(--ease) forwards; animation-delay: calc(.2s + var(--p, 0) * 45ms); }
+.motion .bub-float { animation: floaty 6s ease-in-out infinite alternate; }
+.motion .bub-float.b2 { animation-duration: 7.5s; animation-delay: -3s; }
+.settled .rise, .settled .bubble-mk, .settled .use-bar b, .settled .pips i.on {
+  animation: none !important; opacity: 1 !important; transform: none !important;
+}
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes grow { to { transform: scaleX(1); } }
+@keyframes pip  { to { opacity: 1; transform: none; } }
+@keyframes bob  { 60% { opacity: 1; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width: 1240px) {
+  :root { --sidebar-w: 220px; }
+  main { padding: var(--s-6) var(--s-6) var(--s-12); }
+  .inst { grid-template-columns: minmax(0,1.3fr) 130px minmax(0,1.6fr) 130px; }
+  .inst .i-card { grid-column: 1 / -1; margin-top: -6px; }
+}
+@media (max-width: 1180px) {
+  .ref-grid { grid-template-columns: 1fr; }
+  .bridge { grid-template-columns: 104px minmax(0,1fr); }
+  .bridge-art { width: 104px; grid-row: 1 / span 2; }
+  .bridge .btn { grid-column: 2; justify-self: start; }
+}
+
+/* DB-14: under 1060 each debt is a divided row inside its group card (no card-in-card):
+   name + sub-line · balance | monthly payment · rate | paid via | end */
+@media (max-width: 1060px) {
+  .dtable.stack, .dtable.stack tbody { display: block; }
+  .dtable.stack caption.sort-cap { display: block; padding-bottom: 2px; }
+  .dtable.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dtable.stack tr {
+    display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px 12px;
+    padding: var(--s-4) 0; border-bottom: 1px solid var(--border);
+  }
+  .dtable.stack tbody tr:last-child { border-bottom: 0; }
+  .dtable.stack tbody tr:hover { background: transparent; }
+  .dtable.stack td, .dtable.stack tbody th { display: block; padding: 0; border: 0; text-align: left; min-width: 0; }
+  .dtable.stack [data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 2px;
+    font-size: 13px; font-weight: 600; color: var(--muted-foreground);
+  }
+  .dtable.stack .c-name { grid-column: 1 / 6; }
+  .dtable.stack .c-edit { grid-column: 6; justify-self: end; align-self: start; }
+  .dtable.stack .row-edit { opacity: 1; margin: -8px -10px 0 0; }
+  .dtable.stack .c-bal  { grid-column: 1 / 4; }
+  .dtable.stack .c-pay  { grid-column: 4 / 7; }
+  .dtable.stack .c-rate { grid-column: 1 / 3; }
+  .dtable.stack .c-via  { grid-column: 3 / 5; }
+  .dtable.stack .c-end  { grid-column: 5 / 7; }
+  .dtable.stack .c-rate, .dtable.stack .c-via .t-via, .dtable.stack .c-end .t-end { font-size: 14px; }
+  .dtable.stack .c-via .t-via { white-space: normal; }
+  .dtable.stack .c-via .t-via svg { display: none; }
+  .dtable.tracks .c-name { grid-column: 1 / -1; }
+  .dtable.tracks .c-cpi { grid-column: 3 / 5; }
+  .dtable.tracks .c-left { grid-column: 5 / 7; }
+  .dtable.stack .use-bar { margin-left: 0; width: 100%; max-width: 160px; }
+}
+
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .sidebar { display: none; }
+  body { padding-bottom: 76px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 60px; padding: 0 var(--s-4);
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .topbar .logo { padding: 0; font-size: 16px; }
+  .topbar .right { display: flex; align-items: center; gap: 4px; }
+  .topbar .btn { padding: 0 14px; font-size: 14px; }
+  /* X-03: the scope bar scrolls away on scroll-down, returns on scroll-up */
+  .monthbar {
+    position: sticky; top: 60px; z-index: 25;
+    display: flex; justify-content: center;
+    padding: 6px var(--s-4);
+    background: rgba(246,248,251,.94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    transition: transform .25s var(--ease);
+  }
+  .monthbar.is-away { transform: translateY(calc(-100% - 1px)); }
+  .monthbar .scope-pill { min-height: 44px; font-size: 14px; }
+  .head-actions { display: none; }
+
+  .tabbar {
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    height: 68px; padding-bottom: env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--border);
+  }
+  .tabbar a {
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    font-size: 13px; font-weight: 700; color: var(--muted-foreground); text-decoration: none;
+  }
+  .tabbar a[aria-current="true"] { color: var(--primary-deep); }
+  .tabbar a[aria-current="true"] svg { color: var(--primary); }
+  .tabbar .pillbg { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 99px; }
+  .tabbar a[aria-current="true"] .pillbg { background: var(--primary-tint); }
+
+  main { padding: var(--s-4) var(--s-4) var(--s-8); }
+  .page-head { margin-bottom: var(--s-4); }
+  h1 { font-size: 22px; }
+  .intro { font-size: 15px; }
+  .card { padding: var(--s-5); border-radius: 18px; }
+  .ratio-card { padding: var(--s-4) var(--s-5) var(--s-5); }
+  .ratio-text { font-size: 15px; }
+  .ratio-base { font-size: 13px; }
+  .tt { width: 260px; transform: translateX(calc(-40% + var(--dx, 0px))); }
+  .tt::after { left: 40%; }
+
+  .group { margin-top: var(--s-4); scroll-margin-top: 76px; }
+  .disc { grid-template-columns: 40px minmax(0,1fr) auto; gap: 12px; padding: var(--s-4); min-height: 80px; border-radius: 18px; align-items: start; }
+  .d-ico { width: 40px; height: 40px; }
+  .g-title { font-size: 18px; }
+  .d-l2 .sep { margin: 0 6px; }
+  .disc-chev { width: 36px; height: 36px; align-self: center; }
+  .pad { padding: var(--s-2) var(--s-4) var(--s-4); }
+
+  .bridge { display: block; padding: var(--s-5); margin-top: var(--s-4); }
+  .bridge-art { position: absolute; top: 4px; right: 4px; width: 96px; z-index: -1; }
+  .bridge .eyebrow { max-width: calc(100% - 100px); }
+  .bridge-text { margin-top: 52px; font-size: 19px; }
+  .bridge .btn { margin-top: var(--s-5); width: 100%; }
+
+  .inst { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 0; }
+  .inst .i-name { flex: 1 1 auto; }
+  .inst .i-prog { flex: 1 1 100%; order: 3; }
+  .inst .i-end { order: 4; font-weight: 500; color: var(--muted-foreground); }
+  .inst .i-card { order: 5; grid-column: auto; margin-top: 0; }
+  .inst .i-card::before { content: "·"; color: #A9B3C8; margin-right: -2px; }
+  .inst .i-card svg { display: none; }
+
+  .home-sum { padding: var(--s-4); }
+  .ref { padding: var(--s-4); margin-top: var(--s-10); }
+  .ref-toggle { bottom: 84px; right: 12px; }
+  .foot { display: block; }
+  .foot > * + * { margin-top: 10px; }
+}
+@media (max-width: 360px) {
+  /* 320: logo mark only (name stays in the accessibility tree), so the top bar fits */
+  .topbar .logo { font-size: 0; gap: 0; }
+}
+@media (max-width: 420px) {
+  /* allow wrapping between units; numbers themselves never break; chip drops to its own line */
+  .nw { white-space: normal; }
+  .d-l2 b { white-space: nowrap; }
+  /* MAIN AGENT 2026-12-02: like Overview – wrap between groups, never inside "across 5 debts" */
+  .d-l2 .nw { white-space: nowrap; }
+  .d-l2 .sep::after { content: "\200B"; }
+  .chip { white-space: normal; }
+  .disc { grid-template-columns: minmax(0,1fr) auto; padding: var(--s-4) var(--s-3) var(--s-4) var(--s-4); }
+  .disc .d-ico { display: none; }
+  .scope-pill { white-space: normal; }
+}
+@media (max-width: 400px) {
+  .topbar .btn svg { display: none; }
+  .topbar .btn { padding: 0 12px; font-size: 13px; }
+  .monthbar .scope-pill { padding: 3px 14px 3px 12px; font-size: 13px; }
+}
+@media (max-width: 359px) { .d-l2 .nw { white-space: normal; } }
+/* PO REVIEW 2026-12-17 · S2 Demo note bar – identical on every in-product screen.
+   First child of the main column (.page), above the page header. Not sticky, not dismissible. */
+.demo-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 var(--s-6); padding: 8px 14px; border-radius: var(--radius-control, 12px); background: var(--primary-tint); color: var(--text); font-size: 13px; line-height: 1.45; }
+.demo-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; color: var(--primary); }
+.demo-note span { min-width: 0; overflow-wrap: anywhere; }
+.demo-note b { font-weight: 600; color: inherit; }
+
+/* =====================================================================
+   PO REVIEW 2026-12-17 · mobile/states QA pass (debts.html only)
+   ===================================================================== */
+/* #1 (tablet part): explicit rows, so auto-placement never pushes cells into
+   a staircase (Balance alone, Rate+Pay, then Via+End shifted right). */
+@media (max-width: 1060px) {
+  .dtable.stack .c-name { grid-row: 1; }
+  .dtable.stack .c-edit { grid-row: 1; }
+  .dtable.stack .c-bal, .dtable.stack .c-pay { grid-row: 2; }
+  .dtable.stack .c-rate, .dtable.stack .c-via, .dtable.stack .c-end,
+  .dtable.tracks .c-cpi, .dtable.tracks .c-left { grid-row: 3; }
+}
+@media (max-width: 860px) {
+  /* #3: group cards use the standard mobile card inset (16 page + 20 card = content at x≈37).
+     .card's mobile padding had been overriding .group { padding: 0 }, adding a second inset. */
+  .card.group { padding: 0; }
+  .disc { padding: var(--s-4) var(--s-5); }
+  .pad { padding: var(--s-2) var(--s-5) var(--s-5); }
+
+  /* #1: short-term debt rows = full-width 2-column key/value grid
+     Name (+ edit icon top-right) / Balance | Rate / Monthly | Paid via / Estimated end (full width, note below) */
+  .dtable.stack tr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .dtable.stack .c-name { grid-column: 1 / -1; grid-row: 1; padding-right: 48px; }
+  .dtable.stack .c-edit { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; }
+  .dtable.short .c-bal  { grid-column: 1; grid-row: 2; }
+  .dtable.short .c-rate { grid-column: 2; grid-row: 2; }
+  .dtable.short .c-pay  { grid-column: 1; grid-row: 3; }
+  .dtable.short .c-via  { grid-column: 2; grid-row: 3; }
+  .dtable.short .c-end  { grid-column: 1 / -1; grid-row: 4; }
+  .dtable.stack .c-rate { font-size: 16px; font-weight: 700; }
+  .dtable.stack .c-via .t-via, .dtable.stack .c-end .t-end { font-size: 15px; }
+  .dtable.stack .c-end .t-assume { max-width: none; font-size: 13px; }
+  /* mortgage tracks: same 2-column rhythm (Balance | Rate / CPI | Monthly / Months left) */
+  .dtable.tracks .c-name { padding-right: 0; }
+  .dtable.tracks .c-bal  { grid-column: 1; grid-row: 2; }
+  .dtable.tracks .c-rate { grid-column: 2; grid-row: 2; }
+  .dtable.tracks .c-cpi  { grid-column: 1; grid-row: 3; }
+  .dtable.tracks .c-pay  { grid-column: 2; grid-row: 3; }
+  .dtable.tracks .c-left { grid-column: 1; grid-row: 4; }
+  /* the "Highest rate" tag sits on its own line, flush left (no stray 8px indent) */
+  .rate-tag { display: flex; width: fit-content; margin: 4px 0 2px; }
+}
+
+/* #2 + #13: "Show other states" (?states only). Desktop: bottom-right 24px.
+   Mobile: above the bottom nav (68px) + 12px + safe area. While ?states is on the page
+   gets extra bottom room, so the end of the page is never under the pill. */
+.ref-toggle { right: 24px; bottom: 24px; }
+body.has-states { padding-bottom: 92px; }
+@media (max-width: 860px) {
+  .ref-toggle { right: 12px; bottom: calc(68px + 12px + env(safe-area-inset-bottom)); }
+  body.has-states { padding-bottom: calc(68px + 12px + 44px + 24px + env(safe-area-inset-bottom)); }
+}
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- ===== Mobile top bar: Add a statement (soft, X-03), Menu (sheet, X-02) ===== -->
+<header class="topbar">
+  <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+  <div class="right">
+    <a class="btn btn-soft" href="statement-upload.html?from=debts">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add a statement</a>
+    <button class="icon-btn" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-sheet" data-menu-btn>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ===== Desktop left rail. Debts is a drill-down of Overview,
+       so Overview stays highlighted with aria-current="true", not "page". ===== -->
+  <aside class="sidebar" aria-label="Main">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav">
+        <li><a href="overview.html" aria-current="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>
+          Overview</a></li>
+        <li><a href="plan.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg>
+          Your plan</a></li>
+        <li><a href="household.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+          Household details</a></li>
+      </ul>
+    </nav>
+    <div class="rail-action">
+      <a class="btn btn-primary" href="statement-upload.html?from=debts">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add a statement</a>
+    </div>
+    <!-- NOA ROUND 2026-11-22: B12 free help first; B21 name from sign-up (default Noa), last -->
+    <div class="side-foot">
+      <a class="help-item" href="plan.html#free-help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>
+        Talk to a person (free)</a>
+      <a href="landing-v2.html#about-demo">About this demo</a><!-- SCORECARD ROUND 2026-12-01 (D22): → the fictional-data line -->
+      <a href="landing-v2.html#case-study">Case study</a>
+      <a href="landing-v2.html">Back to the homepage</a>
+      <p class="signed"><span class="av" aria-hidden="true" data-user-av>N</span><span>Signed in as <b data-user-name>Noa</b></span></p>
+    </div>
+  </aside>
+
+  <div>
+    <!-- Mobile scope bar (same slot as the month bar; scrolls away, X-03) -->
+    <div class="monthbar" data-monthbar>
+      <p class="scope-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <span data-v="asof">As of the end of September 2026</span></p>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <div class="page">
+        <!-- PO REVIEW 2026-12-17 · S2 Demo note bar: the one place that says "demo" in the product -->
+        <div class="demo-note" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg>
+          <span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" aria-label="Start over: clear your changes" data-start-over>Start over</a></span>
+        </div>
+
+        <!-- ===== 0. Breadcrumb + scope ===== -->
+        <header class="page-head rise" style="--i:0">
+          <nav aria-label="Breadcrumb">
+            <ol class="crumbs">
+              <li><a href="overview.html">Overview</a></li>
+              <li class="sepc" aria-hidden="true">›</li>
+              <li><span aria-current="page">Debts</span></li>
+            </ol>
+          </nav>
+          <div class="head-row">
+            <!-- SCORECARD ROUND 2026-12-01 (A29, D22): ?added=oct renders the October set (finance
+                 scorecard-round-numbers §1.3). One marker for the whole screen, no per-value markers. -->
+            <div class="h1-row"><h1>Your debts</h1><span class="updated" hidden data-oct-marker>Updated with October</span></div>
+            <div class="head-actions">
+              <p class="scope-pill">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                <span data-v="asof">As of the end of September 2026</span></p>
+            </div>
+          </div>
+          <!-- NOA ROUND 2026-11-22 (B19) · SCORECARD ROUND 2026-12-01 (A28): never a bare "installments" -->
+          <p class="intro">Grouped by what they are: your mortgage, short-term debt, and interest-free installments that end on their own.</p>
+        </header>
+
+        <!-- ===== 1. Pay going to debt: the full indicator (DB-01 drops the 3 tiles) ===== -->
+        <section class="card ratio-card rise" style="--i:1" aria-labelledby="ratio-h">
+          <div class="ratio-top">
+            <h2 id="ratio-h"><a href="plan.html#snapshot">Pay going to debt
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></h2>
+            <span class="tt-wrap">
+              <button class="info-btn" type="button" aria-label="What does &quot;Pay going to debt&quot; mean?" aria-expanded="false" aria-controls="tt-share" aria-describedby="tt-share" data-tt>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+              </button>
+              <span class="tt" id="tt-share" role="tooltip">Comfortable is under 30%, Stretched is 30% to under 40%, Heavy is 40% or more. A common rule of thumb, not an official limit.</span>
+            </span>
+            <span class="chip chip-amber" aria-hidden="true" data-rl-chip><i class="dia"></i>Stretched</span>
+          </div>
+          <p class="ratio-text" aria-hidden="true">Debt payments take <b class="num" data-v="rl-pct">37.8%</b> of your average take-home pay, mortgage included.</p>
+          <p class="sr-only" data-rl-sr>Pay going to debt, mortgage included: 37.8% of average take-home pay. Stretched, step 2 of 3. A range, not a grade. Worth working on.</p>
+          <!-- NOA ROUND 2026-11-22 (A15): reassuring note under the band (unverified mortgage claim dropped by the main agent) -->
+          <p class="ratio-note" aria-hidden="true" data-rl-note>A range, not a grade. Worth working on.</p>
+          <p class="ratio-base" data-v="rl-base">Based on your average take-home pay of ₪23,692 (Apr–Sep).</p>
+          <div class="scale" aria-hidden="true" data-rl-scale>
+            <i></i><i class="on"></i><i></i>
+            <span class="bubble-mk" style="--at: 59%"></span>
+          </div>
+          <div class="scale-lbl" aria-hidden="true" data-rl-lbl><span>Comfortable</span><span class="on">Stretched</span><span>Heavy</span></div>
+        </section>
+
+        <!-- ===== 2. Short-term debt (expanded by default) ===== -->
+        <section class="card group rise" style="--i:2" id="debts-short" data-group>
+          <h2>
+            <button class="disc" type="button" aria-expanded="true" aria-controls="body-short" data-disc>
+              <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="15" height="10.5" rx="2.5"/><path d="M6 19.5h12.5A2.5 2.5 0 0 0 21 17V9.5"/><path d="M3 9.8h15"/></svg></span>
+              <span class="d-main">
+                <span class="d-l1"><span class="g-title">Short-term debt</span>
+                  <span class="chip chip-blue">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>
+                    Your plan's focus</span></span>
+                <span class="d-l2 num"><span class="nw"><b data-v="short-bal">₪75,069</b><span data-v="short-count"> across 5 debts</span></span><span class="sep" aria-hidden="true">·</span><span class="nw"><b data-v="short-mon">₪2,673</b> a month</span></span>
+                <!-- NOA ROUND 2026-11-22 (B19): "short-term" explained at first sight -->
+                <span class="g-plain">All debt except the mortgage: loans, overdraft and card credit.</span>
+              </span>
+              <span class="disc-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+          </h2>
+          <div class="disc-body" id="body-short">
+            <div class="disc-inner">
+              <div class="pad">
+                <table class="dtable stack short" role="table">
+                  <caption class="sort-cap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Highest interest rate first</caption>
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader" scope="col" style="width:25%">Debt</th>
+                      <th role="columnheader" scope="col" style="width:14%">Balance</th>
+                      <th role="columnheader" scope="col" style="width:13%">Annual interest rate</th>
+                      <th role="columnheader" scope="col" style="width:14%">Monthly payment</th>
+                      <th role="columnheader" scope="col" class="left" style="width:14%">Paid via</th>
+                      <th role="columnheader" scope="col" class="left">Estimated end</th>
+                      <th role="columnheader" scope="col" class="col-edit"><span class="sr-only">Edit</span></th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    <!-- Revolving credit 14.5% -->
+                    <tr role="row" data-debt="revolving">
+                      <th role="rowheader" scope="row" class="c-name">
+                        <span class="t-name">Revolving credit
+                          <span class="tt-wrap">
+                            <button class="info-btn" type="button" aria-label="What is revolving card credit?" aria-expanded="false" aria-controls="tt-rev" aria-describedby="tt-rev" data-tt>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                            </button>
+                            <span class="tt" id="tt-rev" role="tooltip">You pay part of the card bill, and the rest rolls over to next month with interest.</span>
+                          </span></span>
+                        <!-- NOA ROUND 2026-11-22 (B09): tag on the revolving row (not "the top row" by rule: it stays here under any sort); plain meaning visible -->
+                        <span class="chip chip-grey rate-tag"><span aria-hidden="true">Highest rate</span><span class="sr-only">Highest interest rate of your short-term debts</span></span>
+                        <span class="t-sub">Card One</span>
+                        <span class="t-plain">Card bill rolled over to next month, with interest</span></th>
+                      <td role="cell" class="c-bal" data-label="Balance"><span class="t-val">₪7,200</span></td>
+                      <td role="cell" class="c-rate" data-label="Annual interest rate">14.5%</td>
+                      <td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val">₪400</span></td>
+                      <td role="cell" class="c-via left" data-label="Paid via">
+                        <span class="t-via"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card charge</span>
+                      </td>
+                      <!-- SCORECARD ROUND 2026-12-01 (A25): the date and its assumption in the same cell, read together
+                           (finance §5: Jun 2028 in both sets); the full assumption incl. the rate is the first note below -->
+                      <td role="cell" class="c-end left" data-label="Estimated end"><span class="t-end">around Jun 2028<span class="t-assume">if you pay ₪400 a month and add nothing new</span></span></td>
+                      <td role="cell" class="c-edit">
+                        <a class="row-edit" href="household-step.html?mode=edit&amp;from=debts#step-7" aria-label="Edit Revolving credit">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></a>
+                      </td>
+                    </tr>
+                    <!-- Overdraft 12.5% -->
+                    <tr role="row" data-debt="overdraft">
+                      <th role="rowheader" scope="row" class="c-name">
+                        <span class="t-name">Overdraft
+                          <span class="tt-wrap">
+                            <button class="info-btn" type="button" aria-label="What is an overdraft?" aria-expanded="false" aria-controls="tt-od" aria-describedby="tt-od" data-tt>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                            </button>
+                            <span class="tt" id="tt-od" role="tooltip">Your bank lets your account go below zero, up to an approved limit. You pay interest for every day you're below zero.</span>
+                          </span></span>
+                        <span class="t-sub">Harbor Bank</span>
+                        <span class="t-plain">Your account below zero, up to a limit</span><!-- NOA ROUND 2026-11-22 (B18) --></th>
+                      <td role="cell" class="c-bal" data-label="Balance">
+                        <span class="t-val">₪16,000</span>
+                        <span class="t-sub">of ₪20,000 limit</span>
+                        <span class="use-bar" aria-hidden="true"><b style="--w:80%"></b></span>
+                      </td>
+                      <td role="cell" class="c-rate" data-label="Annual interest rate">12.5%</td>
+                      <td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val">₪167</span><span class="t-sub">interest a month</span></td>
+                      <td role="cell" class="c-via left" data-label="Paid via">
+                        <span class="t-via"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7M3.5 20h17"/></svg>Bank account</span>
+                      </td>
+                      <td role="cell" class="c-end left" data-label="Estimated end"><span class="t-end">No set end date</span></td>
+                      <td role="cell" class="c-edit">
+                        <a class="row-edit" href="household-step.html?mode=edit&amp;from=debts#step-7" aria-label="Edit Overdraft">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></a>
+                      </td>
+                    </tr>
+                    <!-- Personal loan 11.0% -->
+                    <tr role="row" data-debt="personal">
+                      <th role="rowheader" scope="row" class="c-name"><span class="t-name">Personal loan</span><span class="t-sub">Card One</span></th>
+                      <td role="cell" class="c-bal" data-label="Balance"><span class="t-val">₪10,500</span></td>
+                      <td role="cell" class="c-rate" data-label="Annual interest rate">11.0%</td>
+                      <td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val">₪402</span></td>
+                      <td role="cell" class="c-via left" data-label="Paid via">
+                        <span class="t-via"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card charge</span>
+                      </td>
+                      <td role="cell" class="c-end left" data-label="Estimated end"><span class="t-end">around Mar 2029</span></td>
+                      <td role="cell" class="c-edit">
+                        <a class="row-edit" href="household-step.html?mode=edit&amp;from=debts#step-6" aria-label="Edit Personal loan">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></a>
+                      </td>
+                    </tr>
+                    <!-- Laptop 10.9% (type in the sub-line, DB-08) -->
+                    <tr role="row" data-debt="kredit">
+                      <th role="rowheader" scope="row" class="c-name"><span class="t-name">Laptop</span>
+                        <span class="t-sub">Credit installments
+                          <span class="tt-wrap">
+                            <button class="info-btn" type="button" aria-label="What are credit installments?" aria-expanded="false" aria-controls="tt-kre" aria-describedby="tt-kre" data-tt>
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                            </button>
+                            <span class="tt" id="tt-kre" role="tooltip">Splitting a purchase into monthly payments, with interest, through the card company. This is short-term debt.</span>
+                          </span>
+                          · Meridian Card</span>
+                        <span class="t-plain">Purchase split into payments, with interest</span><!-- NOA ROUND 2026-11-22 (B18) --></th>
+                      <td role="cell" class="c-bal" data-label="Balance"><span class="t-val">₪1,369</span></td>
+                      <td role="cell" class="c-rate" data-label="Annual interest rate">10.9%</td>
+                      <td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val">₪350</span></td>
+                      <td role="cell" class="c-via left" data-label="Paid via">
+                        <span class="t-via"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card charge</span>
+                      </td>
+                      <td role="cell" class="c-end left" data-label="Estimated end"><span class="t-end">around Jan 2027</span></td>
+                      <td role="cell" class="c-edit">
+                        <a class="row-edit" href="household-step.html?mode=edit&amp;from=debts#step-7" aria-label="Edit Laptop">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></a>
+                      </td>
+                    </tr>
+                    <!-- Car loan 8.0% -->
+                    <tr role="row" data-debt="car">
+                      <th role="rowheader" scope="row" class="c-name"><span class="t-name">Car loan</span><span class="t-sub">Lighthouse Auto Finance</span></th>
+                      <td role="cell" class="c-bal" data-label="Balance"><span class="t-val">₪40,000</span></td>
+                      <td role="cell" class="c-rate" data-label="Annual interest rate">8.0%</td>
+                      <td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val">₪1,354</span></td>
+                      <td role="cell" class="c-via left" data-label="Paid via">
+                        <span class="t-via"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7M3.5 20h17"/></svg>Bank debit</span>
+                      </td>
+                      <td role="cell" class="c-end left" data-label="Estimated end"><span class="t-end">around Jun 2029</span></td>
+                      <td role="cell" class="c-edit">
+                        <a class="row-edit" href="household-step.html?mode=edit&amp;from=debts#step-6" aria-label="Edit Car loan">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></a>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <!-- DB-06 + DB-11/X-01: visible notes replace the 3 card-charge ⓘ and the payment ⓘ -->
+                <ul class="notes">
+                  <!-- SCORECARD ROUND 2026-12-01 (A25): new first note -->
+                  <li data-note="rev">Revolving credit's end date assumes you keep paying ₪400 a month, the rate stays at 14.5%, and nothing new goes on the card. New card spending moves it later.</li>
+                  <li>Card charge: the payment is already inside your monthly card charge, so it isn't counted twice.</li>
+                  <li data-note="od">The overdraft has no fixed payment. This is about what its interest costs a month at today's balance (₪145 was charged in September).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 3. Bridge to plan: the screen's one cobalt next-step card (C-4) ===== -->
+        <section class="card bridge rise" style="--i:3" aria-labelledby="bridge-eb">
+          <svg class="bridge-art" viewBox="0 0 190 150" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M88 36q9-6 18 0t18 0 18 0 18 0 18 0" stroke="#BCD6FF" stroke-width="2.5" opacity=".9"/>
+            <path d="M20 128C56 128 62 96 92 90s48-18 60-50" stroke="#fff" stroke-width="2.5" stroke-dasharray="0.5 8" opacity=".9"/>
+            <circle cx="20" cy="128" r="9" fill="#0B4FB8" stroke="#fff" stroke-width="2.5"/>
+            <circle cx="92" cy="90" r="9" fill="#0B4FB8" stroke="#fff" stroke-width="2.5"/>
+            <circle cx="152" cy="40" r="13" fill="#fff" stroke="#fff" stroke-width="2.5"/>
+            <path d="M146.5 40.5l4 4 7.5-8.5" stroke="#0064E0" stroke-width="2.8"/>
+            <g class="bub-float">
+              <circle cx="52" cy="70" r="11" fill="rgba(255,255,255,.12)" stroke="#D6E6FF" stroke-width="2.5"/>
+              <path d="M46 66a7 7 0 0 1 5-4" stroke="#fff" stroke-width="2.5"/>
+            </g>
+            <g class="bub-float b2">
+              <circle cx="34" cy="38" r="6" fill="rgba(255,255,255,.12)" stroke="#D6E6FF" stroke-width="2.2"/>
+              <circle cx="176" cy="96" r="7" fill="rgba(255,255,255,.12)" stroke="#D6E6FF" stroke-width="2.2"/>
+            </g>
+          </svg>
+          <div>
+            <p class="eyebrow" id="bridge-eb">Your plan</p>
+            <p class="bridge-text">Two ways to pay these off, side by side: smallest first (snowball) or highest rate first (avalanche).</p><!-- NOA ROUND 2026-11-22 (B18) -->
+          </div>
+          <a class="btn btn-white" href="plan.html#payoff">Compare the two
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </section>
+
+        <!-- ===== 4. Interest-free installments (collapsed). One note only (DB-03). ===== -->
+        <section class="card group rise" style="--i:4" id="debts-committed" data-group data-collapsed>
+          <h2>
+            <button class="disc" type="button" aria-expanded="true" aria-controls="body-committed" data-disc>
+              <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></span>
+              <span class="d-main">
+                <!-- NOA ROUND 2026-11-22: "Interest-free installments" replaces "Committed installments"; never bare "installments" -->
+                <span class="d-l1"><span class="g-title">Interest-free installments</span></span>
+                <span class="d-l2 num"><span class="nw"><b data-v="ifi-left">₪5,940</b> left</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b data-v="ifi-mon">₪1,240</b> a month</span><span class="sep" aria-hidden="true">·</span><span class="nw" data-v="ifi-count">3 purchases</span></span>
+                <span class="d-note">Ends on its own</span><!-- PO REVIEW 2026-12-17 (#9): "Interest-free" dropped – the title right above already says it -->
+              </span>
+              <span class="disc-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+          </h2>
+          <div class="disc-body" id="body-committed">
+            <div class="disc-inner">
+              <div class="pad">
+                <!-- Sorted by end month, soonest first -->
+                <ul class="inst-list" data-sep-only>
+                  <li class="inst">
+                    <span class="i-name">Fridge &amp; washing machine</span>
+                    <span class="i-amt num"><b>₪300</b> a month</span>
+                    <span class="i-prog"><span class="pips" aria-hidden="true"><i class="on" style="--p:0"></i><i class="on" style="--p:1"></i><i class="on" style="--p:2"></i><i class="on" style="--p:3"></i><i class="on" style="--p:4"></i><i class="on" style="--p:5"></i><i class="on" style="--p:6"></i><i class="on" style="--p:7"></i><i class="on" style="--p:8"></i><i></i><i></i><i></i></span>Payment 9 of 12</span>
+                    <span class="i-end">ends Dec 2026</span>
+                    <span class="i-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card One</span>
+                  </li>
+                  <li class="inst">
+                    <span class="i-name">Family hotel, Galilee</span>
+                    <span class="i-amt num"><b>₪600</b> a month</span>
+                    <span class="i-prog"><span class="pips" aria-hidden="true"><i class="on" style="--p:0"></i><i></i><i></i><i></i><i></i><i></i></span>Payment 1 of 6</span>
+                    <span class="i-end">ends Feb 2027</span>
+                    <span class="i-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card One</span>
+                  </li>
+                  <li class="inst">
+                    <span class="i-name">Car insurance (annual policy)</span>
+                    <span class="i-amt num"><b>₪340</b> a month</span>
+                    <span class="i-prog"><span class="pips" aria-hidden="true"><i class="on" style="--p:0"></i><i class="on" style="--p:1"></i><i class="on" style="--p:2"></i><i class="on" style="--p:3"></i><i class="on" style="--p:4"></i><i class="on" style="--p:5"></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Payment 6 of 12</span>
+                    <span class="i-end">ends Mar 2027</span>
+                    <span class="i-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Meridian Card</span>
+                  </li>
+                </ul>
+                <!-- SCORECARD ROUND 2026-12-01 (A29): October list (finance §1.3), incl. the cookware (Fixed & committed,
+                     interest-free, finance §2). Sorted by end month, soonest first. Shown only with ?added=oct. -->
+                <ul class="inst-list" data-oct-only hidden>
+                  <li class="inst">
+                    <span class="i-name">Fridge &amp; washing machine</span>
+                    <span class="i-amt num"><b>₪300</b> a month</span>
+                    <span class="i-prog"><span class="pips" aria-hidden="true"><i class="on" style="--p:0"></i><i class="on" style="--p:1"></i><i class="on" style="--p:2"></i><i class="on" style="--p:3"></i><i class="on" style="--p:4"></i><i class="on" style="--p:5"></i><i class="on" style="--p:6"></i><i class="on" style="--p:7"></i><i class="on" style="--p:8"></i><i class="on" style="--p:9"></i><i></i><i></i></span>Payment 10 of 12</span>
+                    <span class="i-end">ends Dec 2026</span>
+                    <span class="i-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card One</span>
+                  </li>
+                  <li class="inst">
+                    <span class="i-name">Cookware set (Kitchen &amp; Co)</span>
+                    <span class="i-amt num"><b>₪240</b> a month</span>
+                    <span class="i-prog"><span class="pips" aria-hidden="true"><i class="on" style="--p:0"></i><i></i><i></i></span>Payment 1 of 3</span>
+                    <span class="i-end">ends Dec 2026</span>
+                    <span class="i-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card One</span>
+                  </li>
+                  <li class="inst">
+                    <span class="i-name">Family hotel, Galilee</span>
+                    <span class="i-amt num"><b>₪600</b> a month</span>
+                    <span class="i-prog"><span class="pips" aria-hidden="true"><i class="on" style="--p:0"></i><i class="on" style="--p:1"></i><i></i><i></i><i></i><i></i></span>Payment 2 of 6</span>
+                    <span class="i-end">ends Feb 2027</span>
+                    <span class="i-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card One</span>
+                  </li>
+                  <li class="inst">
+                    <span class="i-name">Car insurance (annual policy)</span>
+                    <span class="i-amt num"><b>₪340</b> a month</span>
+                    <span class="i-prog"><span class="pips" aria-hidden="true"><i class="on" style="--p:0"></i><i class="on" style="--p:1"></i><i class="on" style="--p:2"></i><i class="on" style="--p:3"></i><i class="on" style="--p:4"></i><i class="on" style="--p:5"></i><i class="on" style="--p:6"></i><i></i><i></i><i></i><i></i><i></i></span>Payment 7 of 12</span>
+                    <span class="i-end">ends Mar 2027</span>
+                    <span class="i-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Meridian Card</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 5. Home (collapsed) ===== -->
+        <section class="card group rise" style="--i:5" id="debts-home" data-group data-collapsed>
+          <h2>
+            <button class="disc" type="button" aria-expanded="true" aria-controls="body-home" data-disc>
+              <span class="d-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>
+              <span class="d-main">
+                <span class="d-l1"><span class="g-title">Home (mortgage)</span>
+                  <span class="chip chip-grey" data-v="tracks">3 tracks</span></span>
+                <span class="d-l2 num"><span class="nw"><b data-v="home-bal">₪1,060,000</b> owed</span><span class="sep" aria-hidden="true">·</span><span class="nw"><b data-v="home-pay">₪6,291</b> a month</span></span>
+              </span>
+              <span class="disc-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+          </h2>
+          <div class="disc-body" id="body-home">
+            <div class="disc-inner">
+              <div class="pad">
+                <div class="home-sum">
+                  <!-- PO REVIEW 2026-12-17 (#9): "₪1,060,000 … · ₪6,291 a month" is already the group header right above; only the new facts stay -->
+                  <p class="d-l2 num"><span class="nw">With Summit Bank</span><span class="sep" aria-hidden="true">·</span><span class="nw" data-v="home-end">ends around Mar 2049</span></p>
+                  <p class="fixed-line" data-fixed-line><span class="mini" aria-hidden="true"><b class="fx" style="flex:65 0 0"></b><b class="fl" style="flex:35 0 0"></b></span><span data-v="fixed-txt">65% of your mortgage is at a fixed rate.</span></p>
+                </div>
+
+                <!-- Tracks in their entered order -->
+                <table class="dtable stack tracks" role="table" style="margin-top:var(--s-3)">
+                  <caption class="sr-only" data-v="tracks-cap">Mortgage tracks, Summit Bank, as of the end of September 2026</caption>
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader" scope="col" style="width:32%">
+                        <span class="t-name" style="font-size:13px;color:inherit">Track
+                          <span class="tt-wrap">
+                            <button class="info-btn" type="button" aria-label="What is a mortgage track?" aria-expanded="false" aria-controls="tt-track" aria-describedby="tt-track" data-tt>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                            </button>
+                            <span class="tt" id="tt-track" role="tooltip">One part of your mortgage, with its own type of interest rate. Most Israeli mortgages have 2 or 3.</span>
+                          </span></span></th>
+                      <th role="columnheader" scope="col">Balance</th>
+                      <th role="columnheader" scope="col">Annual interest rate</th>
+                      <th role="columnheader" scope="col">
+                        <span class="t-name" style="font-size:13px;color:inherit">Grows with inflation (CPI-linked)
+                          <span class="tt-wrap">
+                            <button class="info-btn" type="button" aria-label="What does &quot;CPI-linked&quot; mean?" aria-expanded="false" aria-controls="tt-cpi" aria-describedby="tt-cpi" data-tt>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                            </button>
+                            <span class="tt" id="tt-cpi" role="tooltip">Grows with inflation (CPI-linked): what you owe rises with prices. This estimate holds inflation at 0%.</span>
+                          </span></span></th>
+                      <th role="columnheader" scope="col">Monthly payment</th>
+                      <th role="columnheader" scope="col">Months left</th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    <tr role="row" data-track="prime">
+                      <th role="rowheader" scope="row" class="c-name">
+                        <span class="t-name">Prime track: moves with the banks' base rate (Prime − 0.5)
+                          <span class="tt-wrap">
+                            <button class="info-btn" type="button" aria-label="What is prime?" aria-expanded="false" aria-controls="tt-prime" aria-describedby="tt-prime" data-tt>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                            </button>
+                            <span class="tt" id="tt-prime" role="tooltip">The base rate banks use: the Bank of Israel rate plus 1.5 percentage points (for example 4.5% → 6%). Prime-linked loans move when it moves.</span>
+                          </span></span></th>
+                      <td role="cell" class="c-bal" data-label="Balance"><span class="t-val">₪370,000</span></td>
+                      <td role="cell" class="c-rate" data-label="Annual interest rate">5.5%</td>
+                      <td role="cell" class="c-cpi" data-label="CPI-linked">No</td>
+                      <td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val">₪2,392</span></td>
+                      <td role="cell" class="c-left" data-label="Months left">270</td>
+                    </tr>
+                    <tr role="row" data-track="kalatz">
+                      <th role="rowheader" scope="row" class="c-name"><span class="t-name">Fixed, not linked (<i>kalatz</i>)</span></th>
+                      <td role="cell" class="c-bal" data-label="Balance"><span class="t-val">₪360,000</span></td>
+                      <td role="cell" class="c-rate" data-label="Annual interest rate">4.8%</td>
+                      <td role="cell" class="c-cpi" data-label="CPI-linked">No</td>
+                      <td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val">₪2,183</span></td>
+                      <td role="cell" class="c-left" data-label="Months left">270</td>
+                    </tr>
+                    <tr role="row" data-track="katz">
+                      <th role="rowheader" scope="row" class="c-name"><span class="t-name">Fixed, CPI-linked (<i>katz</i>)</span></th>
+                      <td role="cell" class="c-bal" data-label="Balance"><span class="t-val">₪330,000</span></td>
+                      <td role="cell" class="c-rate" data-label="Annual interest rate">3.2%</td>
+                      <td role="cell" class="c-cpi" data-label="CPI-linked">Yes</td>
+                      <td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val">₪1,716</span></td>
+                      <td role="cell" class="c-left" data-label="Months left">270</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="sec-foot">
+                  <a class="btn btn-soft" href="household-step.html?mode=edit&amp;from=debts#step-5">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+                    Edit mortgage</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 6. Footer (DB-07: no glossary; terms are explained inline) ===== -->
+        <footer class="foot">
+          <div>
+            <p>Breathing Room is for education and guidance. It isn't financial advice.</p>
+          </div>
+          <!-- PO REVIEW 2026-12-17 (#1): footer "Talk to a person (free)" link removed (rail/menu keep it) -->
+        </footer>
+
+        <!-- =================================================================
+             DESIGN REFERENCE – other states. Hidden until "Show other states".
+             ================================================================= -->
+        <section class="ref" id="ref-states" aria-labelledby="ref-h" hidden>
+          <p class="ref-eb">Design reference, not part of the screen</p>
+          <h2 id="ref-h" tabindex="-1">Other states of this screen</h2>
+          <div class="ref-grid">
+
+            <div class="ref-item">
+              <h3>Loading: indicator and group headers first, then rows</h3>
+              <div class="card" aria-busy="true">
+                <span class="sr-only">Loading</span>
+                <div aria-hidden="true" style="display:grid;gap:10px">
+                  <span class="sk" style="width:40%;height:14px"></span>
+                  <span class="sk" style="width:85%;height:12px"></span>
+                  <span class="sk" style="width:100%;height:8px;margin-top:8px"></span>
+                </div>
+                <div aria-hidden="true" style="margin-top:22px;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center">
+                  <span class="sk" style="width:40px;height:40px;border-radius:12px"></span>
+                  <span><span class="sk" style="width:50%;height:14px"></span><span class="sk" style="width:70%;height:12px;margin-top:8px"></span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Empty group: short-term (good news, the one illustrated empty)</h3>
+              <div class="empty">
+                <svg class="empty-art" viewBox="0 0 160 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="eb" cx="36%" cy="30%" r="75%">
+                      <stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/>
+                    </radialGradient>
+                  </defs>
+                  <path d="M18 112c14-4 22-14 30-28" stroke="#8DB8F2" stroke-width="2.5" stroke-dasharray="0.5 7"/>
+                  <circle cx="18" cy="112" r="4" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+                  <g class="bub-float">
+                    <circle cx="86" cy="54" r="38" fill="url(#eb)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".75"/>
+                    <path d="M58 40a32 32 0 0 1 16-16" stroke="#fff" stroke-width="5"/>
+                    <path d="M71 55l10 10 20-22" stroke="#0064E0" stroke-width="3.5"/>
+                    <circle cx="108" cy="78" r="2" fill="#0064E0" opacity=".45"/>
+                  </g>
+                  <g class="bub-float b2">
+                    <circle cx="136" cy="26" r="6" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+                    <circle cx="140" cy="88" r="4" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+                  </g>
+                </svg>
+                <h4>No short-term debt. That's a good place to be.</h4>
+                <a class="btn btn-soft" href="household-step.html?mode=edit&amp;from=debts#step-6">Add a debt</a>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Empty group: home and committed (a calm line, never hidden)</h3>
+              <div class="card">
+                <div class="calm-empty"><span>No mortgage.</span><a class="link" href="household-step.html?mode=edit&amp;from=debts#step-5" style="padding:0 12px">Add a mortgage</a></div>
+                <!-- SCORECARD ROUND 2026-12-01 (A28): never a bare "installments"; shared action name -->
+                <div class="calm-empty"><span>No interest-free installments right now.</span><a class="link" href="statement-upload.html?from=debts" style="padding:0 12px">Add a statement</a></div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Error: one group fails, the others stay</h3>
+              <div class="card">
+                <div class="errblock">
+                  <p>We couldn't show this right now.</p>
+                  <button class="btn btn-soft" type="button">Try again</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Partial: a loan missing a required field (amber = the chip only)</h3>
+              <div class="card" style="padding:4px 20px 16px">
+                <div class="row-card" style="border-bottom:0">
+                  <div class="d-l1"><span class="d-title">Personal loan <span style="font-weight:500;color:var(--muted-foreground)">· Card One</span></span>
+                    <span class="chip chip-amber"><i class="dia"></i>Needs a look</span></div>
+                  <p class="d-l2 num" style="margin-top:4px"><b>₪10,500</b> balance<span class="sep" aria-hidden="true">·</span><span class="missing">Annual interest rate: <span aria-hidden="true">—</span><span class="sr-only">not added</span></span><span class="sep" aria-hidden="true">·</span><b>₪402</b> a month</p>
+                  <p class="row-note">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                    <span>Add its annual interest rate so your plan can include it. <a href="household-step.html?mode=edit&amp;from=debts#step-6">Add it</a><span class="plan-out">Not in your plan yet.</span></span></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Payment doesn't cover interest (neutral, stays in the plan) + Updated marker after an edit</h3>
+              <div class="card" style="padding:4px 20px 16px">
+                <div class="row-card" style="border-bottom:0">
+                  <div class="d-l1"><span class="d-title">Revolving credit <span style="font-weight:500;color:var(--muted-foreground)">· Card One</span></span>
+                    <span class="updated">Updated</span></div>
+                  <p class="d-l2 num" style="margin-top:4px"><b>₪7,200</b> balance<span class="sep" aria-hidden="true">·</span>14.5%<span class="sep" aria-hidden="true">·</span><b>₪80</b> a month</p>
+                  <p class="row-note">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                    <span>This payment doesn't cover the interest yet, so the balance isn't going down. It's still part of your plan.</span></p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom tabs -->
+<nav class="tabbar" aria-label="Main navigation (mobile)">
+  <a href="overview.html" aria-current="true"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg></span>Overview</a>
+  <a href="plan.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg></span>Your plan</a>
+  <a href="household.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>Household details</a>
+</nav>
+
+<!-- DB-15: review toggle for the design-reference states (default hidden) -->
+<!-- NOA ROUND 2026-11-22 (B06): rendered only when the address has ?states / &states -->
+<button class="ref-toggle" type="button" aria-expanded="false" aria-controls="ref-states" data-ref-toggle hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+  <span>Show other states</span></button>
+
+<!-- ===== Mobile menu sheet (X-02) ===== -->
+<div class="sheet-scrim" hidden data-sheet-scrim></div>
+<div class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-h" hidden data-sheet>
+  <span class="sheet-grab" aria-hidden="true"></span>
+  <div class="sheet-head">
+    <h2 id="menu-h">Menu</h2>
+    <button class="icon-btn" type="button" aria-label="Close" data-sheet-close>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <!-- SCORECARD ROUND 2026-12-01 (D22 one shell, identical to overview.html): free help first (same chat icon),
+       About this demo, Case study, Back to the homepage, "Signed in as {name}" last (status, not a link) -->
+  <ul class="sheet-list">
+    <li><a href="plan.html#free-help"><span class="sh-l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>Talk to a person (free)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#about-demo">About this demo<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#case-study">Case study<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html">Back to the homepage<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <!-- NOA-13 (fix round 1) --><li data-s4><a href="overview.html?reset" data-start-over>Start over (back to the example household)<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li class="sheet-signed"><p class="signed"><span class="av" aria-hidden="true" data-user-av>N</span><span>Signed in as <b data-user-name>Noa</b></span></p></li>
+  </ul>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var motion = root.classList.contains('motion');
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+
+  function $(s, c) { return (c || document).querySelector(s); }
+
+  /* =====================================================================
+     STAGE 4: every figure comes from the shared state (assets/js/state.js + calc.js,
+     docs/finance/stage4-derived-numbers.md §3.2–3.3, §5). The reviewed markup stays as the
+     template; rows follow the debts in the state (edited, removed or added in Household details).
+     October (decision #1) comes from the state; ?added=oct still turns it on (state.js).
+     ===================================================================== */
+  var V = BR.state.derive(), UI = BR.ui, F = BR.fmt, OCT = V.oct;
+  function money(n) { return F.money(n); }
+  function setV(k, t) { $$('[data-v="' + k + '"]').forEach(function (el) { el.textContent = t; }); }
+  var YOU = '<span class="updated upd-you">You updated this</span>';   /* content stage4-states §5 C4 */
+  function you(cell, on) {
+    var c = $('.upd-you', cell);
+    if (on && !c) cell.insertAdjacentHTML('beforeend', YOU);
+    if (!on && c) c.remove();
+  }
+
+  if (OCT) {
+    $$('[data-oct-marker]').forEach(function (el) { el.hidden = false; });   /* one marker for the screen (A29) */
+  }
+  setV('asof', 'As of the end of ' + F.monthLong(V.asOfMonth));
+
+  /* ---- 1. Pay going to debt (bands: finance §3.5; A15 note only on Stretched) ---- */
+  (function ratio() {
+    var b = V.bands.dsrTotal.band, B = UI.band(b), pct = F.pct(V.dsrTotal, 'dsrTotal');
+    UI.chip($('[data-rl-chip]'), b);
+    setV('rl-pct', pct);
+    /* CON-R5: a one-line meaning for every band; Heavy gets a visible note too */
+    var NOTE = { comfortable: 'Within the comfortable range for this rule of thumb.', stretched: 'A range, not a grade. Worth working on.', heavy: 'A range, not a grade. Your plan shows where to start.' };
+    var rn = $('[data-rl-note]'); rn.hidden = b !== 'stretched' && b !== 'heavy'; if (b && b !== 'comfortable') rn.textContent = NOTE[b];
+    /* FIN-S1: after an income edit the base is today's take-home pay, not the window average */
+    var inc = V.changes.income;
+    $('.ratio-text').innerHTML = 'Debt payments take <b class="num" data-v="rl-pct">' + pct + '</b> of your ' + (inc ? '' : 'average ') + 'take-home pay, mortgage included.';
+    $('[data-rl-sr]').textContent = 'Pay going to debt, mortgage included: ' + pct + ' of ' + (inc ? 'take-home pay, with your changes' : 'average take-home pay') + '. ' + B.label + ', step ' + B.step + ' of 3.' + (NOTE[b] ? ' ' + NOTE[b] : '');
+    setV('rl-base', inc ? 'Based on your take-home pay of ' + money(V.planningIncome) + ' a month, with your changes.' : 'Based on your average take-home pay of ' + money(V.planningIncome) + ' (' + V.window + ').');
+    UI.scale($('[data-rl-scale]'), b, V.bands.dsrTotal.at);
+    UI.scaleLabels($('[data-rl-lbl]'), b);
+  })();
+
+  /* ---- 2. Short-term debt: one row per debt in the state, highest rate first ---- */
+  (function shortTerm() {
+    setV('short-bal', money(V.short.balance));
+    setV('short-count', ' across ' + UI.plural(V.short.count, 'debt'));
+    setV('short-mon', money(V.short.monthly));
+    var tbody = $('#body-short tbody'), tmpl = {};
+    $$('tr[data-debt]', tbody).forEach(function (tr) { tmpl[tr.getAttribute('data-debt')] = tr; });
+    var ICON_CARD = $('.t-via svg', tmpl.personal).outerHTML, ICON_BANK = $('.t-via svg', tmpl.car).outerHTML;
+    var PEN = $('.row-edit', tmpl.car).innerHTML, tag = $('.rate-tag', tbody);
+    var rows = [];
+    V.debts.forEach(function (d) {
+      if (!(d.balance > 0) && !(d.excluded && d.enteredBalance > 0)) return;
+      var tr = tmpl[d.k];
+      if (tr) delete tmpl[d.k];
+      else {   /* a debt added in Household details: same row pattern, no lender line */
+        tr = document.createElement('tr'); tr.setAttribute('role', 'row'); tr.setAttribute('data-debt', d.k);
+        tr.innerHTML = '<th role="rowheader" scope="row" class="c-name"><span class="t-name">' + UI.esc(d.short) + '</span></th>' +
+          '<td role="cell" class="c-bal" data-label="Balance"><span class="t-val"></span></td>' +
+          '<td role="cell" class="c-rate" data-label="Annual interest rate"></td>' +
+          '<td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val"></span></td>' +
+          '<td role="cell" class="c-via left" data-label="Paid via"><span class="t-via"></span></td>' +
+          '<td role="cell" class="c-end left" data-label="Estimated end"><span class="t-end"></span></td>' +
+          '<td role="cell" class="c-edit"><a class="row-edit">' + PEN + '</a></td>';
+      }
+      var edHref = UI.editHref(d.group === 'loans' ? 6 : 7, 'debts');
+      $('.c-bal .t-val', tr).textContent = money(d.excluded ? d.enteredBalance : d.balance);
+      /* FIX ROUND 1 · QA-S9: an empty rate shows "–" and asks for it (consolidation.md "Partial" copy), never 0.0% */
+      $('.c-rate', tr).innerHTML = d.needsRate
+        ? '–<span class="t-assume t-need">We need its annual interest rate to include it. <a class="link" href="' + edHref + '" aria-label="Add the rate for ' + UI.esc(d.short) + '">Add its rate</a></span>'
+        : (+d.rate).toFixed(1) + '%';
+      /* FIN-S10: an empty payment is never shown as ₪0 (household-step.md "Needed for your plan") */
+      var payCell = $('.c-pay .t-val', tr);
+      if (d.needsPayment) payCell.innerHTML = (d.excluded ? '–' : money(d.payment)) + '<span class="t-assume t-need">Needed for your plan. <a class="link" href="' + edHref + '" aria-label="Add the monthly payment for ' + UI.esc(d.short) + '">Edit</a></span>';
+      else payCell.textContent = money(d.od ? V.odInterest : d.payment);
+      if (d.od) {
+        $('.c-bal .t-sub', tr).textContent = 'of ' + money(V.overdraft.limit) + ' limit';
+        $('.use-bar b', tr).style.setProperty('--w', Math.min(100, BR.calc.round0(V.odUsePct || 0)) + '%');
+      } else {
+        var card = d.group === 'odcc' || (d.src && d.src.via === 'card');
+        $('.t-via', tr).innerHTML = (card ? ICON_CARD + 'Card charge' : ICON_BANK + 'Bank debit');
+        var rev = d.kind === 'rev';
+        $('.t-end', tr).innerHTML = d.excluded ? '–' : d.monthsLeft == null
+          ? "This payment doesn't cover the interest"                                   /* finance §3.3 */
+          : 'around ' + F.month(d.endMonth) + (rev ? '<span class="t-assume">if you pay ' + money(d.payment) + ' a month and add nothing new</span>' : '');
+      }
+      var ed = $('.row-edit', tr);
+      ed.setAttribute('href', edHref);   /* decision #5 */
+      if (!ed.hasAttribute('aria-label')) ed.setAttribute('aria-label', 'Edit ' + d.short);
+      you($('.c-name', tr), d.touched);
+      rows.push({ tr: tr, rate: d.needsRate ? -1 : +d.rate || 0, bal: d.balance });   /* QA-S9: no rate = no "Highest rate" claim, listed last */
+    });
+    Object.keys(tmpl).forEach(function (k) { tmpl[k].remove(); });   /* paid off or removed */
+    rows.sort(function (a, b) { return (b.rate - a.rate) || (a.bal - b.bal); });
+    rows.forEach(function (r) { tbody.appendChild(r.tr); });
+    /* B09: the "Highest rate" tag sits on the highest-rate row */
+    if (tag) { if (rows.length) $('.t-name', rows[0].tr).insertAdjacentElement('afterend', tag); else tag.remove(); }
+
+    var rv = V.debts.filter(function (d) { return d.kind === 'rev' && d.balance > 0; })[0];
+    var nRev = $('[data-note="rev"]'), nOd = $('[data-note="od"]');
+    nRev.hidden = !rv;
+    if (rv) nRev.textContent = "Revolving credit's end date assumes you keep paying " + money(rv.payment) + ' a month, the rate stays at ' + (+rv.rate).toFixed(1) + '%, and nothing new goes on the card. New card spending moves it later.';
+    nOd.hidden = !(V.overdraft.balance > 0);
+    nOd.textContent = "The overdraft has no fixed payment. This is about what its interest costs a month at today's balance (" + money(V.W.month.odCharged) + ' was charged in ' + F.monthName(V.asOfMonth) + ').';
+  })();
+
+  /* ---- 4. Interest-free installments (finance §3.3 ifi; C7 note for a "with interest" answer) ---- */
+  (function installments() {
+    setV('ifi-left', money(V.ifi.left)); setV('ifi-mon', money(V.ifi.monthly)); setV('ifi-count', UI.plural(V.ifi.count, 'purchase'));
+    var NAMES = { appliances: 'Fridge &amp; washing machine', hotel: 'Family hotel, Galilee', carInsurance: 'Car insurance (annual policy)', cookware: 'Cookware set (Kitchen &amp; Co)' };
+    var CARDS = { 'card-one': 'Card One', 'card-meridian': 'Meridian Card' };
+    var sepList = $('ul.inst-list[data-sep-only]'), octList = $('ul.inst-list[data-oct-only]');
+    var list = OCT ? octList : sepList;
+    if (OCT) { sepList.remove(); octList.hidden = false; }
+    var ICON = $('.i-card svg', list).outerHTML;
+    var items = V.ifi.items.slice().sort(function (a, b) { return BR.calc.mIndex(a.ends) - BR.calc.mIndex(b.ends); });   /* soonest first; stable */
+    list.innerHTML = items.map(function (it) {
+      var pips = ''; for (var i = 0; i < it.of; i++) pips += i < it.n ? '<i class="on" style="--p:' + i + '"></i>' : '<i></i>';
+      var credit = it.answer === 'credit'
+        ? '<span class="i-credit">You marked this as with interest. Add it as a debt so its interest counts. <a class="link" href="' + UI.addDebtHref(it.key, 'debts') + '" aria-label="Add ' + UI.esc(it.merchant) + ' as a debt">Add it as a debt</a></span>'
+        : '';
+      return '<li class="inst" data-ifi="' + it.key + '"><span class="i-name">' + (NAMES[it.key] || UI.esc(it.name)) + '</span>' +
+        '<span class="i-amt num"><b>' + money(it.monthly) + '</b> a month</span>' +
+        '<span class="i-prog"><span class="pips" aria-hidden="true">' + pips + '</span>Payment ' + it.n + ' of ' + it.of + '</span>' +
+        '<span class="i-end">ends ' + F.month(it.ends) + '</span>' +
+        '<span class="i-card">' + ICON + (CARDS[it.card] || '') + '</span>' + credit + '</li>';
+    }).join('');
+  })();
+
+  /* ---- 5. Home (mortgage) ---- */
+  (function home() {
+    var h = V.home, tracks = BR.state.get('mortgage.tracks') || {}, touched = BR.state.get('touched') || {};
+    setV('tracks', UI.plural(h.tracks, 'track')); $('[data-v="tracks"]').hidden = !h.tracks;
+    setV('home-bal', money(h.balance)); setV('home-pay', money(h.monthly));
+    var end = $('[data-v="home-end"]');
+    end.hidden = !h.endMonth; if (end.previousElementSibling) end.previousElementSibling.hidden = !h.endMonth;
+    if (h.endMonth) end.textContent = 'ends around ' + F.month(h.endMonth);
+    var fl = $('[data-fixed-line]'), pct = h.fixedSharePct == null ? null : BR.calc.round0(h.fixedSharePct);
+    fl.hidden = pct == null;
+    if (pct != null) {
+      $('.fx', fl).style.flex = pct + ' 0 0'; $('.fl', fl).style.flex = (100 - pct) + ' 0 0';
+      setV('fixed-txt', pct + '% of your mortgage is at a fixed rate.');
+    }
+    setV('tracks-cap', 'Mortgage tracks, Summit Bank, as of the end of ' + F.monthLong(V.asOfMonth));
+    var tbody = $('#body-home tbody'), tmpl = {};
+    $$('tr[data-track]', tbody).forEach(function (tr) { tmpl[tr.getAttribute('data-track')] = tr; });
+    var useTracks = !h.none && !h.combined;
+    if (useTracks) Object.keys(tracks).forEach(function (k) {
+      var t = tracks[k]; if (!t) return;
+      var tr = tmpl[k];
+      if (tr) delete tmpl[k];
+      else {
+        tr = document.createElement('tr'); tr.setAttribute('role', 'row'); tr.setAttribute('data-track', k);
+        tr.innerHTML = '<th role="rowheader" scope="row" class="c-name"><span class="t-name">' + UI.esc(t.name || 'Track') + '</span></th>' +
+          '<td role="cell" class="c-bal" data-label="Balance"><span class="t-val"></span></td><td role="cell" class="c-rate" data-label="Annual interest rate"></td>' +
+          '<td role="cell" class="c-cpi" data-label="CPI-linked"></td><td role="cell" class="c-pay" data-label="Monthly payment"><span class="t-val"></span></td>' +
+          '<td role="cell" class="c-left" data-label="Months left"></td>';
+        tbody.appendChild(tr);
+      }
+      $('.c-bal .t-val', tr).textContent = money(t.balance);
+      $('.c-rate', tr).textContent = BR.calc.isBlank(t.rate) ? '–' : (+t.rate).toFixed(1) + '%';   /* QA-S9 */
+      $('.c-cpi', tr).textContent = t.cpi ? 'Yes' : 'No';
+      $('.c-pay .t-val', tr).textContent = BR.calc.isBlank(t.payment) ? '–' : money(t.payment);
+      $('.c-left', tr).textContent = t.months > 0 ? String(t.months) : '–';
+      you($('.c-name', tr), BR.calc.isTouched(touched, 'mortgage.tracks.' + k));
+    });
+    Object.keys(tmpl).forEach(function (k) { tmpl[k].remove(); });
+    $('#body-home table.tracks').hidden = !useTracks;
+  })();
+
+  /* ---------------- disclosure groups ----------------
+     Markup ships every group open, so the page is complete without JS.
+     JS collapses Committed and Home, unless the URL targets them. */
+  var groups = $$('[data-group]');
+  function setOpen(g, open) {
+    g.querySelector('[data-disc]').setAttribute('aria-expanded', open ? 'true' : 'false');
+    g.classList.toggle('closed', !open);
+  }
+  var target = (location.hash || '').slice(1);
+  groups.forEach(function (g) {
+    var b = g.querySelector('[data-disc]');
+    b.addEventListener('click', function () { setOpen(g, b.getAttribute('aria-expanded') !== 'true'); });
+    if (g.hasAttribute('data-collapsed') && g.id !== target) setOpen(g, false);
+  });
+  requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('disc-ready'); }); });
+
+  function openGroup(id, focus) {
+    var g = document.getElementById(id);
+    if (!g || !g.hasAttribute('data-group')) return;
+    setOpen(g, true);
+    g.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' });
+    if (focus) g.querySelector('[data-disc]').focus({ preventScroll: true });
+  }
+  /* Overview deep links (#debts-short / -committed / -home) open and scroll to the group */
+  if (target) setTimeout(function () { openGroup(target, false); }, 0);
+
+  /* ---------------- info toggletips (same behaviour as overview) ---------------- */
+  function place(tt) {
+    tt.style.setProperty('--dx', '0px');
+    var r = tt.getBoundingClientRect(), vw = document.documentElement.clientWidth, dx = 0;
+    if (r.right > vw - 12) dx = vw - 12 - r.right;
+    if (r.left + dx < 12) dx = 12 - r.left;
+    tt.style.setProperty('--dx', Math.round(dx) + 'px');
+  }
+  var tips = $$('[data-tt]');
+  function closeAll(except) {
+    tips.forEach(function (b) {
+      if (b === except) return;
+      var t = document.getElementById(b.getAttribute('aria-controls'));
+      t.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  tips.forEach(function (b) {
+    var tt = document.getElementById(b.getAttribute('aria-controls'));
+    var wrap = b.closest('.tt-wrap');
+    wrap.addEventListener('mouseenter', function () { place(tt); });
+    b.addEventListener('focus', function () { place(tt); });
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();   /* the ⓘ sits inside headers; never toggle the group */
+      var open = !tt.classList.contains('open');
+      closeAll(b);
+      if (open) place(tt);
+      tt.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(null); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.tt-wrap')) closeAll(null); });
+
+  /* ---------------- DB-15: "Show other states" review toggle ---------------- */
+  var refBtn = document.querySelector('[data-ref-toggle]'), ref = document.getElementById('ref-states');
+  /* NOA ROUND 2026-11-22 (B06): a mystery control to every viewer but the reviewer – only with ?states */
+  if (/[?&]states\b/.test(location.search)) { refBtn.hidden = false; document.body.classList.add('has-states'); /* PO REVIEW 2026-12-17 (#13) */ }
+  else { refBtn.remove(); refBtn = null; }
+  if (refBtn) refBtn.addEventListener('click', function () {
+    var show = ref.hidden;
+    ref.hidden = !show;
+    refBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    refBtn.querySelector('span').textContent = show ? 'Hide other states' : 'Show other states';
+    if (show) {
+      ref.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' });
+      document.getElementById('ref-h').focus({ preventScroll: true });
+    }
+  });
+
+  /* ---------------- motion failsafe ---------------- */
+  if (motion) setTimeout(function () { root.classList.add('settled'); }, 3200);
+})();
+</script>
+
+<script>
+/* =====================================================================
+   FIX ROUND 2026-11-22 – shared shell behaviour (identical on every app screen)
+   1. Mobile menu sheet (X-02): focus trap, Esc / scrim close, focus returns.
+   2. Month/scope bar scrolls away on scroll-down, returns on scroll-up (X-03).
+   ===================================================================== */
+(function () {
+  /* NOA ROUND 2026-11-22 (A03/B21): "Signed in as {name}" – the name typed on sign-up, default "Noa" */
+  var userName = 'Noa';
+  try { var stored = sessionStorage.getItem('br-name'); if (stored && stored.trim()) userName = stored.trim(); } catch (e) {}
+  Array.prototype.forEach.call(document.querySelectorAll('[data-user-name]'), function (el) { el.textContent = userName; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-user-av]'), function (el) { el.textContent = userName.charAt(0).toUpperCase(); });
+
+  /* STAGE 4 (decision #1): the October state lives in the shared state (assets/js/state.js); the old
+     "carry added=oct on every link" rewrite is gone. Old links with ?added=oct still turn it on. */
+
+  var btn = document.querySelector('[data-menu-btn]'), sheet = document.querySelector('[data-sheet]'),
+      scrim = document.querySelector('[data-sheet-scrim]');
+  if (btn && sheet && scrim) {
+    var closeBtn = sheet.querySelector('[data-sheet-close]'), returnTo = null;
+    var focusables = function () {
+      return Array.prototype.slice.call(sheet.querySelectorAll('a[href], button:not([disabled])'));
+    };
+    var open = function () {
+      returnTo = document.activeElement;
+      sheet.hidden = false; scrim.hidden = false;
+      sheet.classList.remove('enter'); void sheet.offsetWidth; sheet.classList.add('enter');
+      btn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('sheet-open');
+      closeBtn.focus();
+    };
+    var close = function (restore) {
+      if (sheet.hidden) return;
+      sheet.hidden = true; scrim.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('sheet-open');
+      if (restore !== false) (returnTo && document.contains(returnTo) ? returnTo : btn).focus();
+    };
+    btn.addEventListener('click', open);
+    closeBtn.addEventListener('click', function () { close(); });
+    scrim.addEventListener('click', function () { close(); });
+    sheet.addEventListener('click', function (e) { if (e.target.closest('a[href]')) close(false); });
+    document.addEventListener('keydown', function (e) {
+      if (sheet.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.key === 'Tab') {
+        var f = focusables(), first = f[0], last = f[f.length - 1];
+        if (!sheet.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+        else if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+        else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+      }
+    }, true);
+    window.matchMedia('(max-width: 860px)').addEventListener('change', function (e) { if (!e.matches) close(false); });
+  }
+
+  var bar = document.querySelector('[data-monthbar]');
+  if (bar) {
+    var mq = window.matchMedia('(max-width: 860px)'), lastY = window.pageYOffset, ticking = false;
+    var update = function () {
+      ticking = false;
+      var y = window.pageYOffset;
+      if (!mq.matches || y < 80) bar.classList.remove('is-away');
+      else if (y > lastY + 6) bar.classList.add('is-away');
+      else if (y < lastY - 6) bar.classList.remove('is-away');
+      if (Math.abs(y - lastY) > 6 || y < 80) lastY = y;
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    /* keyboard focus moving into a hidden bar brings it back */
+    bar.addEventListener('focusin', function () { bar.classList.remove('is-away'); });
+  }
+})();
+</script>
+</body>
+</html>

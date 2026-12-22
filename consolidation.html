@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combining loans into one – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel sign only (U+20AA), after Figtree in the stack -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  /* Motion is opt-in: only when JS runs and the user hasn't asked for
+     reduced motion. Without this class everything renders in its final state. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+  }
+</script>
+<style>
+/* =====================================================================
+   TOKENS – copied 1:1 from overview.html (Cobalt v2)
+   ===================================================================== */
+:root {
+  --background:        #F6F8FB;
+  --card:              #FFFFFF;
+  --border:            #E4E9F2;
+  --border-strong:     #CED7E6;
+  --muted:             #F1F5FB;
+
+  --foreground:        #0B1230;
+  --text:              #2B3550;
+  --muted-foreground:  #5B6785;
+
+  --primary:           #0064E0;
+  --primary-hover:     #0457CB;
+  --primary-deep:      #0049B0;
+  --primary-foreground:#FFFFFF;
+  --primary-tint:      #EBF3FE;
+  --primary-tint-2:    #D4E5FC;
+  --primary-mid:       #8DB8F2;
+  --ring:              #1876F2;
+
+  --attention:         #F2A918;
+  --attention-soft:    #F7D58A;
+  --attention-ink:     #8A5A00;
+  --attention-tint:    #FDF1D6;
+
+  --chart-in:          var(--primary);
+  --chart-out:         #1E2A55;
+  --chart-grid:        #EBEFF6;
+  --chart-limit:       #5B6785;
+
+  --font: "Figtree", "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px;
+  --text-xl: 20px; --text-2xl: 28px; --text-kpi: 40px;
+
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-pill: 100px;
+  --shadow-card: 0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop: 0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  --sidebar-w: 248px;
+  --toc-w: 232px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-padding-top: 24px; }
+body {
+  font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 10px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 50;
+  background: var(--foreground); color: #fff; padding: 12px 18px;
+  border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+@media (min-width: 861px) { .mob-only { display: none !important; } }
+
+/* =====================================================================
+   SHELL – identical to overview.html
+   ===================================================================== */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: var(--s-6);
+  padding: var(--s-6) var(--s-4);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 var(--s-3);
+  color: var(--foreground); text-decoration: none;
+  font-weight: 700; font-size: 18px; letter-spacing: -0.01em;
+}
+.logo-mark { position: relative; flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary); }
+.logo-mark::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); top: 3px; right: 3px; }
+.nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px;
+  color: var(--text); text-decoration: none;
+  font-size: 15px; font-weight: 600;
+  transition: background-color .15s;
+}
+.nav a svg { flex: 0 0 22px; color: var(--muted-foreground); }
+.nav a:hover { background: var(--muted); }
+.nav a[aria-current] { background: var(--primary-tint); color: var(--primary-deep); }
+.nav a[aria-current] svg { color: var(--primary); }
+.rail-action { padding: 0 var(--s-1); }
+.rail-action .btn { width: 100%; }
+.signed {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 var(--s-3);
+  font-size: 13px; font-weight: 600; color: var(--muted-foreground);
+}
+.signed .av {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary-tint); color: var(--primary-deep); font-size: 12px; font-weight: 800;
+}
+.signed b { color: var(--foreground); font-weight: 700; overflow-wrap: anywhere; }
+.signed > span:last-child { min-width: 0; }
+.side-foot { margin-top: auto; display: grid; gap: 2px; padding-top: var(--s-4); border-top: 1px solid var(--border); }
+.side-foot a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-decoration: none;
+}
+.side-foot a:hover { background: var(--muted); color: var(--foreground); }
+.topbar, .tabbar { display: none; }
+
+/* =====================================================================
+   PAGE – breadcrumb, h1, disclaimer line and the scope line (CS-07: scope
+   once, in the header; CO-10: not a sticky bar on mobile). No header action.
+   ===================================================================== */
+main { padding: var(--s-8) var(--s-10) var(--s-12); }
+.page { max-width: 1160px; margin: 0 auto; }
+.page-head { margin-bottom: var(--s-6); }
+h1 { margin-top: 2px; font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1.2; }
+.crumbs { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 14px; font-weight: 700; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; color: var(--primary); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.crumbs .sepc { color: #A9B3C8; }
+.crumbs [aria-current="page"] { color: var(--muted-foreground); }
+.basis { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: var(--s-3); font-size: 14px; font-weight: 600; color: var(--text); }
+.basis .b-item { display: inline-flex; align-items: center; gap: 7px; }
+.basis svg { flex: 0 0 auto; color: var(--primary); }
+.basis .b-sep { color: #A9B3C8; }
+.basis .b-disc { font-weight: 500; color: var(--muted-foreground); }
+
+/* Buttons (overview) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius-pill); border: 0; cursor: pointer;
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, transform .15s var(--ease), box-shadow .15s;
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-soft { background: var(--primary-tint); color: var(--primary-deep); }
+.btn-soft:hover { background: var(--primary-tint-2); }
+.btn-soft svg, .link svg { transition: transform .15s var(--ease); }
+.btn-soft:hover svg.back { transform: translateX(-3px); }
+.link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; font-weight: 700; color: var(--primary); text-decoration: none;
+}
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer;
+}
+.icon-btn:hover { background: var(--muted); color: var(--foreground); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--s-7);
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+h2 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); line-height: 1.3; }
+h2:focus { outline: none; }
+h2:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; }
+.intro { margin-top: 4px; font-size: 15px; color: var(--text); max-width: 46em; }
+.dia { display: inline-block; width: 9px; height: 9px; background: var(--attention); border-radius: 2px; transform: rotate(45deg); flex: 0 0 auto; }
+
+/* Small filled-dot bullet (CO-08/CS-05): never a hollow circle, so it can't read as a radio */
+.dots-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dots-list li { position: relative; padding-left: 18px; }
+.dots-list li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted-foreground); }
+
+/* Toggletip (overview behaviour; edge-clamped like debts; bottom sheet on mobile like plan) */
+.tt-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+.info-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -8px -12px -6px;
+  border: 0; background: transparent; border-radius: 50%; color: var(--muted-foreground); cursor: pointer;
+}
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--primary); }
+.tt {
+  position: absolute; z-index: 15; left: 50%; bottom: calc(100% + 10px);
+  transform: translateX(calc(-30% + var(--dx, 0px)));
+  width: 300px; padding: 12px 14px; border-radius: 12px;
+  background: var(--foreground); color: #fff; text-align: left;
+  font-size: 13px; font-weight: 500; line-height: 1.45; white-space: normal; letter-spacing: 0;
+  box-shadow: var(--shadow-pop);
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+}
+.tt::after { content: ""; position: absolute; top: 100%; left: 30%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--foreground); }
+.tt-wrap:hover .tt, .tt-wrap:focus-within .tt, .tt.open { opacity: 1; visibility: visible; }
+.tt b { font-weight: 700; }
+.tt-close { display: none; }
+
+/* =====================================================================
+   Reading layout – CS-04: the same "main + On this page" grid as the plan,
+   so the main column has the same width on both screens.
+   ===================================================================== */
+.read { display: grid; grid-template-columns: minmax(0, 1fr) var(--toc-w); gap: var(--s-6); align-items: start; }
+/* PO REVIEW 2026-12-17 · round 2: three sections left, so no "On this page" column; the
+   content takes the full page width (same left edge as the header). */
+.read.no-toc { grid-template-columns: minmax(0, 1fr); }
+.read-main { display: grid; gap: var(--s-6); min-width: 0; }
+.toc { grid-column: 2; grid-row: 1; position: sticky; top: var(--s-8); }
+.toc-h { padding: 0 var(--s-3) var(--s-2); font-size: 13px; font-weight: 700; color: var(--muted-foreground); letter-spacing: .02em; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-left: 2px solid var(--border); }
+.toc a {
+  position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-3) 0 var(--s-4);
+  margin-left: -2px; border-left: 2px solid transparent; border-radius: 0 12px 12px 0;
+  font-size: 15px; font-weight: 600; color: var(--text); text-decoration: none;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.toc a:hover { background: var(--muted); color: var(--foreground); }
+.toc a[aria-current="true"] { border-left-color: var(--primary); background: var(--primary-tint); color: var(--primary-deep); font-weight: 700; }
+
+/* ---------- 1 + 2. Verdict and the before/after table ---------- */
+.verdict { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: var(--s-4); align-items: start; }
+.v-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--muted); color: var(--chart-out); }
+.statement {
+  font-size: 23px; font-weight: 600; line-height: 1.35; letter-spacing: -0.012em;
+  color: var(--foreground); text-wrap: pretty;
+}
+.statement b { font-weight: 800; }
+.v-sub { margin-top: 6px; font-size: 15px; color: var(--text); }
+
+/* Comparison table: hatched grey = now, cobalt = with one loan, difference
+   in words. X-07: the difference is plain text with an icon, not a chip, and
+   gain and cost look the same: no colour picks a side. */
+.ctable { width: 100%; margin-top: var(--s-5); border-collapse: separate; border-spacing: 0 10px; table-layout: fixed; }
+.ctable caption { caption-side: top; text-align: left; font-size: 14px; font-weight: 700; color: var(--muted-foreground); padding-bottom: 0; }
+.ctable thead th { padding: 0 16px; font-size: 13px; font-weight: 700; color: var(--muted-foreground); text-align: left; vertical-align: bottom; line-height: 1.3; }
+.ctable thead th.c-with { padding-left: 34px; }
+.ctable tbody th, .ctable tbody td {
+  padding: 18px 16px; vertical-align: top; text-align: left;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: #fff;
+}
+.ctable tbody th { border-left: 1px solid var(--border); border-radius: var(--radius-inner) 0 0 var(--radius-inner); }
+.ctable tbody td:last-child { border-right: 1px solid var(--border); border-radius: 0 var(--radius-inner) var(--radius-inner) 0; }
+.c-lbl { font-size: 15px; font-weight: 700; color: var(--foreground); line-height: 1.35; }
+.cv { display: block; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--foreground); line-height: 1.25; }
+.cv small { font-size: 14px; font-weight: 600; color: var(--muted-foreground); letter-spacing: 0; }
+.c-now .cv { color: var(--text); }
+.mlab { display: none; }
+.ctable td.c-with { position: relative; padding-left: 34px; }
+.ctable td.c-with::before { /* the → between Now and With (decorative) */
+  content: ""; position: absolute; left: -2px; top: 22px; width: 20px; height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6785' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+.cbar { display: flex; justify-content: flex-end; height: 10px; width: var(--w); margin-top: 10px; border-radius: 99px; overflow: hidden; transform-origin: left; }
+.c-now .cbar { background: repeating-linear-gradient(135deg, #C9D3E6 0 4px, #BCC7DD 4px 7px); }
+.c-with .cbar { background: var(--primary); }
+.cbar .fee { display: block; height: 100%; width: var(--f); background: repeating-linear-gradient(135deg, var(--primary-mid) 0 3px, #fff 3px 5px); box-shadow: inset 2px 0 0 #fff; }
+.chelp { margin-top: 8px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); line-height: 1.4; }
+.chelp .key { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }
+.chelp .key.int { background: var(--primary); }
+.chelp .key.fee { background: repeating-linear-gradient(135deg, var(--primary-mid) 0 2px, #fff 2px 3.5px); box-shadow: inset 0 0 0 1px var(--primary-mid); }
+.dtext { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.dtext svg { flex: 0 0 auto; color: var(--muted-foreground); }
+/* PO REVIEW 2026-12-17 · round 2: what "Now" means + the keep-paying variant, merged into
+   one quiet note line under the table (was .tnote + a tinted .compare callout) */
+.cnote { display: flex; gap: 10px; align-items: flex-start; margin-top: var(--s-2); font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.5; }
+.cnote svg { flex: 0 0 auto; margin-top: 2px; color: var(--primary); }
+.cnote b { color: var(--foreground); font-weight: 700; }
+
+/* PO REVIEW 2026-12-17 · round 2: assumptions = one line + a closed accordion.
+   Accordion = the plan's details.explain pattern (same summary, chevron, 44px target). */
+.a-line { display: flex; gap: 10px; align-items: flex-start; margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--border); font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.5; }
+.a-line svg { flex: 0 0 auto; margin-top: 2px; color: var(--muted-foreground); }
+details.explain summary {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; list-style: none;
+  font-size: 14px; font-weight: 700; color: var(--primary);
+}
+details.explain summary::-webkit-details-marker { display: none; }
+details.explain summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+details.explain[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+details.explain summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+details.explain .assume { margin-top: var(--s-1); }
+.why-out { margin-top: var(--s-1); }
+.empty-why-rule .decide-sum { margin-top: 0; }
+[data-empty-rule][hidden] { display: none; }
+.why-out li { font-size: 14px; color: var(--text); line-height: 1.45; max-width: 60em; }
+.why-out b { color: var(--foreground); }
+
+/* ---------- 3. What would be combined ---------- */
+/* Merge list: the 2 debts that would be combined, joined by a dotted
+   connector into one "Together" tile. Decorative, aria-hidden. CO-07: no
+   bubble on the debt total. */
+.merge { display: grid; grid-template-columns: minmax(0,1fr) 56px minmax(0, 236px); align-items: center; margin-top: var(--s-5); }
+.m-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.m-item { display: grid; grid-template-columns: 40px minmax(0,1fr); gap: 14px; align-items: center; min-height: 66px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-inner); background: #fff; }
+.d-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--muted); color: var(--chart-out); }
+.m-name { display: block; font-size: 16px; font-weight: 700; color: var(--foreground); line-height: 1.3; }
+.m-val { display: block; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.m-val b { font-size: 15px; font-weight: 700; color: var(--foreground); }
+.m-join { width: 56px; height: 100%; overflow: visible; }
+.m-total {
+  display: grid; gap: 2px; padding: var(--s-5);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-inner);
+  background: linear-gradient(160deg, var(--muted), #fff 75%);
+}
+.m-total .lbl { font-size: 14px; font-weight: 700; color: var(--muted-foreground); }
+.m-total .big { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1.15; }
+.m-total .sub { font-size: 14px; font-weight: 600; color: var(--text); }
+
+/* PO REVIEW 2026-12-17 · round 2: "What stays as it is" list → one line (+ reasons in a details) */
+.not-inc { margin-top: var(--s-5); font-size: 15px; color: var(--text); }
+.not-inc b { color: var(--foreground); }
+
+/* ---------- 4. Assumptions ---------- */
+.assume { margin-top: var(--s-5); padding: var(--s-5); border-radius: var(--radius-inner); background: var(--muted); }
+.a-grid { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.a-item { display: grid; gap: 2px; align-content: start; padding: var(--s-4); border-radius: 12px; background: #fff; }
+.a-item dt { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.a-item dt .lab { display: inline-flex; align-items: center; gap: 2px; }
+.a-item dd { margin: 0; font-size: 17px; font-weight: 700; color: var(--foreground); letter-spacing: -0.005em; }
+.a-item dd small { font-size: 14px; font-weight: 500; color: var(--text); }
+.a-tag { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 6px; background: var(--muted); font-size: 13px; font-weight: 700; color: var(--muted-foreground); white-space: nowrap; }
+.a-rules { margin-top: var(--s-4); display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.a-rules li { font-size: 14px; font-weight: 600; color: var(--text); }
+
+/* ---------- 5. When it helps / costs more (two equal columns, no winner) ---------- */
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-top: var(--s-5); }
+.side { padding: var(--s-5); border: 1px solid var(--border); border-radius: var(--radius-inner); background: #fff; }
+.s-head { display: flex; gap: 12px; align-items: center; }
+.s-ico { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 12px; background: var(--muted); color: var(--chart-out); }
+.s-head h3 { font-size: 17px; font-weight: 700; color: var(--foreground); letter-spacing: -0.01em; }
+.side .dots-list { margin-top: var(--s-4); }
+.side .dots-list li { font-size: 15px; color: var(--text); }
+/* PO REVIEW 2026-12-17 · round 2: ONE "Before you decide" card replaces five (helps/costs,
+   risk line, home-secured note, what this means, questions). Summary on top, then two
+   equal neutral columns: what to watch out for / what to ask the lender. White card,
+   no cobalt (C-4), no amber (nothing here is about a shortfall). */
+.decide-sum { margin-top: var(--s-3); font-size: 16px; color: var(--foreground); max-width: 46em; line-height: 1.55; }
+.decide-sum b { font-weight: 700; }
+/* STAGE 4: "Nothing to combine right now" (content stage4-states §4.2) */
+.empty-sub { margin-top: var(--s-6); font-size: 16px; font-weight: 700; color: var(--foreground); }
+.card[hidden], [data-v][hidden] { display: none; }
+.side .dots-list li b { color: var(--foreground); }
+.closing { display: flex; }
+/* full-width column (no TOC): keep the verdict icon on the line and the merge diagram compact */
+.verdict { align-items: center; }
+.merge { max-width: 760px; }
+
+/* ---------- Footer: data line + Case study, no disclaimer (CS-06: block 8 has it) ---------- */
+.foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px;
+  margin-top: var(--s-10); padding-top: var(--s-5); border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--muted-foreground);
+}
+.foot-link { font-size: 14px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 var(--s-6); }
+
+/* =====================================================================
+   STATES – design reference block, behind the "Show other states" toggle
+   ===================================================================== */
+.ref { margin-top: var(--s-12); padding: var(--s-7); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); }
+.ref[hidden] { display: none; }
+.ref:focus { outline: none; }
+.ref-eb { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
+.ref > h2 { margin-top: 4px; }
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s-6); margin-top: var(--s-5); }
+.ref-item.wide { grid-column: 1 / -1; }
+.ref-item > h3 { margin-bottom: var(--s-3); font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.ref-item .card { padding: var(--s-5); }
+.ref-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 35;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-pill);
+  background: rgba(255,255,255,.95); color: var(--muted-foreground); box-shadow: var(--shadow-pop);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.ref-toggle:hover { color: var(--foreground); border-color: var(--muted-foreground); }
+.ref-toggle[hidden] { display: none; } /* NOA ROUND 2026-11-22 · B06 */
+.ref-toggle[aria-expanded="true"] { background: var(--foreground); border: 1px solid var(--foreground); color: #fff; }
+.sk { display: block; border-radius: 10px; background: linear-gradient(90deg, #EEF2F8 0%, #F6F8FC 50%, #EEF2F8 100%); background-size: 200% 100%; }
+.motion .sk { animation: sh 1.4s linear infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+.sk-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 16px; align-items: center; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-inner); }
+.sk-row + .sk-row { margin-top: 10px; }
+.calm-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 8px 8px 18px; border-radius: var(--radius-inner); background: var(--muted); font-size: 15px; font-weight: 600; color: var(--foreground); }
+.errblock { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 16px 18px; border-radius: var(--radius-inner); background: var(--muted); }
+.errblock p { font-size: 15px; font-weight: 600; color: var(--foreground); flex: 1 1 200px; }
+.row-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 500; }
+.row-note.attn { background: var(--attention-tint); color: var(--attention-ink); }
+.row-note.attn .dia { margin-top: 6px; }
+.row-note.attn b { color: var(--attention-ink); }
+.row-note.attn a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; font-weight: 700; color: var(--attention-ink); }
+.vlist { display: grid; gap: 12px; }
+.vlist p { font-size: 18px; font-weight: 600; color: var(--foreground); line-height: 1.35; }
+.vlist span { display: block; font-size: 13px; font-weight: 700; color: var(--muted-foreground); letter-spacing: .02em; }
+.org { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-6); padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-inner); background: #fff; }
+.org + .org { margin-top: 8px; }
+.org h4 { margin: 0; font-size: 16px; font-weight: 700; color: var(--foreground); }
+.org p { font-size: 14px; color: var(--text); }
+.org > div { flex: 1 1 260px; padding: 4px 0; }
+
+/* =====================================================================
+   Mobile menu sheet (X-02) – shared with every app-shell screen
+   ===================================================================== */
+.msheet-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(11,18,48,.42); }
+.msheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-height: 85vh; overflow: auto;
+  padding: 8px var(--s-4) calc(var(--s-5) + env(safe-area-inset-bottom));
+  background: #fff; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: 0 -8px 40px -8px rgba(11,18,48,.35);
+}
+.msheet[hidden], .msheet-scrim[hidden] { display: none; }
+.msheet-grab { width: 40px; height: 4px; margin: 4px auto 6px; border-radius: 99px; background: var(--border-strong); }
+.msheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.msheet-head h2 { font-size: 17px; }
+.msheet .signed { padding: 0 var(--s-2); margin: 2px 0 8px; }
+.msheet ul { list-style: none; margin: 0; padding: 0; }
+.msheet li { border-top: 1px solid var(--border); }
+.msheet li a { display: flex; align-items: center; min-height: 52px; padding: 0 var(--s-2); border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--foreground); text-decoration: none; }
+.msheet li a:hover { background: var(--muted); }
+/* SCORECARD ROUND 2026-12-01 · One shell (D22): rail + sheet order and icons = overview.html */
+.side-foot a.help-item { gap: 10px; color: var(--foreground); }
+.side-foot a.help-item svg { flex: 0 0 auto; color: var(--primary); }
+.msheet ul { margin-top: var(--s-3); border-bottom: 1px solid var(--border); }
+.msheet li a { justify-content: space-between; gap: 12px; }
+.msheet li a .hi { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.msheet li a .hi svg { flex: 0 0 auto; color: var(--primary); }
+.msheet li a > svg { flex: 0 0 auto; color: #A9B3C8; }
+.msheet li.msheet-signed .signed { min-height: 52px; margin: 0; font-size: 15px; }
+/* SCORECARD ROUND 2026-12-01 · A29: the October marker renders only in the ?added=oct state */
+.updated { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--primary-tint); color: var(--primary-deep); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.updated::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.updated[hidden] { display: none; }
+.motion .msheet:not([hidden]) { animation: sheet-up .25s var(--ease); }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: .6; } }
+
+/* =====================================================================
+   MOTION – opt-in (.motion), failsafe (.settled at 3.2s), reduced motion off
+   ===================================================================== */
+.motion .rise { opacity: 0; transform: translateY(10px); animation: rise .5s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.motion .cbar { transform: scaleX(0); animation: grow .9s var(--ease) forwards; animation-delay: calc(.45s + var(--r, 0) * 120ms); }
+.motion .m-join { clip-path: inset(0 100% 0 0); animation: reveal 1s var(--ease) .7s forwards; }
+.motion .bub-float { animation: floaty 6s ease-in-out infinite alternate; }
+.motion .bub-float.b2 { animation-duration: 7.5s; animation-delay: -3s; }
+.settled .rise, .settled .cbar, .settled .m-join {
+  animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important;
+}
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes grow { to { transform: scaleX(1); } }
+@keyframes reveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes floaty { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width: 1240px) {
+  :root { --sidebar-w: 220px; --toc-w: 200px; }
+  main { padding: var(--s-6) var(--s-6) var(--s-12); }
+}
+@media (max-width: 1180px) {
+  .read { grid-template-columns: minmax(0, 1fr); }
+  .toc { display: none; }
+  .ref-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  html { scroll-padding-top: 76px; }
+  .card { scroll-margin-top: 76px; }
+  .shell { display: block; }
+  .sidebar { display: none; }
+  body { padding-bottom: 76px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 60px; padding: 0 var(--s-4);
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .topbar .logo { padding: 0; font-size: 16px; }
+  .topbar .right { display: flex; align-items: center; gap: 4px; }
+  .topbar .btn { padding: 0 14px; font-size: 13px; }
+
+  .tabbar {
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    height: 68px; padding-bottom: env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--border);
+  }
+  .tabbar a {
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    font-size: 12px; font-weight: 700; color: var(--muted-foreground); text-decoration: none;
+  }
+  .tabbar a[aria-current] { color: var(--primary-deep); }
+  .tabbar a[aria-current] svg { color: var(--primary); }
+  .tabbar .pillbg { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 99px; }
+  .tabbar a[aria-current] .pillbg { background: var(--primary-tint); }
+
+  main { padding: var(--s-5) var(--s-4) var(--s-8); }
+  .page-head { margin-bottom: var(--s-4); }
+  h1 { font-size: 24px; }
+  .basis { margin-top: 6px; font-size: 13px; }
+  .basis .b-sep { display: none; }
+  .read-main { gap: var(--s-4); }
+  .card { padding: var(--s-5); border-radius: 18px; }
+
+  .verdict { grid-template-columns: 40px minmax(0,1fr); gap: 12px; }
+  .v-ico { width: 40px; height: 40px; border-radius: 12px; }
+  .statement { font-size: 19px; }
+  .v-sub { font-size: 14px; }
+
+  /* Comparison: each row becomes a tile. Label on top, Now → With side by
+     side (3 columns kept as the spec asks), Difference on its own line.
+     CO-03: both values carry a visible label (.mlab). */
+  .ctable, .ctable tbody { display: block; }
+  .ctable { border-spacing: 0; margin-top: var(--s-4); }
+  .ctable caption { display: block; }
+  .ctable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ctable tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "lbl lbl" "now with" "diff diff";
+    gap: 10px 22px; margin-top: 10px; padding: var(--s-4);
+    border: 1px solid var(--border); border-radius: var(--radius-inner); background: #fff;
+  }
+  .ctable tbody th, .ctable tbody td { display: block; padding: 0; border: 0 !important; border-radius: 0 !important; background: transparent; }
+  .ctable .c-lbl { grid-area: lbl; }
+  .ctable .c-now { grid-area: now; }
+  .ctable td.c-with { grid-area: with; padding-left: 0; }
+  .ctable td.c-with::before { left: -21px; top: 22px; width: 18px; height: 18px; background-size: 18px; }
+  .ctable .c-diff { grid-area: diff; padding-top: 10px !important; border-top: 1px solid var(--border) !important; }
+  .mlab { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+  .cv { font-size: 18px; }
+  .cv small { font-size: 13px; }
+  .dtext { font-size: 14px; }
+  .cnote, .a-line { font-size: 13px; }
+
+  .merge { grid-template-columns: 1fr; justify-items: stretch; }
+  .m-join { display: none; }
+  .m-join-mob { display: block; width: 100%; height: 34px; }
+  .m-item { min-height: 0; }
+  .not-inc { font-size: 14px; }
+
+  .assume { padding: var(--s-3); }
+  .a-grid { grid-template-columns: 1fr; gap: 8px; }
+  .a-item { padding: var(--s-3) var(--s-4); }
+  .a-item dt { align-items: flex-start; }
+  .sides { grid-template-columns: 1fr; gap: var(--s-3); }
+  .side { padding: var(--s-4); }
+  .side .dots-list li { font-size: 14px; }
+  .decide-sum { font-size: 15px; }
+  .closing .btn { width: 100%; }
+
+  /* toggletip becomes a bottom sheet (plan) */
+  .tt-wrap:hover .tt, .tt-wrap:focus-within .tt { opacity: 0; visibility: hidden; }
+  .tt, .tt.open {
+    position: fixed; left: 12px; right: 12px; bottom: 80px; top: auto; z-index: 40;
+    width: auto; max-height: 60vh; overflow: auto; transform: none;
+    padding: var(--s-5); border-radius: 18px;
+    background: #fff; color: var(--text); border: 1px solid var(--border);
+    font-size: 15px; box-shadow: 0 -4px 30px -6px rgba(11,18,48,.28);
+  }
+  .tt.open { opacity: 1; visibility: visible; }
+  .tt::after { display: none; }
+  .tt b { color: var(--foreground); }
+  .tt-close { display: grid; position: absolute; top: 6px; right: 6px; }
+  .tt .tt-title { display: block; padding-right: 40px; margin-bottom: 6px; font-size: 16px; font-weight: 700; color: var(--foreground); }
+
+  .ref { padding: var(--s-4); margin-top: var(--s-10); }
+  .ref-toggle { right: 12px; bottom: 80px; }
+  .sk-row { grid-template-columns: 1fr 1fr; }
+  .foot { display: block; }
+  .foot > * + * { margin-top: 6px; }
+}
+@media (min-width: 861px) { .m-join-mob { display: none; } }
+@media (max-width: 400px) {
+  .topbar .btn svg { display: none; }
+  .topbar .btn { padding: 0 12px; }
+  .ctable tbody tr { gap: 10px 18px; }
+  .ctable td.c-with::before { left: -18px; width: 16px; background-size: 16px; }
+}
+/* PO REVIEW 2026-12-17 · S2 Demo note bar – identical on every in-product screen.
+   First child of the main column (.page), above the page header. Not sticky, not dismissible. */
+.demo-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 var(--s-6); padding: 8px 14px; border-radius: var(--radius-control, 12px); background: var(--primary-tint); color: var(--text); font-size: 13px; line-height: 1.45; }
+.demo-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; color: var(--primary); }
+.demo-note span { min-width: 0; overflow-wrap: anywhere; }
+.demo-note b { font-weight: 600; color: inherit; }
+
+/* =====================================================================
+   PO REVIEW 2026-12-17 · mobile/states QA pass (page-scoped). Desktop
+   layout unchanged except the "Show other states" pill position (#9).
+   ===================================================================== */
+@media (max-width: 860px) {
+  /* Closed toggletips take no space at all (they are bottom sheets here). With
+     visibility:hidden alone, any context that drops position:fixed puts the sheet
+     text back in the flow: the ~300px empty space in "Ask the lender" (QA #6). */
+  .tt:not(.open) { display: none; }
+
+  /* #6 Stacked "Before you decide" columns: each card as tall as its content */
+  .sides { align-items: start; }
+  .side { height: auto; }
+
+  /* #8 Comparison rows: "Now" stacked over "With one combined loan", each with
+     its label and its own full-width bar (bars stay comparable); no arrow */
+  .ctable tbody tr,
+  .ctable tbody tr:nth-child(n) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "lbl" "now" "with" "diff";
+    gap: 12px;
+  }
+  .ctable td.c-with::before { content: none; display: none; }
+  .ctable td.c-with { padding-left: 0; }
+}
+@media (max-width: 400px) {
+  .ctable tbody tr, .ctable tbody tr:nth-child(n) { gap: 12px; }
+}
+
+/* #9 "Show other states" pill (?states only). Desktop: bottom-right 24px.
+   Mobile: 12px above the bottom tabs (68px). The page gets bottom room so the
+   pill never covers the last content. */
+.ref-toggle { right: 24px; bottom: 24px; }
+@media (min-width: 861px) {
+  html.states-on main { padding-bottom: calc(var(--s-12) + 24px + 44px); }
+}
+@media (max-width: 860px) {
+  .ref-toggle { right: 16px; bottom: calc(68px + 12px + env(safe-area-inset-bottom)); }
+  html.states-on body { padding-bottom: calc(68px + 12px + 44px + 16px + env(safe-area-inset-bottom)); }
+}
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- ===== Mobile top bar. X-03: soft "Add a statement"; no sticky scope bar under it (CO-10) ===== -->
+<header class="topbar">
+  <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+  <div class="right">
+    <a class="btn btn-soft" href="statement-upload.html?from=consolidation">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add a statement</a>
+    <button class="icon-btn" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="app-menu" data-menu-open>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ===== Desktop left rail. Consolidation is a drill-down of Your plan,
+       so Your plan stays highlighted with aria-current="true", not "page". ===== -->
+  <aside class="sidebar" aria-label="Main">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav">
+        <li><a href="overview.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>
+          Overview</a></li>
+        <li><a href="plan.html" aria-current="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg>
+          Your plan</a></li>
+        <li><a href="household.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+          Household details</a></li>
+      </ul>
+    </nav>
+    <div class="rail-action">
+      <a class="btn btn-primary" href="statement-upload.html?from=consolidation">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add a statement</a>
+    </div>
+    <!-- SCORECARD ROUND 2026-12-01 · One shell (D22): free help first (chat icon), name last – same as overview.html -->
+    <div class="side-foot">
+      <a class="help-item" href="plan.html#free-help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>
+        Talk to a person (free)</a>
+      <a href="landing-v2.html#about-demo">About this demo</a>
+      <a href="landing-v2.html#case-study">Case study</a>
+      <a href="landing-v2.html">Back to the homepage</a>
+      <p class="signed"><span class="av" aria-hidden="true" data-user-initial>N</span><span>Signed in as <b data-user-name>Noa</b></span></p>
+    </div>
+  </aside>
+
+  <div>
+    <main id="main" tabindex="-1">
+      <div class="page">
+        <!-- PO REVIEW 2026-12-17 · S2 Demo note bar: the one place that says "demo" in the product -->
+        <div class="demo-note" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg>
+          <span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" aria-label="Start over: clear your changes" data-start-over>Start over</a></span>
+        </div>
+
+        <!-- ===== 0. Breadcrumb + title + scope (once, here: CS-07) ===== -->
+        <header class="page-head rise" style="--i:0">
+          <nav aria-label="Breadcrumb">
+            <ol class="crumbs">
+              <li><a href="plan.html#consolidation">Your plan</a></li>
+              <li class="sepc" aria-hidden="true">›</li>
+              <li><span aria-current="page">Consolidation</span></li>
+            </ol>
+          </nav>
+          <h1>Combining loans into one</h1>
+          <p class="basis">
+            <span class="b-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+              <span data-v="asof">As of the end of September 2026</span></span>
+            <!-- SCORECARD ROUND 2026-12-01 · A29: one marker on the scope line, ?added=oct only -->
+            <span class="updated" data-oct-only hidden>Updated with October</span>
+            <span class="b-sep" aria-hidden="true">·</span>
+            <span class="b-disc">For guidance and education, not financial advice.</span>
+          </p>
+        </header>
+
+        <!-- PO REVIEW 2026-12-17 · round 2: "On this page" removed – the page now has three
+             sections (comparison, what would be combined, before you decide). -->
+        <div class="read no-toc">
+
+          <div class="read-main">
+
+            <!-- ===== STAGE 4 (decision #8, content stage4-states §4.2): fewer than 2 debts qualify ===== -->
+            <section class="card rise" style="--i:1" id="nothing" aria-labelledby="empty-h" data-con-empty data-s4 hidden>
+              <h2 id="empty-h" tabindex="-1">Nothing to combine right now</h2>
+              <p class="decide-sum" data-v="empty-body"></p>
+              <!-- FIX ROUND 1 · NOA-15: the rule goes behind a "Why?" toggle -->
+              <details class="explain empty-why-rule" data-empty-rule>
+                <summary>Why?</summary>
+                <p class="decide-sum" data-v="empty-rule">This comparison needs at least two debts with a rate above 8.5% and more than 6 months left.</p>
+              </details>
+              <p class="decide-sum" data-v="empty-od"></p>
+              <h3 class="empty-sub">What stays as it is</h3>
+              <ul class="dots-list why-out" role="list" data-v="empty-why"></ul>
+            </section>
+
+            <!-- ===== 1 + 2. The answer in one line + before vs after ===== -->
+            <section class="card rise" style="--i:1" id="compare" data-spy="compare" aria-labelledby="verdict-t">
+              <div class="verdict">
+                <span class="v-ico" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></svg>
+                </span>
+                <div>
+                  <!-- PO REVIEW 2026-12-17 · round 2: filler sub-line removed; the table follows directly -->
+                  <h2 class="statement" id="verdict-t" tabindex="-1">For you: <b>a lower monthly payment</b>, but <b>a higher total cost</b>.</h2>
+                </div>
+              </div>
+
+              <table class="ctable" role="table">
+                <caption>Your included debts now vs one combined loan</caption>
+                <colgroup><col style="width:23%"><col style="width:21%"><col style="width:26%"><col></colgroup>
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <td role="cell"></td>
+                    <th role="columnheader" scope="col" class="c-now">Now</th>
+                    <th role="columnheader" scope="col" class="c-with">With one combined loan</th>
+                    <th role="columnheader" scope="col">Difference</th>
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                  <tr role="row">
+                    <th role="rowheader" scope="row" class="c-lbl">Monthly payment</th>
+                    <td role="cell" class="c-now"><span class="mlab" aria-hidden="true">Now</span><span class="cv num" data-v="m-now">₪802</span><i class="cbar" style="--w:100%; --r:0" aria-hidden="true" data-bar="m-now"></i></td>
+                    <td role="cell" class="c-with"><span class="mlab" aria-hidden="true">With one combined loan</span><span class="cv num" data-v="m-with">₪489</span><i class="cbar" style="--w:60.9%; --r:0" aria-hidden="true" data-bar="m-with"></i></td>
+                    <td role="cell" class="c-diff"><span class="dtext num">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                      <span data-v="m-diff">₪313 less a month</span></span></td>
+                  </tr>
+                  <tr role="row">
+                    <th role="rowheader" scope="row" class="c-lbl">Total cost (interest + fees)</th>
+                    <td role="cell" class="c-now"><span class="mlab" aria-hidden="true">Now</span><span class="cv num" data-v="c-now">₪2,526</span><i class="cbar" style="--w:72.7%; --r:1" aria-hidden="true" data-bar="c-now"></i>
+                      <p class="chelp">Interest still to pay at today's payments. No fees.</p></td>
+                    <td role="cell" class="c-with"><span class="mlab" aria-hidden="true">With one combined loan</span><span class="cv num" data-v="c-with">₪3,475</span><i class="cbar" style="--w:100%; --r:1" aria-hidden="true" data-bar="c-with"><b class="fee" style="--f:18.7%" data-bar="fee"></b></i>
+                      <p class="chelp num" data-v="c-split"><span class="key int" aria-hidden="true"></span>₪2,825 interest + <span class="key fee" aria-hidden="true"></span>₪650 fees.</p></td>
+                    <td role="cell" class="c-diff"><span class="dtext num">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                      <span data-v="c-diff">₪949 more in total</span></span></td>
+                  </tr>
+                  <tr role="row">
+                    <th role="rowheader" scope="row" class="c-lbl">Last payment on these debts</th>
+                    <td role="cell" class="c-now"><span class="mlab" aria-hidden="true">Now</span><span class="cv" data-v="l-now"><small>around</small> Mar 2029</span><i class="cbar" style="--w:71.4%; --r:2" aria-hidden="true" data-bar="l-now"></i></td>
+                    <td role="cell" class="c-with"><span class="mlab" aria-hidden="true">With one combined loan</span><span class="cv" data-v="l-with"><small>around</small> Mar 2030</span><i class="cbar" style="--w:100%; --r:2" aria-hidden="true" data-bar="l-with"></i></td>
+                    <td role="cell" class="c-diff"><span class="dtext num">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                      <span data-v="l-diff">12 months later</span></span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <!-- PO REVIEW 2026-12-17 · round 2: .tnote + .compare merged into one note line -->
+              <p class="cnote">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg>
+                <span><span data-v="now-note">“Now” is today's payments, without the plan's extra <span class="num">₪500</span>.</span> <span data-v="variant">Keep paying <b class="num">₪802</b> a month into the new loan instead, and it ends around <b>Oct 2028</b> for about <b class="num">₪2,265</b> in total: <span class="num">₪261</span> less than today, even after fees.</span></span>
+              </p>
+
+              <!-- PO REVIEW 2026-12-17 · round 2: the Assumptions card → one line here + a closed accordion with the full grid -->
+              <p class="a-line" id="assumptions">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg>
+                <span>Example: <span class="num">8.5%</span> fixed over <span class="num">42</span> months, <span class="num">₪600</span> opening fee, early-repayment fees on the closed debts; rates held constant. Real offers will differ.</span>
+              </p>
+              <details class="explain">
+                <summary>All assumptions</summary>
+                <div class="assume">
+                  <dl class="a-grid">
+                    <div class="a-item">
+                      <dt><span class="lab">New annual interest rate</span><span class="a-tag">assumption</span></dt>
+                      <dd class="num">8.5%<small>, fixed</small></dd>
+                    </div>
+                    <div class="a-item">
+                      <dt><span class="lab">Term</span><span class="a-tag">assumption</span></dt>
+                      <dd class="num">42 <small>months</small></dd>
+                    </div>
+                    <div class="a-item">
+                      <dt><span class="lab">Opening fee</span><span class="a-tag">assumption</span></dt>
+                      <dd class="num">₪600</dd>
+                    </div>
+                    <div class="a-item">
+                      <dt><span class="lab">Early-repayment fee on the closed debts
+                        <span class="tt-wrap">
+                          <button class="info-btn" type="button" aria-label="What is an early-repayment fee?" aria-expanded="false" aria-controls="tt-erf" data-tt>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                          </button>
+                          <span class="tt" id="tt-erf" role="tooltip"><b class="tt-title mob-only">Early-repayment fee</b>A fee some lenders charge if you pay a loan off early.
+                            <button class="icon-btn tt-close" type="button" aria-label="Close" data-tt-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+                        </span></span><span class="a-tag">assumption</span></dt>
+                      <dd class="num" data-v="fees">₪50 <small>personal loan</small></dd>
+                    </div>
+                  </dl>
+                  <ul class="a-rules dots-list" role="list">
+                    <li>Fees paid at closing, not added to the loan</li>
+                    <li>Rates held constant</li>
+                  </ul>
+                </div>
+              </details>
+            </section>
+
+            <!-- ===== 3. What would be combined (CO-01: car loan excluded) ===== -->
+            <section class="card rise" style="--i:2" id="included" data-spy="included" aria-labelledby="inc-h">
+              <h2 id="inc-h" tabindex="-1">What would be combined</h2>
+
+              <div class="merge">
+                <ul class="m-list" role="list" data-v="m-list">
+                  <li class="m-item">
+                    <span class="d-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span>
+                    <span><span class="m-name">Revolving credit</span><span class="m-val num"><b data-v="inc-rev">₪7,200</b> at 14.5%</span></span>
+                  </li>
+                  <li class="m-item">
+                    <span class="d-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></span>
+                    <span><span class="m-name">Personal loan</span><span class="m-val num"><b data-v="inc-pl">₪10,500</b> at 11.0%</span></span>
+                  </li>
+                </ul>
+                <!-- Desktop connector: two dotted lines converge into one -->
+                <svg class="m-join" viewBox="0 0 56 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                  <path d="M2 25C30 25 26 50 54 50M2 75C30 75 26 50 54 50" stroke="#8DB8F2" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.5 7" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <!-- Mobile connector: the same idea, top to bottom -->
+                <svg class="m-join-mob" viewBox="0 0 100 34" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                  <path d="M30 2C30 20 50 14 50 32M70 2C70 20 50 14 50 32" stroke="#8DB8F2" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.5 7" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <p class="m-total">
+                  <span class="lbl">Together:</span>
+                  <span class="big num"><span data-v="inc-tot">₪17,700</span><span class="sr-only">,</span></span>
+                  <span class="sub num" data-v="wrate">average rate about 12.4% (weighted by balance)</span>
+                </p>
+              </div>
+
+              <!-- PO REVIEW 2026-12-17 · round 2: the five "What stays as it is" tiles → one line;
+                   the original reasons live in a closed accordion -->
+              <p class="not-inc" data-v="not-inc"><b>Not included:</b> car loan (low rate), overdraft, laptop credit installments, your mortgage, interest-free installments.</p>
+              <details class="explain">
+                <summary>Why these stay out</summary>
+                <ul class="dots-list why-out" role="list" data-v="why-out">
+                  <li><b>Car loan.</b> At 8.0%, it's already cheaper than the example loan (8.5%), and it's secured on the car. Combining it would raise its cost.</li>
+                  <li><b>Overdraft.</b> It has no end date, so there's no "total cost" to compare. A separate question to ask your bank: would turning the overdraft into a fixed loan lower the cost?</li>
+                  <li><b>Laptop credit installments.</b> They end around Jan 2027, so fees would outweigh any saving.</li>
+                  <li><b>Your mortgage.</b> It's a separate, long-term loan.</li>
+                  <li><b>Interest-free installments.</b> They cost nothing extra and end on their own.</li>
+                </ul>
+              </details>
+            </section>
+
+            <!-- ===== PO REVIEW 2026-12-17 · round 2: ONE "Before you decide" card. Replaces
+                 "When it helps, and when it costs more", the freed-card-limit risk line, "A loan
+                 against your home…", "What this means for you" and "Questions to ask before
+                 deciding". Illustration and the "Want to talk it through first?" link dropped
+                 (the rail / menu keep "Talk to a person (free)"). ===== -->
+            <section class="card rise" style="--i:3" id="decide" data-spy="decide" aria-labelledby="decide-h">
+              <h2 id="decide-h" tabindex="-1">Before you decide</h2>
+              <p class="decide-sum" data-v="means">For your two debts, one combined loan would ease each month by about <b class="num">₪313</b>, but cost about <b class="num">₪949</b> more over time. If the monthly payment is what's squeezing you, it's worth asking your bank about. If paying less in total matters more, keeping today's payments costs less.</p>
+              <div class="sides">
+                <div class="side">
+                  <div class="s-head">
+                    <span class="s-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/><path d="M17.5 3.5 20.5 6.5"/></svg></span>
+                    <h3>Watch out for</h3>
+                  </div>
+                  <ul class="dots-list" role="list">
+                    <li>A longer term or fees (opening, early repayment) can eat up the saving.</li>
+                    <li>It only works if the card limit it frees up isn't used again. That's the most common way it goes wrong.</li>
+                    <li>A loan against your home may have a lower rate, but usually a much longer term, and your home becomes <b>collateral</b>: the lender can claim it if payments stop. That's a bigger decision.</li>
+                  </ul>
+                </div>
+                <div class="side">
+                  <div class="s-head">
+                    <span class="s-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.8-1.1 1.6"/><path d="M12 16h.01"/></svg></span>
+                    <h3>Ask the lender</h3>
+                  </div>
+                  <ul class="dots-list" role="list">
+                    <li>What is the total I'll pay over the whole loan, including all fees?</li>
+                    <li>What are the early-repayment fees on my current loans, and on the new one?</li>
+                    <!-- NOA ROUND 2026-11-22 · B18: plain meaning first -->
+                    <li>Is the rate fixed, or does it move with Prime (the banks' base rate) or with inflation (CPI-linked)?
+                      <span class="tt-wrap">
+                        <button class="info-btn" type="button" aria-label="What do prime and CPI-linked mean?" aria-expanded="false" aria-controls="tt-prime" data-tt>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                        </button>
+                        <span class="tt" id="tt-prime" role="tooltip"><b>Prime:</b> the base rate banks use: the Bank of Israel rate plus 1.5 percentage points (for example 4.5% → 6%). Prime-linked loans move when it moves.<br><br><b>CPI-linked:</b> the amount you still owe goes up with inflation. Our estimates hold inflation at 0%.
+                          <button class="icon-btn tt-close" type="button" aria-label="Close" data-tt-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+                      </span></li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- ===== Back (PO REVIEW 2026-12-17 · round 2: the closing paragraph repeated the verdict
+                 and the header disclaimer, so only the button stays) ===== -->
+            <div class="closing rise" style="--i:4">
+              <a class="btn btn-soft" href="plan.html#consolidation">
+                <svg class="back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                Back to your plan</a>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- PO REVIEW 2026-12-17 · round 2: footer removed (its only link, "Talk to a person (free)", is gone; the rail and menu keep it) -->
+
+        <!-- =================================================================
+             DESIGN REFERENCE – other states. Not part of the shipped screen.
+             Hidden by default behind the fixed "Show other states" toggle.
+             ================================================================= -->
+        <section class="ref" id="ref" tabindex="-1" aria-labelledby="ref-h" hidden>
+          <p class="ref-eb">Design reference, not part of the screen</p>
+          <h2 id="ref-h">Other states of this screen</h2>
+          <div class="ref-grid">
+
+            <div class="ref-item">
+              <h3>Loading: the comparison table as a skeleton</h3>
+              <div class="card" aria-busy="true">
+                <span class="sr-only">Loading</span>
+                <div aria-hidden="true">
+                  <span class="sk" style="height:18px;width:80%"></span>
+                  <span class="sk" style="height:14px;width:50%;margin-top:10px;margin-bottom:18px"></span>
+                  <div class="sk-row"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span></div>
+                  <div class="sk-row"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span></div>
+                  <div class="sk-row"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Verdict variants (same slot, same weight, never "do it")</h3>
+              <div class="card vlist">
+                <p><span>Mixed (the sample)</span>For you: a lower monthly payment, but a higher total cost.</p>
+                <p><span>Helps</span>For you: a lower monthly payment and a lower total cost, under these assumptions.</p>
+                <p><span>Hurts</span>For you: a higher total cost, without much change in the monthly payment.</p>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Partial: a debt without a rate (shown under the "Not included" line)</h3>
+              <div class="card">
+                <p class="row-note attn"><i class="dia"></i><span><b>Personal loan.</b> We need its annual interest rate to include it. <a href="household-step.html?mode=edit#step-6">Add its rate</a></span></p>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Not applicable: fewer than 2 short-term debts</h3>
+              <div class="card">
+                <div class="calm-empty"><span>Combining loans only applies when there's more than one debt to combine.</span>
+                  <a class="link" href="plan.html#consolidation" style="padding:0 12px">Back to your plan</a></div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Error: neutral strip, no amber or red</h3>
+              <div class="card">
+                <div class="errblock">
+                  <p>We couldn't calculate this right now.</p>
+                  <button class="btn btn-soft" type="button">Try again</button>
+                  <a class="link" href="plan.html#consolidation" style="padding:0 8px">Back to your plan</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <!-- SCORECARD ROUND 2026-12-01 · A29: promoted to a real state -->
+              <h3>After the October upload: now a real state of this screen</h3>
+              <div class="card vlist">
+                <p>Open <a class="link" href="consolidation.html?added=oct" style="min-height:0">consolidation.html?added=oct</a>: same layout, every value from the after-October set (₪802 → ₪472, ₪2,343 → ₪3,377, Mar 2029 → Apr 2030, the ₪2,727 + ₪650 split, the keep-paying variant, ₪6,887 + ₪10,194 = ₪17,081 and the "Before you decide" summary).</p>
+              </div>
+            </div>
+
+            <div class="ref-item wide">
+              <h3>Severe route (direct link only): the comparison is replaced, not hidden</h3>
+              <div class="card">
+                <h2>Let's bring in some support</h2>
+                <p class="intro" style="margin-bottom:16px">Right now, talking to someone could help more than comparing loans.</p>
+                <div class="org"><div><h4>Paamonim</h4><p>A nonprofit that helps Israeli households get their finances back on track, for free.</p></div>
+                  <a class="link" href="https://www.paamonim.org/" target="_blank" rel="noopener">Paamonim homepage<span class="sr-only"> (opens in a new tab)</span></a></div>
+                <div class="org"><div><h4>Yedid – The Association for Community Empowerment</h4><p>A nonprofit that helps people understand and use their rights, including around debt and collection.</p></div>
+                  <a class="link" href="#yedid">Yedid homepage</a></div>
+                <div class="org"><div><h4>Ministry of Justice – Legal Aid</h4><p>Free legal help for people who are eligible, including in some debt cases.</p></div>
+                  <a class="link" href="#legal-aid">Legal Aid homepage</a></div>
+                <div class="org"><div><h4>Bank of Israel – Banking Supervision, Public Enquiries</h4><p>Where you can raise a question or complaint about how a bank treated you.</p></div>
+                  <a class="link" href="#boi">Public Enquiries homepage</a></div>
+                <a class="btn btn-soft" href="plan.html" style="margin-top:16px">Back to your plan</a>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom tabs (Your plan current as the parent) -->
+<nav class="tabbar" aria-label="Main navigation (mobile)">
+  <a href="overview.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg></span>Overview</a>
+  <a href="plan.html" aria-current="true"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg></span>Your plan</a>
+  <a href="household.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>Household details</a>
+</nav>
+
+<!-- Fixed design-reference toggle (DB-15 pattern).
+     NOA ROUND 2026-11-22 · B06: rendered only when the address has ?states / &states (removed by JS otherwise) -->
+<button class="ref-toggle" type="button" aria-expanded="false" aria-controls="ref" data-ref-toggle hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/></svg>
+  <span data-ref-label>Show other states</span></button>
+
+<!-- Mobile menu sheet (X-02) -->
+<div class="msheet-scrim" data-menu-scrim hidden></div>
+<div class="msheet" id="app-menu" role="dialog" aria-modal="true" aria-labelledby="menu-h" hidden>
+  <div class="msheet-grab" aria-hidden="true"></div>
+  <div class="msheet-head">
+    <h2 id="menu-h">Menu</h2>
+    <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <!-- SCORECARD ROUND 2026-12-01 · One shell (D22): same order as the rail – free help first, "Signed in as" last (non-link) -->
+  <ul>
+    <li><a href="plan.html#free-help"><span class="hi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>Talk to a person (free)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#about-demo">About this demo<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#case-study">Case study<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html">Back to the homepage<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <!-- NOA-13 (fix round 1) --><li data-s4><a href="overview.html?reset" data-start-over>Start over (back to the example household)<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li class="msheet-signed"><p class="signed"><span class="av" aria-hidden="true" data-user-initial>N</span><span>Signed in as <b data-user-name>Noa</b></span></p></li>
+  </ul>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var motion = root.classList.contains('motion');
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+
+  /* =====================================================================
+     STAGE 4: every value comes from the shared state (assets/js/state.js + calc.js,
+     docs/finance/stage4-derived-numbers.md §3.9). October (decision #1) is read from the state;
+     ?added=oct still turns it on. Fewer than 2 qualifying debts → "Nothing to combine right now"
+     (decision #8, content stage4-states §4.2).
+     ===================================================================== */
+  var V = BR.state.derive(), C = V.consolidation, UI = BR.ui, F = BR.fmt, OCT = V.oct;
+  function money(n) { return F.money(n); }
+  function setV(k, html) { $$('[data-v="' + k + '"]').forEach(function (el) { el.innerHTML = html; }); }
+  function bar(k, prop, v) { var el = $('[data-bar="' + k + '"]'); if (el) el.style.setProperty(prop, v + '%'); }
+  function num(n) { return '<b class="num">' + money(n) + '</b>'; }
+  var WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+  function lower(n) { return n.charAt(0).toLowerCase() + n.slice(1); }
+
+  if (OCT) {
+    $$('[data-oct-only]').forEach(function (el) { el.hidden = false; });
+    document.title = 'Combining loans into one (updated with October) – Breathing Room';
+  }
+  setV('asof', 'As of the end of ' + F.monthLong(V.asOfMonth));
+
+  /* "Why these stay out" – one line per debt left out, with its reason (finance §3.9) */
+  function whyOut(stays, alone) {
+    return stays.map(function (x) {
+      var n = UI.esc(x.name);
+      /* CON-R1 / FIN-N8: exactly 8.5% and 0% get their own reason */
+      if (x.reason === 'rate' && x.sameRate) return '<li><b>' + n + ".</b> At 8.5%, it's the same rate as the example loan, so combining it wouldn't save anything, and fees would add to its cost.</li>";
+      if (x.reason === 'rate' && x.noInterest) return '<li><b>' + n + ".</b> It has no interest, so combining it would only add cost.</li>";
+      /* QA-S9: a debt without a rate (consolidation.md "Partial – debt without a rate") */
+      if (x.reason === 'needsRate') {
+        var dd = V.debts.filter(function (d) { return d.k === x.k; })[0];
+        return '<li><b>' + n + '.</b> We need its annual interest rate to include it. <a class="link" style="min-height:0;font-size:inherit" href="' + UI.editHref(dd && dd.group === 'loans' ? 6 : 7, 'consolidation') + '" aria-label="Add the rate for ' + n + '">Add its rate</a></li>';
+      }
+      if (x.reason === 'rate') return x.k === 'car'
+        ? '<li><b>Car loan.</b> At ' + x.rate.toFixed(1) + "%, it's already cheaper than the example loan (8.5%), and it's secured on the car. Combining it would raise its cost.</li>"
+        : '<li><b>' + n + '.</b> At ' + x.rate.toFixed(1) + "%, it's already cheaper than the example loan (8.5%). Combining it would raise its cost.</li>";
+      if (x.reason === 'overdraft') return '<li><b>Overdraft.</b> It has no end date, so there\'s no "total cost" to compare. A separate question to ask your bank: would turning the overdraft into a fixed loan lower the cost?</li>';
+      if (x.reason === 'endsSoon') return '<li><b>' + n + '.</b> ' + (/installments$/i.test(x.name) ? 'They end' : 'It ends') + ' around ' + F.month(x.endMonth) + ', so fees would outweigh any saving.</li>';
+      if (x.reason === 'noCover') return '<li><b>' + n + ".</b> This payment doesn't cover the interest.</li>";
+      if (x.reason === 'mortgage') return "<li><b>Your mortgage.</b> It's a separate, long-term loan.</li>";
+      if (x.reason === 'interestFree') return '<li><b>Interest-free installments.</b> They cost nothing extra and end on their own.</li>';
+      return '';
+    }).join('') + (alone ? '<li><b>' + UI.esc(alone.name) + ".</b> It fits, but there's nothing to combine it with.</li>" : '');
+  }
+
+  var PRI = { needsRate: 0, rate: 0, overdraft: 1, endsSoon: 2, noCover: 2, mortgage: 3, interestFree: 4 };
+  C.stays = C.stays.slice().sort(function (a, b) { return PRI[a.reason] - PRI[b.reason]; });   /* reviewed order */
+
+  if (C.nothingToCombine) {
+    $('#compare').hidden = true; $('#included').hidden = true;
+    $('[data-v="means"]').hidden = true;
+    var emp = $('[data-con-empty]'); emp.hidden = false;
+    var one = C.included[0];
+    /* FIN-S9: with no short-term debt left there's nothing to compare; NOA-15: the rule sits behind "Why?" */
+    var noShort = !V.payoff;
+    setV('empty-body', noShort ? 'You have no short-term debt left to combine.'
+      : (one ? 'Right now, only your ' + UI.esc(lower(one.name)) + ' fits.' : 'Right now, none of yours do.') + " Your plan's payoff steps still cover all of them.");
+    $('[data-empty-rule]').hidden = noShort;
+    var odLine = $('[data-v="empty-od"]');
+    odLine.hidden = !(V.overdraft.balance > 0);
+    odLine.textContent = 'For the overdraft, ask your bank whether turning part of it into a loan with a fixed end date would cost less.';
+    setV('empty-why', whyOut(C.stays, one));
+  } else {
+    var D = C.displayed, B = C.bars;
+    /* verdict (finance §3.9; variants: the design-reference panel) */
+    /* FIX ROUND 1 · FIN-B1: four verdicts on the displayed differences (content stage4-states N3) */
+    $('#verdict-t').innerHTML = C.verdict === 'helps' ? 'For you: <b>' + (C.sameMonthly ? 'the same monthly payment' : 'a lower monthly payment') + '</b> and <b>a lower total cost</b>, under these assumptions.'
+      : C.verdict === 'faster' ? 'For you: <b>a lower total cost</b>, but <b>a higher monthly payment</b>.'
+      : C.verdict === 'hurts' ? 'For you: <b>a higher total cost</b>, and no lower monthly payment.'
+      : 'For you: <b>a lower monthly payment</b>, but <b>a higher total cost</b>.';
+    setV('m-now', money(D.bMonthly)); setV('m-with', money(D.aMonthly));
+    setV('m-diff', money(C.monthlyDiff) + (C.monthlyDiff >= 0 ? ' less a month' : ' more a month'));
+    setV('c-now', money(D.bCost)); setV('c-with', money(D.aCost));
+    setV('c-split', '<span class="key int" aria-hidden="true"></span>' + money(C.after.interest) + ' interest + <span class="key fee" aria-hidden="true"></span>' + money(C.fees) + ' fees.');
+    setV('c-diff', money(C.costDiff) + (C.costDiff >= 0 ? ' more in total' : ' less in total'));
+    /* FIX ROUND 1 · FIN-B1: the arrow follows the direction (down = less, up = more), not the mixed case */
+    function arrow(k, down) { var p = $('[data-v="' + k + '"]').parentNode.querySelector('svg path'); if (p) p.setAttribute('d', down ? 'M12 5v14M6 13l6 6 6-6' : 'M12 19V5M6 11l6-6 6 6'); }
+    arrow('m-diff', C.monthlyDiff >= 0); arrow('c-diff', C.costDiff < 0);
+    setV('l-now', '<small>around</small> ' + F.month(C.before.last));
+    setV('l-with', '<small>around</small> ' + F.month(C.after.last));
+    setV('l-diff', UI.plural(Math.abs(C.monthsLater), 'month') + (C.monthsLater >= 0 ? ' later' : ' sooner'));
+    /* bars: the larger value is the full bar (visual only, finance ±0.2 pp) */
+    function pair(a, b, k1, k2) { if (a >= b) { bar(k1, '--w', 100); bar(k2, '--w', BR.calc.round1(b / a * 100)); } else { bar(k1, '--w', BR.calc.round1(a / b * 100)); bar(k2, '--w', 100); } }
+    pair(C.before.monthly, C.after.monthly, 'm-now', 'm-with');
+    pair(C.before.cost, C.after.cost, 'c-now', 'c-with');
+    bar('fee', '--f', B.feeShare);
+    pair(C.before.months, C.after.months, 'l-now', 'l-with');
+    /* "Now" note + the keep-paying variant */
+    setV('now-note', C.extra > 0 ? "“Now” is today's payments, without the plan's extra <span class=\"num\">" + money(C.extra) + '</span>.' : "“Now” is today's payments.");
+    var v = C.variant, vEl = $('[data-v="variant"]');
+    vEl.hidden = !v;
+    if (v) vEl.innerHTML = 'Keep paying ' + num(v.monthly) + ' a month into the new loan instead, and it ends around <b>' + F.month(v.lastMonth) + '</b> for about ' + num(v.totalDisplayed) + ' in total: ' +
+      (v.less ? '<span class="num">' + money(v.saving) + '</span> less than today, even after fees.' : '<span class="num">' + money(-v.saving) + '</span> more than today.');
+    setV('fees', C.feeList.filter(function (x) { return x.k !== 'opening'; }).map(function (x) { return money(x.amount) + ' <small>' + UI.esc(lower(x.name)) + '</small>'; }).join(' + ') || '₪0');
+    /* what would be combined */
+    var ICON_CARD = $('[data-v="m-list"] .d-ico').innerHTML, ICON_LOAN = $$('[data-v="m-list"] .d-ico')[1].innerHTML;
+    var inc = C.included.slice().sort(function (a, b) { return b.rate - a.rate; });
+    setV('m-list', inc.map(function (d) {
+      var loan = V.debts.some(function (x) { return x.k === d.k && x.group === 'loans'; });
+      return '<li class="m-item"><span class="d-ico" aria-hidden="true">' + (loan ? ICON_LOAN : ICON_CARD) + '</span>' +
+        '<span><span class="m-name">' + UI.esc(d.name) + '</span><span class="m-val num"><b>' + money(d.balance) + '</b> at ' + d.rate.toFixed(1) + '%</span></span></li>';
+    }).join(''));
+    setV('inc-tot', money(C.principal));
+    setV('wrate', 'average rate about ' + BR.calc.round1(C.weightedRate).toFixed(1) + '% (weighted by balance)');
+    /* "What this means for you": one summary per verdict (content stage4-states N3; absolute values) */
+    var means = $('[data-v="means"]'), nW = WORDS[inc.length] || inc.length, md = Math.abs(C.monthlyDiff), cd = Math.abs(C.costDiff);
+    means.hidden = false;
+    means.innerHTML = C.verdict === 'helps'
+      ? 'For your ' + nW + ' debts, one combined loan would ease each month by about ' + num(md) + ' and cost about ' + num(cd) + " less over time, under these assumptions. That makes it worth asking your bank for a real offer. Check the rate and every fee before you sign, because those decide whether the saving holds."
+      : C.verdict === 'hurts'
+      ? 'For your ' + nW + ' debts, one combined loan would cost about ' + num(cd) + " more over time, without lowering your monthly payment. Here, keeping today's payments costs less. If your bank offers a lower rate than the example, it's worth comparing again."
+      : C.verdict === 'faster'
+      ? 'For your ' + nW + ' debts, one combined loan would cost about ' + num(cd) + ' less over time, but add about ' + num(md) + " to each month. If your months already end short, a higher payment would make them tighter. If it fits, it's worth asking your bank about."
+      : 'For your ' + nW + ' debts, one combined loan would ease each month by about ' + num(md) + ', but cost about ' + num(cd) +
+        " more over time. If the monthly payment is what's squeezing you, it's worth asking your bank about. If paying less in total matters more, keeping today's payments costs less.";
+  }
+  /* "Not included" line + reasons (both states) */
+  setV('not-inc', '<b>Not included:</b> ' + C.stays.map(function (x) {
+    return x.reason === 'mortgage' ? 'your mortgage' : x.reason === 'interestFree' ? 'interest-free installments' : x.reason === 'rate' ? lower(x.name) + ' (low rate)' : lower(x.name);   /* CON-R1 */
+  }).join(', ') + '.');
+  setV('why-out', whyOut(C.stays));
+
+  /* ---------------- in-page jumps: scroll + move focus to the block heading ---------------- */
+  $$('a[data-jump]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href').slice(1), t = document.getElementById(id);
+      if (!t) return;
+      e.preventDefault();
+      var h = t.querySelector('h2') || t;
+      t.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' });
+      h.focus({ preventScroll: true });
+      if (history.replaceState) history.replaceState(null, '', '#' + id);
+    });
+  });
+
+  /* ---------------- "On this page" scroll-spy (plan) ---------------- */
+  var tocLinks = $$('.toc a[data-jump]');
+  if ('IntersectionObserver' in window && tocLinks.length) {
+    var spied = $$('[data-spy]'), visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { visible[en.target.dataset.spy] = en.isIntersecting; });
+      var cur = null;
+      spied.some(function (s) { if (visible[s.dataset.spy]) { cur = s.dataset.spy; return true; } return false; });
+      if (!cur) return;
+      tocLinks.forEach(function (l) {
+        if (l.getAttribute('href') === '#' + cur) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-20% 0px -60% 0px' });
+    spied.forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------------- toggletips: desktop popover (edge-clamped) / mobile bottom sheet ---------------- */
+  function place(tt) {
+    if (window.innerWidth <= 860) return;
+    tt.style.setProperty('--dx', '0px');
+    var r = tt.getBoundingClientRect(), vw = document.documentElement.clientWidth, dx = 0;
+    if (r.right > vw - 12) dx = vw - 12 - r.right;
+    if (r.left + dx < 12) dx = 12 - r.left;
+    tt.style.setProperty('--dx', Math.round(dx) + 'px');
+  }
+  var tips = $$('[data-tt]');
+  function closeAll(except) {
+    tips.forEach(function (b) {
+      if (b === except) return;
+      var t = document.getElementById(b.getAttribute('aria-controls'));
+      t.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  tips.forEach(function (b) {
+    var tt = document.getElementById(b.getAttribute('aria-controls'));
+    b.closest('.tt-wrap').addEventListener('mouseenter', function () { place(tt); });
+    b.addEventListener('focus', function () { place(tt); });
+    b.addEventListener('click', function () {
+      var open = !tt.classList.contains('open');
+      closeAll(b);
+      if (open) place(tt);
+      tt.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    var x = $('[data-tt-close]', tt);
+    if (x) x.addEventListener('click', function (e) { e.stopPropagation(); tt.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); b.focus(); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var openBtn = tips.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
+    closeAll(null); if (openBtn) openBtn.focus();
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.tt-wrap')) closeAll(null); });
+
+  /* ---------------- mobile menu sheet (X-02): focus trap, Esc/scrim close, focus return ---------------- */
+  var mOpen = $('[data-menu-open]'), sheet = $('#app-menu'), scrim = $('[data-menu-scrim]');
+  function mFocusables() { return $$('a[href], button:not([disabled])', sheet); }
+  function mShow() {
+    sheet.hidden = false; scrim.hidden = false; mOpen.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden'; mFocusables()[0].focus();
+  }
+  function mHide(returnFocus) {
+    if (sheet.hidden) return;
+    sheet.hidden = true; scrim.hidden = true; mOpen.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = ''; if (returnFocus !== false) mOpen.focus();
+  }
+  mOpen.addEventListener('click', mShow);
+  scrim.addEventListener('click', function () { mHide(); });
+  $('[data-menu-close]', sheet).addEventListener('click', function () { mHide(); });
+  $$('a', sheet).forEach(function (a) { a.addEventListener('click', function () { mHide(false); }); });
+  sheet.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); mHide(); return; }
+    if (e.key !== 'Tab') return;
+    var f = mFocusables(), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  window.addEventListener('resize', function () { if (window.innerWidth > 860) mHide(false); });
+
+  /* ---------------- "Show other states" toggle ---------------- */
+  /* NOA ROUND 2026-11-22 · B06: the toggle exists only with ?states / &states */
+  var rt = $('[data-ref-toggle]'), ref = $('#ref');
+  if (rt && /(^|[?&])states(=|&|$)/.test(location.search)) {
+    rt.hidden = false;
+    document.documentElement.classList.add('states-on');   /* PO REVIEW 2026-12-17 · mobile QA #9: room at the page end for the pill */
+    rt.addEventListener('click', function () {
+      var show = ref.hidden;
+      ref.hidden = !show;
+      rt.setAttribute('aria-expanded', show ? 'true' : 'false');
+      $('[data-ref-label]', rt).textContent = show ? 'Hide other states' : 'Show other states';
+      if (show) { ref.scrollIntoView({ block: 'start' }); ref.focus({ preventScroll: true }); }
+    });
+  } else if (rt) {
+    rt.parentNode.removeChild(rt);
+  }
+
+  /* NOA ROUND 2026-11-22 · A03/B21: "Signed in as {name}", from sign-up, default Noa */
+  var userName = 'Noa';
+  try { var stored = sessionStorage.getItem('br-name'); if (stored && stored.trim()) userName = stored.trim(); } catch (e) {}
+  $$('[data-user-name]').forEach(function (el) { el.textContent = userName; });
+  $$('[data-user-initial]').forEach(function (el) { el.textContent = userName.charAt(0).toUpperCase(); });
+
+  /* STAGE 4 (decision #1): October lives in the shared state; the old added=oct link carry is gone. */
+
+  /* ---------------- motion failsafe ---------------- */
+  if (motion) setTimeout(function () { root.classList.add('settled'); }, 3200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2096 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your household – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel glyph only (Figtree has no U+20AA) -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+</script>
+<!--
+  HOUSEHOLD STEP · Stage 3 hi-fi · ui · 2026-11-01 · fix round 2026-11-22 (critic-onboarding-flow HS-*, FX-*; D20; C-1)
+  Two modes, one screen (D7):
+    Onboarding (default): the ONE focused-flow shell shared 1:1 with statement-upload/-review (FX-01):
+                          logo · stepper (done steps are links, HS-18) · [Skip to my overview] in the right slot (HS-19).
+    Edit (?mode=edit, HS-21): the app shell (rail on desktop; top bar + bottom tabs + Menu sheet on mobile),
+                          breadcrumb "Household details › {section}", [Back to household details] · [Next section]. No stepper,
+                          no framing card, no session note (it's on the hub), no Summary.
+  Steps by hash: #step-1 … #step-8, #step-9 (Summary, onboarding only).
+  After the October statement:  ?oct=1  (after-October sample values; step 4 shows "up to date")
+  Arriving from review:         ?oct=1&added=1#step-5  shows the toast "October added. Next: your mortgage."
+  Impact panel (HS-01): only on steps 2, 5, 6, 7, 8, with only the rows that step can move. After a commit the changed
+  row shows old → new until the next edit (HS-02). On steps 1, 3, 4 the "Updated · Undo" status sits by the field.
+  NOA ROUND 2026-11-22: A04 "I don't know – use a typical estimate" on rates + months (steps 5–7), "Not sure" on CPI-linked and
+  rate type · A05 plain labels first, term in brackets · A16 mobile indicator "Step n of 8 · {section}" (chapter above, opens the
+  list) + step 1 time line · B01 Monthly gap row (step 2; step 3 too in edit mode) · B02 "Updated · Undo" by the field everywhere,
+  mobile sticky impact bar + bottom sheet · B03 demo note (edit mode too) · B14 edit-mode income helpers · B12/B21 shell items.
+  Try: add ₪1,000 to Noa's salary on step 2 (Average monthly gap −₪1,500 → −₪500) · tick "I don't know" under a loan rate.
+  SCORECARD ROUND 2026-12-01 (D22 + content scorecard sections):
+    · ?mode=edit&added=oct → October "before" numbers (gap −₪1,533, ratio from ₪23,942), step 4 Apr–Oct up to date; every
+      in-app link keeps added=oct (+ unsure). Onboarding after October (?oct=1) exits to overview.html?added=oct (no toast).
+    · One shell (Overview = reference): rail footer + Menu sheet = Talk to a person (free) · About this demo (#about-demo) ·
+      Case study · Back to the homepage · Signed in as {name} last.
+    · A12 step 7 h1 + step 9 summary plain words first · A28/A19 "Average monthly gap" (+ⓘ with window), "% of your average
+      take-home pay (Apr–Sep)", freelance helper window · H8 overdraft helper adds new info only.
+    · Mobile sticky bar: one row, ≤ ~36 characters at 375 (see renderPanel).
+  PO REVIEW 2026-12-17 (docs/review/po-review-2026-12-17-shared.md):
+    · S2 demo note bar first in the content column (every step, both modes); replaces the session note and the step-1
+      "sample household" sentence (welcome card now: "Hi {name}. Let's start with the people at home.")
+    · Skip-and-return made obvious with copy, not buttons: step-1 time line rewritten; quiet "✓ Saved" next to the actions
+    · Back hidden on step 1 (nothing to go back to) · S4 "Case study" removed from the footer line
+    · Shared stepper markup/CSS/JS untouched
+  Try: change Noa's salary (old → new) · mark Maya as earning (a new income group on step 2) · set a new person's age
+  to 12 (earner defaults to No) · change a loan's months (calculated note) · add card credit on Meridian Card with
+  ₪350 (duplicate check) · answer Yes on step 8 (route change).
+-->
+<style>
+:root {
+  --background:#F6F8FB; --card:#FFFFFF; --border:#E4E9F2; --border-strong:#CED7E6; --muted:#F1F5FB;
+  --foreground:#0B1230; --text:#2B3550; --muted-foreground:#5B6785; --disabled-foreground:#8792AB;
+  --primary:#0064E0; --primary-hover:#0457CB; --primary-deep:#0049B0; --primary-foreground:#FFFFFF;
+  --primary-tint:#EBF3FE; --primary-tint-2:#D4E5FC; --primary-mid:#8DB8F2; --ring:#1876F2;
+  --attention:#F2A918; --attention-soft:#F7D58A; --attention-ink:#8A5A00; --attention-tint:#FDF1D6;
+  --critical-ink:#B0122E; --critical-tint:#FDE8EC;
+  --font:"Figtree", "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card:20px; --radius-inner:14px; --radius-control:12px; --radius-tag:6px; --radius-pill:100px;
+  --shadow-card:0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop:0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-7:28px; --s-8:32px; --s-10:40px; --s-12:48px;
+  --sidebar-w:248px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { font-family:var(--font); font-size:16px; line-height:1.5; color:var(--text); background:var(--background); -webkit-font-smoothing:antialiased; }
+h1, h2, h3, h4, p { margin:0; }
+ol, ul { list-style:none; margin:0; padding:0; }
+a { color:inherit; }
+button, input, select { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--ring); outline-offset:3px; border-radius:10px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.num, .input { font-variant-numeric:tabular-nums; }
+.skip { position:absolute; left:16px; top:-60px; z-index:80; background:var(--foreground); color:#fff; padding:12px 18px; border-radius:var(--radius-pill); font-weight:700; text-decoration:none; }
+.skip:focus { top:12px; }
+
+/* ===== Buttons / chips / markers (design system) ===== */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 20px; border-radius:var(--radius-pill); border:0; cursor:pointer; font-size:15px; font-weight:700; text-decoration:none; white-space:nowrap; transition:background-color .15s; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-soft { background:var(--primary-tint); color:var(--primary-deep); }
+.btn-soft:hover { background:var(--primary-tint-2); }
+.btn-outline { background:#fff; color:var(--foreground); border:1px solid var(--border-strong); font-size:14px; }
+.btn-outline:hover { background:var(--muted); }
+.btn-link { background:transparent; color:var(--primary); padding:0 12px; }
+.btn-link:hover { text-decoration:underline; text-underline-offset:4px; }
+.linkbtn { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 8px; margin:0 -8px; border:0; background:none; border-radius:10px; cursor:pointer; font-size:14px; font-weight:700; color:var(--primary); text-decoration:none; }
+.linkbtn:hover { text-decoration:underline; text-underline-offset:4px; }
+.icon-btn { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:0; background:transparent; color:var(--muted-foreground); cursor:pointer; }
+.icon-btn:hover { background:var(--muted); color:var(--foreground); }
+.chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:var(--radius-pill); font-size:13px; font-weight:700; line-height:1.3; white-space:nowrap; }
+.chip-blue { background:var(--primary-tint); color:var(--primary-deep); }
+.chip-amber { background:var(--attention-tint); color:var(--attention-ink); }
+.chip-grey { background:var(--muted); color:var(--muted-foreground); }
+.dia { display:inline-block; width:9px; height:9px; background:var(--attention); border-radius:2px; transform:rotate(45deg); flex:0 0 auto; }
+.tag { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:var(--radius-tag); border:1px solid var(--border-strong); background:#fff; font-size:12px; font-weight:700; line-height:18px; color:var(--muted-foreground); white-space:nowrap; }
+.tag.blue { border-color:#B8D2F7; background:var(--primary-tint); color:var(--primary-deep); }
+.updated { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:var(--radius-tag); background:var(--primary-tint); color:var(--primary-deep); font-size:12px; font-weight:700; }
+.updated::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--primary); }
+.updated[hidden] { display:none; }
+
+/* ===== Focused flow shell · shared 1:1 by household-step, statement-upload, statement-review (FX-01) ===== */
+.fbar { position:relative; z-index:20; background:#fff; border-bottom:1px solid var(--border); }
+.fbar-in { max-width:1240px; margin:0 auto; min-height:72px; padding:12px var(--s-10); display:grid; grid-template-columns:220px minmax(0,1fr) 220px; grid-template-areas:"logo mid right"; align-items:center; gap:var(--s-2) var(--s-6); }
+.fbar .logo { grid-area:logo; justify-self:start; display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 var(--s-2); margin-left:calc(-1 * var(--s-2)); color:var(--foreground); text-decoration:none; font-weight:700; font-size:18px; letter-spacing:-0.01em; border-radius:12px; }
+.logo-mark { position:relative; flex:0 0 24px; height:24px; border-radius:50%; border:2px solid var(--primary); }
+.logo-mark::after { content:""; position:absolute; width:7px; height:7px; border-radius:50%; background:var(--primary); top:3px; right:3px; }
+.fbar-mid { grid-area:mid; display:grid; justify-items:center; min-width:0; }
+.fbar-mid[hidden] { display:none; }
+.fbar-r { grid-area:right; justify-self:end; display:flex; align-items:center; gap:var(--s-2); min-width:0; }
+.ctx { font-size:14px; font-weight:500; color:var(--muted-foreground); white-space:nowrap; }   /* FX-02: plain text, not a grey "button" */
+.ctx[hidden] { display:none; }
+/* NOA ROUND 2026-11-22 · A16: mobile indicator = a button (chapter above, "Step n of 8 · {section}") that opens the 8-section list */
+.flow-step, .flow-list { display:none; }
+.chs { display:flex; gap:var(--s-3); max-width:680px; width:100%; margin:0; padding:0; list-style:none; }
+.chs ol { list-style:none; margin:0; padding:0; }
+.ch { flex:var(--n) 1 0; min-width:0; display:grid; gap:8px; }
+.ch-sum { flex:0 0 auto; }
+.ch-name { display:flex; align-items:center; gap:6px; min-height:20px; font-size:13px; font-weight:700; color:var(--muted-foreground); white-space:nowrap; text-decoration:none; justify-self:start; }
+a.ch-name { color:var(--foreground); border-radius:6px; }
+a.ch-name:hover { color:var(--primary-deep); text-decoration:underline; text-underline-offset:3px; }
+.ch.is-cur .ch-name { color:var(--primary-deep); }
+.ch-name svg { flex:0 0 auto; color:var(--primary); }
+.segs { display:flex; gap:4px; }
+.sg { position:relative; flex:1 1 0; height:6px; border-radius:99px; background:var(--border); }
+.ch-sum .sg { flex:0 0 22px; }
+.sg.done { background:var(--primary); }
+.sg.cur { background:linear-gradient(90deg, var(--primary) 0 55%, var(--primary-tint-2) 55%); }
+.sg.cur::after { content:""; position:absolute; left:55%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff 0 30%, #EAF2FE 60%, #C9DCF8 100%); border:2.5px solid var(--primary); box-shadow:0 3px 8px -3px rgba(0,60,160,.5); }
+/* HS-18: done steps are links. The hit area extends above and below the 6px bar (≥24px, WCAG 2.5.8). */
+.sg-a { position:absolute; left:0; right:0; top:-9px; bottom:-15px; border-radius:8px; }
+.sg-a:hover::before { content:""; position:absolute; left:0; right:0; top:9px; height:6px; border-radius:99px; background:var(--primary-deep); }
+.sg-a:focus-visible { outline-offset:0; }
+@media (max-width: 1180px) { .fbar-in { grid-template-columns:200px minmax(0,1fr) auto; } }
+@media (max-width: 860px) {
+  .fbar-in { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"logo right" "mid mid"; min-height:60px; padding:8px var(--s-4); gap:2px var(--s-3); }
+  .fbar .logo { font-size:16px; }
+  .fbar-mid { justify-items:stretch; gap:6px; padding-bottom:8px; }
+  .flow-step { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:44px; padding:2px 0; border:0; background:none; cursor:pointer; text-align:left; }
+  .flow-step svg { flex:0 0 auto; color:var(--primary); transition:transform .2s; }
+  .flow-step[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .fs-t { display:grid; min-width:0; }
+  .fs-ch { font-size:13px; font-weight:600; line-height:1.3; color:var(--muted-foreground); }
+  .fs-s { font-size:15px; font-weight:700; line-height:1.3; color:var(--foreground); }
+  .flow-list:not([hidden]) { display:grid; gap:var(--s-3); margin:0; padding:var(--s-3) 0 var(--s-1); list-style:none; border-top:1px solid var(--border); }
+  .flow-list ol { display:grid; gap:2px; margin:4px 0 0; padding:0; list-style:none; }
+  .fl-chn { font-size:13px; font-weight:700; color:var(--muted-foreground); }
+  .fl-i > a, .fl-i > span { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 10px; border-radius:10px; font-size:15px; font-weight:600; color:var(--muted-foreground); text-decoration:none; }
+  .fl-i > a { color:var(--primary-deep); font-weight:700; }
+  .fl-i > a svg { color:var(--primary); }
+  .fl-i.cur > span { background:var(--primary-tint); color:var(--primary-deep); font-weight:700; }
+  .chs { gap:4px; max-width:none; }
+  .ch { gap:0; }
+  .ch-name { display:none; }
+  .ctx { font-size:13px; }
+}
+/* ===== end shared shell ===== */
+.fbar-r .btn-link { padding:0 10px; margin-right:-10px; font-size:14px; }
+.fbar-r [hidden] { display:none; }
+
+/* ===== App shell for edit mode (HS-21): copied from the app screens ===== */
+.frame { display:block; }
+.sidebar, .topbar, .tabbar { display:none; }
+.is-edit .fbar { display:none; }
+.is-edit .frame { display:grid; grid-template-columns:var(--sidebar-w) minmax(0,1fr); min-height:100vh; }
+.is-edit .sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:var(--s-6); padding:var(--s-6) var(--s-4); background:var(--card); border-right:1px solid var(--border); }
+.sidebar .logo, .topbar .logo { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 var(--s-3); color:var(--foreground); text-decoration:none; font-weight:700; font-size:18px; letter-spacing:-0.01em; border-radius:12px; }
+.nav { display:grid; gap:4px; }
+.nav a { display:flex; align-items:center; gap:12px; min-height:44px; padding:0 var(--s-3); border-radius:12px; color:var(--text); text-decoration:none; font-size:15px; font-weight:600; transition:background-color .15s; }
+.nav a svg { flex:0 0 22px; color:var(--muted-foreground); }
+.nav a:hover { background:var(--muted); }
+.nav a[aria-current="page"] { background:var(--primary-tint); color:var(--primary-deep); }
+.nav a[aria-current="page"] svg { color:var(--primary); }
+.rail-action { padding:0 var(--s-1); }
+.rail-action .btn { width:100%; }
+.signed { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 var(--s-3); font-size:13px; font-weight:600; color:var(--muted-foreground); }
+.signed .av { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--primary-tint); color:var(--primary-deep); font-size:12px; font-weight:800; }
+.signed b { color:var(--foreground); font-weight:700; }
+.side-foot { margin-top:auto; display:grid; gap:2px; padding-top:var(--s-4); border-top:1px solid var(--border); }
+.side-foot a { display:flex; align-items:center; min-height:44px; padding:0 var(--s-3); border-radius:12px; font-size:14px; font-weight:600; color:var(--muted-foreground); text-decoration:none; }
+.side-foot a:hover { background:var(--muted); color:var(--foreground); }
+.crumb { display:flex; flex-wrap:wrap; align-items:center; gap:4px; font-size:14px; font-weight:600; color:var(--muted-foreground); }
+.crumb a { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; margin-left:-4px; border-radius:8px; font-weight:700; color:var(--primary); text-decoration:none; }
+.crumb a:hover { text-decoration:underline; text-underline-offset:4px; }
+.crumb li + li::before { content:"›"; margin:0 6px 0 2px; color:var(--muted-foreground); }
+.crumb li[aria-current] { color:var(--foreground); font-weight:700; }
+/* Mobile Menu sheet (X-02) */
+.scrim { position:fixed; inset:0; z-index:90; background:rgba(11,18,48,.42); }
+.sheet { position:fixed; z-index:91; left:0; right:0; bottom:0; padding:var(--s-2) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom)); background:#fff; border-radius:var(--radius-card) var(--radius-card) 0 0; box-shadow:var(--shadow-pop); }
+.scrim[hidden], .sheet[hidden] { display:none; }
+.motion .sheet:not([hidden]) { animation:sheetin .25s var(--ease); }
+@keyframes sheetin { from { transform:translateY(24px); opacity:0; } to { transform:none; opacity:1; } }
+.sheet-h { display:flex; align-items:center; justify-content:space-between; min-height:52px; }
+.sheet-h h2 { font-size:17px; font-weight:700; color:var(--foreground); }
+.sheet li { border-top:1px solid var(--border); }
+.sheet li > a, .sheet li > p { display:flex; align-items:center; gap:10px; min-height:52px; padding:0 var(--s-2); font-size:15px; font-weight:600; color:var(--foreground); text-decoration:none; }
+.sheet li > a:hover { background:var(--muted); }
+.sheet li > p { color:var(--muted-foreground); }
+
+main { max-width:1240px; margin:0 auto; padding:var(--s-5) var(--s-10) var(--s-12); }
+main:focus { outline:none; }
+.is-edit main { width:100%; max-width:1240px; padding-top:var(--s-6); }
+.session { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--muted-foreground); }
+.session[hidden] { display:none; }
+.session svg { flex:0 0 auto; color:var(--primary); }
+/* PO REVIEW 2026-12-17 · S2 demo note bar: replaces the session note (one demo message, every step, both modes) */
+.demo-note { display:flex; gap:8px; align-items:flex-start; margin:0 0 var(--s-6); padding:8px 14px; border-radius:var(--radius-control);
+  background:var(--primary-tint); color:var(--text); font-size:13px; line-height:1.45; }
+.demo-note svg { flex:0 0 auto; margin-top:1px; color:var(--primary); }
+.demo-note b { font-weight:600; }
+.demo-note + .layout { margin-top:0; }
+/* PO REVIEW 2026-12-17 · quiet "Saved" by the actions: progress feels kept, not a button, not a status chip */
+.saved { display:inline-flex; align-items:center; gap:6px; margin-right:var(--s-2); font-size:13px; font-weight:600; color:var(--muted-foreground); white-space:nowrap; }
+.saved svg { flex:0 0 auto; color:var(--primary); }
+.saved[hidden] { display:none; }
+
+.layout { display:grid; grid-template-columns:minmax(0,8fr) minmax(0,4fr); grid-template-areas:"head panel" "body panel" "acts panel"; column-gap:var(--s-6); align-items:start; margin-top:var(--s-6); }
+.session[hidden] + .layout { margin-top:var(--s-2); }
+.head { grid-area:head; }
+.body { grid-area:body; margin-top:var(--s-5); }
+.acts { grid-area:acts; }
+h1 { margin-top:4px; font-size:28px; font-weight:700; letter-spacing:-0.02em; line-height:1.2; color:var(--foreground); }
+h1:focus { outline:none; }
+.why { margin-top:6px; font-size:16px; max-width:40em; }
+
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+.fcard { padding:var(--s-7); }
+.grp-h { font-size:18px; font-weight:700; letter-spacing:-0.01em; color:var(--foreground); }
+.grp-h + * { margin-top:var(--s-4); }
+.sub-h { margin-top:var(--s-5); font-size:16px; font-weight:700; color:var(--foreground); }
+.step { display:grid; gap:var(--s-4); }
+.step[hidden] { display:none; }
+.stack { display:grid; gap:var(--s-4); }
+.stack > [hidden] { display:none; }
+
+/* Welcome / framing (step 1, onboarding only). FX-03: the session note is merged into it. */
+.welcome { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--s-5); align-items:center; padding:var(--s-4) var(--s-6) var(--s-4) var(--s-4);
+  background:linear-gradient(90deg, var(--primary-tint) 0%, #F7FAFF 45%, #fff 100%); }
+.welcome[hidden] { display:none; }
+.welcome svg { width:112px; height:90px; }
+.welcome p { font-size:16px; font-weight:600; color:var(--foreground); line-height:1.45; }
+.motion .float { animation:floaty 6.5s ease-in-out infinite alternate; transform-box:fill-box; }
+@keyframes floaty { from { transform:translateY(2px); } to { transform:translateY(-3px); } }
+
+/* ===== Fields ===== */
+.field { display:grid; gap:6px; align-content:start; min-width:0; }
+.lrow { display:flex; align-items:center; gap:4px; min-height:24px; }
+.field label, .field legend { font-size:14px; font-weight:700; color:var(--foreground); padding:0; }
+fieldset { border:0; margin:0; padding:0; min-width:0; }
+.input { width:100%; min-height:48px; padding:0 14px; border:1px solid var(--border-strong); border-radius:var(--radius-control); background:#fff; color:var(--foreground); font-size:16px; font-weight:600; transition:border-color .15s, box-shadow .15s; }
+.input:hover { border-color:#A9B6CE; }
+.input:focus-visible { outline:3px solid var(--ring); outline-offset:1px; border-color:var(--primary); border-radius:var(--radius-control); }
+.input[aria-invalid="true"] { border-color:var(--critical-ink); box-shadow:inset 0 0 0 1px var(--critical-ink); }
+.input:disabled { background:var(--muted); color:var(--disabled-foreground); border-color:var(--border); cursor:not-allowed; }
+select.input { appearance:none; -webkit-appearance:none; padding-right:40px; cursor:pointer;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230B1230' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
+.ctl { position:relative; }
+.ctl .pre, .ctl .suf { position:absolute; top:50%; transform:translateY(-50%); font-size:16px; font-weight:700; color:var(--muted-foreground); pointer-events:none; }
+.ctl .pre { left:14px; } .ctl .suf { right:14px; }
+.has-pre .input { padding-left:32px; } .has-suf .input { padding-right:34px; }
+.help { font-size:13px; font-weight:500; color:var(--muted-foreground); }
+.help[hidden] { display:none; }
+.ferr { display:flex; align-items:flex-start; gap:6px; font-size:13px; font-weight:700; color:var(--critical-ink); }
+.ferr svg { flex:0 0 auto; margin-top:1px; }
+.need { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; color:var(--attention-ink); }
+/* Calm, neutral note (X5): not an error, not amber */
+.note { display:flex; gap:8px; align-items:flex-start; padding:10px 12px; border-radius:12px; background:var(--muted); font-size:14px; font-weight:600; color:var(--text); }
+.note svg { flex:0 0 auto; margin-top:2px; color:var(--muted-foreground); }
+.note.blue { background:var(--primary-tint); color:var(--primary-deep); }
+.note.blue svg { color:var(--primary); }
+.note[hidden], .ferr[hidden], .need[hidden] { display:none; }
+/* STAGE 4 · input limits: name-length helper and the non-blocking overdraft note (same look as .help) */
+.lim, .fnote { display:block; font-size:13px; font-weight:500; color:var(--muted-foreground); margin-top:6px; }
+.lim[hidden], .fnote[hidden] { display:none; }
+/* inline status by the changed field, on steps without the impact panel (1, 3, 4) */
+.fstat { display:flex; align-items:center; gap:2px; margin-top:6px; font-size:13px; font-weight:700; color:var(--muted-foreground); grid-column:1 / -1; }
+.fstat .updated { margin-right:8px; }
+.fstat .linkbtn { font-size:13px; min-height:32px; }
+
+/* Segmented radio group (FX-05: short two-option questions). A real radio group; check + tint, not colour alone. */
+.seg { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--border-strong); border-radius:var(--radius-control); background:#fff; justify-self:start; max-width:100%; }
+.seg label { position:relative; display:block; font-weight:600 !important; }
+.seg input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+.seg span { display:flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:9px; font-size:15px; font-weight:600; color:var(--text); white-space:nowrap; transition:background-color .15s; }
+.seg label:hover span { background:var(--muted); }
+.seg input:checked + span { background:var(--primary-tint); color:var(--primary-deep); font-weight:700; box-shadow:inset 0 0 0 1px #B8D2F7; }
+.seg input:checked + span::before { content:""; width:9px; height:5px; margin:-3px 2px 0 0; border:solid currentColor; border-width:0 0 2.5px 2.5px; transform:rotate(-45deg); }
+.seg input:focus-visible + span { outline:3px solid var(--ring); outline-offset:2px; }
+
+/* Radio cards (FX-05: 3+ options or long labels, e.g. missed payments) */
+.rlist { display:grid; gap:8px; max-width:420px; }
+.radio { display:flex; align-items:center; gap:12px; min-height:52px; padding:0 16px; border:1px solid var(--border-strong); border-radius:var(--radius-control); background:#fff; font-size:16px; font-weight:600; color:var(--foreground); cursor:pointer; }
+.radio:has(input:checked) { border-color:#B8D2F7; background:#F7FAFF; }
+.radio input { appearance:none; -webkit-appearance:none; margin:0; width:20px; height:20px; border-radius:50%; border:2px solid var(--primary); display:grid; place-items:center; flex:0 0 auto; }
+.radio input::after { content:""; width:10px; height:10px; border-radius:50%; background:var(--primary); transform:scale(0); transition:transform .15s var(--ease); }
+.radio input:checked::after { transform:scale(1); }
+.radio input:focus-visible { outline:3px solid var(--ring); outline-offset:2px; border-radius:50%; }
+.check { display:inline-flex; align-items:center; gap:12px; min-height:48px; font-size:16px; font-weight:600; color:var(--foreground); cursor:pointer; }
+.check input { appearance:none; -webkit-appearance:none; margin:0; width:22px; height:22px; border-radius:7px; border:2px solid var(--primary); display:grid; place-items:center; flex:0 0 auto; background:#fff; }
+.check input:checked { background:var(--primary); }
+.check input:checked::after { content:""; width:10px; height:6px; margin-top:-3px; border:solid #fff; border-width:0 0 2.5px 2.5px; transform:rotate(-45deg); }
+.check input:focus-visible { outline:3px solid var(--ring); outline-offset:2px; }
+
+/* Repeatable item (fieldset tile) */
+.item { position:relative; padding:var(--s-5); border:1px solid var(--border); border-radius:var(--radius-inner); background:#fff; }
+.item + .item, .item + .confirm, .confirm + .item { margin-top:var(--s-3); }
+.item > legend { float:left; width:100%; padding:0 120px 0 0; margin-bottom:var(--s-4); font-size:16px; font-weight:700; color:var(--foreground); }
+.item > legend.sr-only { float:none; width:1px; padding:0; margin:-1px; }
+.item > :not(legend) { clear:both; }
+.item-h { display:flex; align-items:center; gap:4px; min-height:24px; padding-right:120px; margin-bottom:var(--s-4); font-size:16px; font-weight:700; color:var(--foreground); }
+.item .rm { position:absolute; top:8px; right:12px; }
+/* FIX ROUND 1 · NOA-09: "Paid off" next to Remove on loans and card credit */
+.item .item-acts { position:absolute; top:8px; right:12px; display:flex; gap:20px; }
+.item .item-acts .rm { position:static; }
+.item.has-paid > legend, .item.has-paid .item-h { padding-right:190px; }
+.gone { align-items:center; flex-wrap:wrap; }
+.gone + .item, .item + .gone, .gone + .gone { margin-top:var(--s-3); }
+.gone .linkbtn { min-height:32px; margin:-6px 0; }
+@media (max-width:860px) {
+  .item .item-acts { position:static; clear:both; justify-content:flex-end; margin:0 0 var(--s-2); }
+  .item.has-paid > legend, .item.has-paid .item-h { padding-right:0; }
+}
+.item.linked { border-color:#B8D2F7; background:linear-gradient(180deg, #F7FAFF, #fff 120px); }
+.g6 { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:var(--s-4) var(--s-4); }
+.c-2 { grid-column:span 2; } .c-3 { grid-column:span 3; } .c-4 { grid-column:span 4; } .c-6 { grid-column:span 6; }
+details.more { margin-top:var(--s-3); }
+details.more summary { display:inline-flex; align-items:center; gap:6px; min-height:44px; cursor:pointer; font-size:14px; font-weight:700; color:var(--primary); list-style:none; border-radius:10px; }
+details.more summary::-webkit-details-marker { display:none; }
+details.more summary svg { transition:transform .2s; }
+details.more[open] summary svg { transform:rotate(90deg); }
+
+/* Compact repeatable rows (household members, fixed expenses): one line each on desktop */
+.xhead, .xrow { display:grid; gap:var(--s-3); align-items:center; }
+.hh { grid-template-columns:minmax(0,1.4fr) 140px auto 44px; }
+.fx { grid-template-columns:minmax(0,1.6fr) 150px auto 44px; }
+.xhead { padding:0 0 8px; border-bottom:1px solid var(--border); font-size:13px; font-weight:700; color:var(--muted-foreground); }
+.xrow { padding:10px 0; border-bottom:1px solid var(--border); }
+.xrow > legend { float:left; }
+.xrow .field { gap:0; }
+.xrow .help, .xrow .ferr, .xrow .need, .xrow .note { margin-top:6px; }
+.xrow .note { grid-column:1 / -1; }
+.lbl-m { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.xhint { grid-column:1 / -1; margin-top:-4px; }
+
+/* Add-item button: dashed, the language of "not added yet" */
+.add-item { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:48px; margin-top:var(--s-4); border:2px dashed #C9D6EC; border-radius:var(--radius-inner); background:#FAFBFD; cursor:pointer; font-size:15px; font-weight:700; color:var(--primary-deep); }
+.add-item:hover { border-color:var(--primary-mid); background:var(--primary-tint); }
+.add-item[hidden] { display:none; }
+.add-row { display:flex; flex-wrap:wrap; gap:var(--s-3); align-items:center; }
+.add-row .add-item { flex:1 1 220px; width:auto; }
+
+/* Total rows (HS-09): quiet text at the foot of a list, not inputs */
+.total { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 16px; margin-top:var(--s-4); padding-top:var(--s-4); border-top:1px solid var(--border); font-size:15px; font-weight:600; color:var(--muted-foreground); }
+.total[hidden] { display:none; }
+.total b { font-size:16px; font-weight:700; color:var(--foreground); }
+.total.strip { margin-top:0; padding:14px var(--s-7); border:0; border-radius:var(--radius-inner); background:var(--muted); }
+
+/* Inline confirm (remove / duplicate check) */
+.confirm { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:var(--s-4); border-radius:var(--radius-inner); background:var(--muted); }
+.confirm p { flex:1 1 100%; font-size:15px; font-weight:700; color:var(--foreground); }
+
+/* Toggletip (design system: navy, "What is {term}?") */
+.tipwrap { position:relative; display:inline-flex; }
+.tip { display:grid; place-items:center; width:44px; height:44px; margin:-10px -8px; border:0; background:none; border-radius:50%; cursor:pointer; color:var(--muted-foreground); }
+.tip:hover { color:var(--primary); }
+.tip i { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; border:2px solid currentColor; font-style:normal; font-size:12px; font-weight:800; line-height:1; }
+.tt { position:absolute; z-index:20; left:-12px; bottom:calc(100% + 10px); width:300px; padding:12px 14px; border-radius:12px; background:var(--foreground); color:#fff; font-size:13px; font-weight:500; line-height:1.45; box-shadow:var(--shadow-pop); }
+.tt[hidden] { display:none; }
+.tt::after { content:""; position:absolute; top:100%; left:24px; border:6px solid transparent; border-top-color:var(--foreground); }
+/* SCORECARD ROUND 2026-12-01 · A19: the ⓘ on "Average monthly gap" opens BELOW the label, as wide as the row, so it never
+   leaves the narrow panel / bottom sheet (which scrolls and would clip an upward tip at 375) */
+.imp-row dt { position:relative; display:flex; align-items:center; gap:2px; }
+.imp-row .tipwrap { position:static; }
+.imp-row .tt { left:0; right:0; width:auto; top:calc(100% + 6px); bottom:auto; }
+.imp-row .tt::after { display:none; }
+
+/* Statements step (list-row dividers: border-top on the li) */
+.st-card { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--s-6); align-items:start; }
+.st-card svg.art { width:120px; height:96px; }
+.files { margin-top:var(--s-3); }
+.files li { display:grid; grid-template-columns:40px minmax(0,1fr) auto; gap:14px; align-items:center; padding:12px 0; }
+.files li + li { border-top:1px solid var(--border); }
+.c-ico { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--muted); color:#1E2A55; }
+.files b { color:var(--foreground); }
+.st-acts { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s-3); margin-top:var(--s-5); }
+
+/* Summary (HS-15/16/17): one-line content per row, status only when not filled */
+.sum-top { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--s-5); align-items:center; padding:var(--s-4) var(--s-6) var(--s-4) var(--s-4);
+  border-color:#B8D2F7; background:linear-gradient(100deg, #F2F7FF 0%, #fff 60%); }
+.sum-top svg { width:112px; height:90px; }
+.sum-top p { font-size:16px; font-weight:600; color:var(--foreground); }
+.sum-ch + .sum-ch { margin-top:var(--s-6); }
+.sum-ch h2 { font-size:14px; font-weight:700; color:var(--muted-foreground); }
+.sum-ch ul { margin-top:6px; }
+.sum-row { display:grid; grid-template-columns:24px minmax(0,1fr) auto auto; gap:2px var(--s-3); align-items:center; min-height:64px; padding:10px 0; }
+.sum-row + .sum-row { border-top:1px solid var(--border); }
+.sum-ok { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--primary-tint); color:var(--primary); }
+.sum-ok.off { background:transparent; }
+.sum-row b { display:block; font-size:16px; color:var(--foreground); line-height:1.35; }
+.sum-row .s1 { display:block; font-size:14px; font-weight:500; color:var(--muted-foreground); }
+.sum-row .stat { font-size:13px; font-weight:600; color:var(--muted-foreground); }
+
+/* ===== Live impact panel (HS-01/02/03) ===== */
+.impact { grid-area:panel; position:sticky; top:var(--s-6); padding:var(--s-6); }
+.impact[hidden] { display:none; }
+.imp-top { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:32px; }
+.imp-top h2 { font-size:17px; font-weight:700; color:var(--foreground); }
+.imp-status { display:inline-flex; align-items:center; gap:2px; font-size:13px; font-weight:700; color:var(--muted-foreground); }
+.imp-status .updated { margin-right:8px; }
+.imp-status .linkbtn { font-size:13px; margin:0 -8px 0 0; }
+.imp-bar { display:none; }   /* NOA ROUND 2026-11-22 · B02: mobile-only sticky bar */
+.imp-rows { margin-top:var(--s-4); display:grid; }
+.imp-row { padding:14px 0; border-top:1px solid var(--border); }
+.imp-row[hidden] { display:none; }
+.imp-row dt { font-size:14px; font-weight:600; color:var(--muted-foreground); }
+.imp-row dd { margin:4px 0 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; }
+.imp-val { font-size:24px; font-weight:700; letter-spacing:-0.02em; color:var(--foreground); line-height:1.15; }
+.imp-sub { font-size:14px; font-weight:600; color:var(--muted-foreground); }
+.imp-none { font-size:15px; font-weight:600; color:var(--muted-foreground); }
+/* HS-02: the previous value stays visible, muted, until the next edit */
+.imp-old { font-size:16px; font-weight:600; color:var(--muted-foreground); }
+.arr { font-size:15px; font-weight:700; color:var(--muted-foreground); }
+.imp-row .chip { align-self:center; }
+.route { margin-top:var(--s-2); padding:14px 16px; border-radius:var(--radius-inner); background:var(--primary-tint); }
+.route[hidden] { display:none; }
+.route p { display:flex; gap:10px; align-items:flex-start; font-size:15px; font-weight:700; color:var(--primary-deep); }
+.route .imp-old { font-size:15px; color:#4A6390; }
+.route svg { flex:0 0 auto; margin-top:1px; }
+.imp-rows .imp-row:first-child:not([hidden]) ~ .route, .imp-rows + .route { margin-top:var(--s-2); }
+.imp-fixed { display:flex; gap:8px; margin-top:var(--s-4); font-size:13px; font-weight:600; color:var(--muted-foreground); }
+/* NOA ROUND 2026-11-22 · A04: one line when any estimate is in use (grey, never amber) */
+.imp-est { margin-top:var(--s-4); padding:10px 12px; border-radius:12px; background:var(--muted); font-size:13px; font-weight:600; color:var(--text); }
+.imp-est[hidden] { display:none; }
+
+/* ===== NOA ROUND 2026-11-22 · A16 time hint, A04 "I don't know", estimates ===== */
+.time { display:flex; align-items:center; gap:8px; margin-top:var(--s-2); font-size:14px; font-weight:600; color:var(--muted-foreground); }
+.time[hidden] { display:none; }
+.time svg { flex:0 0 auto; color:var(--primary); }
+.tag[hidden] { display:none; }
+.lrow { flex-wrap:wrap; }
+.lrow .tag { margin-left:4px; }
+.idk { display:grid; gap:2px; }
+.check.check-sm { min-height:44px; gap:10px; font-size:14px; font-weight:600; line-height:1.3; color:var(--text); }
+.check.check-sm input { width:20px; height:20px; border-radius:6px; }
+.idk-on { display:grid; gap:4px; padding-top:4px; }
+.idk-on[hidden], .idk .check[hidden] { display:none; }
+.idk-on .linkbtn { justify-self:start; min-height:44px; margin:-6px -8px -8px; font-size:14px; }
+.input[readonly] { background:var(--muted); border-color:var(--border); }
+.idk-calc { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-height:48px; padding:10px 14px; border:1px dashed var(--border-strong); border-radius:var(--radius-control); background:var(--muted); font-size:15px; font-weight:600; color:var(--text); }
+.idk-calc[hidden], .ctl[hidden] { display:none; }
+.est-note { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:6px; }
+.est-note[hidden] { display:none; }
+.seg { flex-wrap:wrap; }
+.imp-fixed svg { flex:0 0 auto; margin-top:2px; }
+
+/* ===== Actions ===== */
+.acts { display:flex; justify-content:space-between; align-items:center; gap:var(--s-3); margin-top:var(--s-6); padding-top:var(--s-5); border-top:1px solid var(--border); }
+.acts .r { display:flex; align-items:center; gap:var(--s-2); margin-left:auto; }   /* PO REVIEW 2026-12-17: stays right when Back is hidden (step 1) */
+.acts .btn-primary { min-width:140px; }
+.acts [hidden] { display:none; }
+
+/* Toast */
+.toast { position:fixed; z-index:70; left:50%; top:24px; /* MAIN AGENT 2026-12-01 · D22: one toast placement – top, like Overview/Household */ transform:translateX(-50%); display:flex; align-items:center; gap:12px; min-height:52px; padding:10px 8px 10px 14px; max-width:calc(100% - 32px); width:max-content;
+  background:var(--foreground); color:#fff; border-radius:16px; box-shadow:var(--shadow-pop); font-size:15px; font-weight:600; }
+.toast[hidden] { display:none; }
+.toast button { min-height:44px; padding:0 14px; border:0; border-radius:10px; background:transparent; cursor:pointer; font-weight:800; color:#9CC3FF; }
+.toast :focus-visible { outline-color:#fff; }
+.motion .toast.enter { animation:toastin .25s var(--ease); }
+@keyframes toastin { from { transform:translate(-50%, 12px); opacity:0; } to { transform:translateX(-50%); opacity:1; } }
+
+/* Footer: onboarding = disclaimer only (focused flow, FX-03); edit mode adds the data line (app screen) */
+.foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; margin-top:var(--s-10); padding-top:var(--s-5); border-top:1px solid var(--border); font-size:13px; color:var(--muted-foreground); }
+.foot p[hidden], .foot a[hidden] { display:none; }
+/* NOA ROUND 2026-11-22 · shared shell: B12 free help, B21 typed name */
+.foot-links { display:flex; flex-wrap:wrap; align-items:flex-start; gap:0 24px; }
+.side-foot a.help-item { gap:10px; color:var(--foreground); }
+.side-foot a.help-item svg { flex:0 0 auto; color:var(--primary); }
+.signed > span:last-child { min-width:0; overflow-wrap:anywhere; }
+.foot a { display:inline-flex; align-items:center; min-height:24px; font-weight:700; color:var(--primary); text-decoration:none; border-radius:6px; }
+.foot a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+/* Motion */
+.motion .rise { opacity:0; transform:translateY(10px); animation:rise .5s var(--ease) forwards; animation-delay:calc(var(--i,0) * 70ms); }
+.settled .rise { animation:none !important; opacity:1 !important; transform:none !important; }
+@keyframes rise { to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+/* ===== Responsive ===== */
+@media (max-width: 1180px) {
+  .layout { grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
+}
+@media (max-width: 860px) {
+  main { padding:var(--s-4) var(--s-4) var(--s-10); }
+  .is-edit main { padding-top:var(--s-3); }
+  h1 { font-size:24px; }
+  .layout { grid-template-columns:1fr; grid-template-areas:"head" "panel" "body" "acts"; margin-top:var(--s-4); }
+  .body { margin-top:var(--s-4); }
+  .fcard { padding:var(--s-5); border-radius:18px; }
+  .total.strip { padding:12px var(--s-5); }
+  .welcome, .sum-top { grid-template-columns:72px minmax(0,1fr); gap:var(--s-3); padding:var(--s-3) var(--s-4) var(--s-3) var(--s-2); }
+  .welcome svg, .sum-top svg { width:72px; height:58px; }
+  .welcome p, .sum-top p { font-size:15px; }
+  .g6 { grid-template-columns:1fr 1fr; }
+  .c-2 { grid-column:span 1; } .c-3, .c-4, .c-6 { grid-column:span 2; }
+  /* QA 2026-12-17: selects take the full row on mobile, so option names like "Side income" never truncate */
+  .g6 > .f-sel { grid-column:1 / -1; }
+  .item { padding:var(--s-4); }
+  .item-h { padding-right:84px; }
+  .xhead { display:none; }
+  .lbl-m { position:static; width:auto; height:auto; overflow:visible; clip:auto; white-space:normal; margin-bottom:6px; }
+  /* HS-05: name full width with the remove button on the same row; then age + Yes/No side by side */
+  .xrow { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px; gap:var(--s-3); padding:var(--s-4) 0; }
+  .xrow > .f-name { grid-column:1 / 3; grid-row:1; }
+  .xrow > .rm { grid-column:3; grid-row:1; align-self:end; justify-self:end; margin-bottom:2px; }
+  .hh > .f-age { grid-column:1; grid-row:2; }
+  .hh > .f-earn { grid-column:2 / 4; grid-row:2; }
+  .fx > .f-amt { grid-column:1 / 3; grid-row:2; }
+  .fx > .f-via { grid-column:1 / -1; grid-row:3; }
+  .st-card { grid-template-columns:1fr; gap:var(--s-3); }
+  .st-card svg.art { width:88px; height:70px; }
+  .files li { grid-template-columns:40px minmax(0,1fr); }
+  .files li .updated { grid-column:2; justify-self:start; }
+  .st-acts .btn { width:100%; min-height:48px; }
+  .sum-row { grid-template-columns:24px minmax(0,1fr) auto; }
+  .sum-row .stat-w { grid-column:2; grid-row:2; justify-self:start; }
+  .sum-row .linkbtn { grid-column:3; grid-row:1 / span 2; }
+  /* NOA ROUND 2026-11-22 · B02: impact panel → sticky one-line bar above the tab bar (edit) / at the viewport bottom
+     (onboarding). Tap = the full panel as a bottom sheet. Hidden while typing (keyboard open). Scoped exception to X-03. */
+  .impact { position:fixed; z-index:40; left:0; right:0; top:auto; bottom:0; /* MAIN AGENT 2026-12-01: reset desktop sticky top, else the bar stretches to full height */ display:flex; flex-direction:column; max-height:calc(100vh - 72px); margin:0; padding:0 0 env(safe-area-inset-bottom);
+    border-width:1px 0 0; border-radius:18px 18px 0 0; box-shadow:0 -10px 28px -14px rgba(11,18,48,.28); }
+  .impact[hidden] { display:none; }
+  .is-edit .impact { bottom:68px; padding-bottom:0; }
+  .impact.open { z-index:92; }
+  .typing .impact:not(.open) { display:none; }
+  .imp-bar { display:flex; align-items:center; gap:2px; min-height:52px; padding-right:6px; }
+  .imp-toggle { display:flex; flex:1 1 auto; min-width:0; align-items:center; gap:10px; min-height:52px; padding:6px 8px 6px 16px; border:0; background:none; border-radius:18px 0 0 0; cursor:pointer; text-align:left; font-size:14px; font-weight:700; color:var(--foreground); }
+  .imp-line { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .imp-line .imp-old { font-size:14px; }
+  .imp-toggle svg { flex:0 0 auto; color:var(--primary); transition:transform .2s; }
+  .imp-toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .bar-undo { flex:0 0 auto; margin:0; padding:0 12px; }
+  .bar-undo[hidden] { display:none; }
+  .imp-body { overflow:auto; padding:var(--s-3) var(--s-4) var(--s-4); border-top:1px solid var(--border); }
+  .imp-body[hidden] { display:none; }
+  .imp-top h2 { font-size:15px; }
+  .has-bar { padding-bottom:60px; }
+  .is-edit.has-bar { padding-bottom:132px; }
+  .toast { top:72px; } /* below the mobile top bar */
+  .acts { flex-direction:column-reverse; align-items:stretch; }
+  .acts .r { flex-direction:column-reverse; align-items:stretch; }
+  .acts .btn { width:100%; min-height:48px; }
+  .acts .r { margin-left:0; }
+  .saved { justify-content:center; margin:2px 0 0; }   /* PO REVIEW 2026-12-17: under the stacked buttons, centred */
+  .tt { width:min(280px, calc(100vw - 48px)); }
+  .foot { display:block; }
+  .foot > * + * { margin-top:10px; }
+  /* edit mode: app top bar + bottom tabs (fixed chrome = these two only, X-03) */
+  .is-edit { padding-bottom:76px; }
+  .is-edit .frame { display:block; }
+  .is-edit .sidebar { display:none; }
+  .is-edit .topbar { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:8px; height:60px; padding:0 var(--s-4); background:#fff; border-bottom:1px solid var(--border); }
+  .topbar .logo { padding:0; font-size:16px; }
+  .topbar .right { display:flex; align-items:center; gap:4px; }
+  .topbar .btn { padding:0 14px; font-size:13px; }
+  .is-edit .tabbar { position:fixed; z-index:30; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(3, 1fr); height:68px; padding-bottom:env(safe-area-inset-bottom); background:#fff; border-top:1px solid var(--border); }
+  .tabbar a { display:grid; place-items:center; align-content:center; gap:3px; font-size:12px; font-weight:700; color:var(--muted-foreground); text-decoration:none; }
+  .tabbar a[aria-current="page"] { color:var(--primary-deep); }
+  .tabbar a[aria-current="page"] svg { color:var(--primary); }
+  .tabbar .pillbg { display:grid; place-items:center; width:56px; height:30px; border-radius:99px; }
+  .tabbar a[aria-current="page"] .pillbg { background:var(--primary-tint); }
+}
+@media (min-width: 861px) { .imp-body[hidden] { display:block; } }
+@media (max-width: 400px) { .topbar .btn svg { display:none; } .topbar .btn { padding:0 12px; } }
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- ===== Onboarding: shared focused-flow shell (FX-01) ===== -->
+<header class="fbar">
+  <div class="fbar-in">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav class="fbar-mid" aria-label="Setup progress" data-stepper hidden></nav>
+    <!-- HS-19: Skip lives in the top bar's right slot, visible on every step without scrolling -->
+    <div class="fbar-r"><a class="btn btn-link" href="overview.html" data-skip>Finish later, go to my overview</a></div>
+  </div>
+</header>
+
+<!-- ===== Edit mode: mobile app top bar (X-02/X-03: soft "Add a statement" with a label, Menu opens a sheet) ===== -->
+<header class="topbar">
+  <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+  <div class="right">
+    <a class="btn btn-soft" href="statement-upload.html?from=household">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add a statement</a>
+    <button class="icon-btn" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-sheet" data-menu>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="frame">
+  <!-- ===== Edit mode: desktop rail ("Household details" current; Add a statement in the rail only) ===== -->
+  <aside class="sidebar" aria-label="Main">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav">
+        <li><a href="overview.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>
+          Overview</a></li>
+        <li><a href="plan.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg>
+          Your plan</a></li>
+        <li><a href="household.html" aria-current="page">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+          Household details</a></li>
+      </ul>
+    </nav>
+    <div class="rail-action">
+      <a class="btn btn-primary" href="statement-upload.html?from=household">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add a statement</a>
+    </div>
+    <div class="side-foot">
+      <!-- NOA ROUND 2026-11-22 · B12: free help leads the rail footer · B21/A03: typed name, default Noa -->
+      <!-- SCORECARD ROUND 2026-12-01 · one shell (D22, Overview = reference): free help · About this demo (→ the fictional-data
+           line) · Case study · Back to the homepage · then, set apart, "Signed in as {name}" last (a status, not an action) -->
+      <a class="help-item" href="plan.html#free-help"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>Talk to a person (free)</a>
+      <a href="landing-v2.html#about-demo">About this demo</a>
+      <a href="landing-v2.html#case-study">Case study</a>
+      <a href="landing-v2.html">Back to the homepage</a>
+      <p class="signed"><span class="av" aria-hidden="true" data-uav>N</span><span>Signed in as <b data-uname>Noa</b></span></p>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <!-- Session note (X1): onboarding steps 2–9. On step 1 it is merged into the framing card (FX-03); edit mode has it on the hub. -->
+    <!-- NOA ROUND 2026-11-22 · B03: new wording; now also shown in edit mode (the user may arrive here from Plan or Debts, not via the hub) -->
+    <!-- PO REVIEW 2026-12-17 · S1/S2: the session note and the step-1 sample line are replaced by the one demo note bar,
+         first in the content column, on every step, in both modes (onboarding and ?mode=edit) -->
+    <p class="demo-note" role="note" data-session><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" data-start-over aria-label="Start over: clear your changes">Start over</a></span></p>
+
+    <div class="layout">
+      <div class="head">
+        <nav aria-label="Breadcrumb" data-crumb hidden><ol class="crumb"><li><a href="household.html">Household details</a></li><li aria-current="page" data-crumb-cur>Household</li></ol></nav>
+        <h1 tabindex="-1" data-title>Who's in your household?</h1>
+        <p class="why" data-why>So the picture fits your family. Ages are optional.</p>
+        <!-- NOA ROUND 2026-11-22 · A16: effort set before the user starts (onboarding step 1 only) -->
+        <p class="time" data-time hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>About 5 minutes. Skip anything you don't know – we keep what you've filled in, and you can finish it any time from Household.</span></p><!-- PO REVIEW 2026-12-17 -->
+      </div>
+
+      <!-- ===== Live impact panel: only on steps an edit can move, only the rows that step can change (HS-01) ===== -->
+      <!-- NOA ROUND 2026-11-22 · B02: on mobile this aside is a sticky one-line bar (above the tab bar in edit mode, at the
+           viewport bottom in onboarding); tapping it opens the full panel as a bottom sheet. Desktop: unchanged side panel. -->
+      <aside class="card impact" aria-labelledby="imp-h" data-impact hidden>
+        <div class="imp-bar">
+          <button class="imp-toggle" type="button" aria-expanded="false" aria-controls="imp-body" data-imp-toggle>
+            <span class="imp-line" data-imp-line>Pay going to debt 37.8% · Stretched</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
+          <button class="linkbtn bar-undo" type="button" data-undo data-bar-undo hidden>Undo</button>
+        </div>
+        <div class="imp-body" id="imp-body" hidden data-imp-body>
+          <div class="imp-top">
+            <h2 id="imp-h">What this changes</h2>
+            <span class="imp-status" data-status></span>
+          </div>
+          <dl class="imp-rows">
+            <!-- NOA ROUND 2026-11-22 · B01: "are we still short?" first. gap = planning income − 6-month average outflow -->
+            <div class="imp-row" data-row="gap">
+              <dt data-gap-dt>Average monthly gap</dt><!-- SCORECARD ROUND 2026-12-01 · A28 one name; ⓘ with the window added by script (A19) -->
+              <dd data-gap-dd></dd>
+            </div>
+            <div class="imp-row" data-row="dsr">
+              <dt>Pay going to debt, mortgage included</dt>
+              <dd data-dsr-dd></dd>
+            </div>
+            <div class="imp-row" data-row="st">
+              <dt>Short-term debt (not the mortgage)</dt><!-- NOA ROUND 2026-11-22 · B19 short form -->
+              <dd data-st-dd></dd>
+            </div>
+          </dl>
+          <div class="route" data-row="route">
+            <p><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg><span data-route-t>Your plan: step by step</span></p>
+          </div>
+          <p class="imp-est" data-imp-est hidden>Some numbers are estimates. Your plan uses them until you add the real ones.</p><!-- NOA ROUND 2026-11-22 · A04 -->
+          <p class="imp-fixed"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Past months stay as they were recorded. Changes apply from now on.</p>
+        </div>
+      </aside>
+
+      <div class="body" data-body>
+        <!-- Steps are rendered from the sample household below (one section visible at a time). -->
+        <section class="step" data-step="1" data-title="Who's in your household?" data-why="So the picture fits your family. Ages are optional."></section>
+        <section class="step" data-step="2" data-title="Money coming in" data-why="Everything in your plan is measured against what actually lands in your account." hidden></section>
+        <section class="step" data-step="3" data-title="Fixed expenses" data-why="Bills that come every month. They're the part of spending you can plan around." hidden></section>
+        <section class="step" data-step="4" data-title="Card statements" data-why="Your card statement shows where the everyday money goes." hidden></section>
+        <section class="step" data-step="5" data-title="Your mortgage" data-why="It's usually the biggest payment, so it shapes the whole month." hidden></section>
+        <section class="step" data-step="6" data-title="Loans" data-why="Each loan's rate and payment decide what to pay off first." hidden></section>
+        <!-- SCORECARD ROUND 2026-12-01 · A12: plain words first in the h1 (stepper / breadcrumb keep the short name) -->
+        <section class="step" data-step="7" data-title="Below zero and card debt (overdraft and card credit)" data-why="When your account goes below zero, or a card bill or purchase is spread out with interest. Easy to miss, and often the most expensive." hidden></section>
+        <section class="step" data-step="8" data-title="One last, optional question" data-why="So your plan can point you to the right kind of help." hidden></section>
+        <section class="step" data-step="9" data-title="You're all set" data-why="Here's what you added. You can change any of it later." hidden></section>
+      </div>
+
+      <div class="acts">
+        <button class="btn btn-outline" type="button" data-back>Back</button>
+        <a class="btn btn-outline" href="household.html" data-hub hidden>Back to household details</a>
+        <div class="r">
+          <!-- PO REVIEW 2026-12-17: quiet status, not a button – what you filled in is kept -->
+          <span class="saved" data-saved><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>Saved</span>
+          <button class="btn btn-primary" type="button" data-next>Next</button>
+          <a class="btn btn-primary" href="overview.html" data-see hidden>See my overview</a>
+          <button class="btn btn-soft" type="button" data-nextsec hidden>Next section</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <div>
+        <p>Breathing Room is for education and guidance. It isn't financial advice.</p>
+        <p data-dataline hidden>Your data stays in your browser and clears when you close the tab.</p>
+      </div>
+      <!-- QA 2026-12-17: the footer free-help link is removed in every mode, like all other pages
+           (free help lives in the rail footer / Menu sheet). Disclaimer stays. -->
+    </footer>
+  </main>
+</div>
+
+<!-- Edit mode: mobile bottom tabs -->
+<nav class="tabbar" aria-label="Main navigation (mobile)">
+  <a href="overview.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg></span>Overview</a>
+  <a href="plan.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg></span>Your plan</a>
+  <a href="household.html" aria-current="page"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>Household details</a>
+</nav>
+
+<!-- Edit mode: mobile Menu sheet (X-02). Scrim, focus trap, Esc/scrim close, focus returns to Menu. -->
+<div class="scrim" data-scrim hidden></div>
+<div class="scrim" data-imp-scrim hidden></div><!-- NOA ROUND 2026-11-22 · B02: behind the impact bottom sheet (mobile) -->
+<div class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-h" data-sheet hidden>
+  <div class="sheet-h"><h2 id="menu-h">Menu</h2>
+    <button class="icon-btn" type="button" aria-label="Close menu" data-sheet-x><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <ul>
+    <!-- NOA ROUND 2026-11-22 · B12: first item in the sheet · B21/A03: typed name
+         SCORECARD ROUND 2026-12-01 · one shell (D22): same order as the rail, "Signed in as {name}" last, non-link -->
+    <li><a href="plan.html#free-help"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--primary)"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>Talk to a person (free)</a></li>
+    <li><a href="landing-v2.html#about-demo">About this demo</a></li>
+    <li><a href="landing-v2.html#case-study">Case study</a></li>
+    <li><a href="landing-v2.html">Back to the homepage</a></li>
+    <!-- NOA-13 (fix round 1) --><li data-s4><a href="overview.html?reset" data-start-over>Start over (back to the example household)</a></li>
+    <li><p><span class="signed" style="padding:0"><span class="av" aria-hidden="true" data-uav>N</span><span>Signed in as <b data-uname>Noa</b></span></span></p></li>
+  </ul>
+</div>
+
+<p class="sr-only" role="status" aria-live="polite" data-live></p>
+
+<div class="toast" role="status" aria-live="polite" hidden data-toast>
+  <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#0064E0" stroke="#9CC3FF" stroke-width="2"/><path d="M6.5 10a7 7 0 0 1 3.5-3.5" stroke="#fff" stroke-width="2" opacity=".7"/><path d="m8.5 13.5 3 3 6-6.5" stroke="#fff" stroke-width="2.4"/></svg>
+  <span data-toast-t>October added. Next: your mortgage.</span>
+  <button type="button" aria-label="Dismiss" data-toast-x><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var qs = new URLSearchParams(location.search);
+  /* SCORECARD ROUND 2026-12-01 · A29/D22: the app-wide October state (?added=oct, e.g. mode=edit&added=oct#step-2) uses the same
+     after-October values as the onboarding ?oct=1: the panel's "before" numbers and step 4 come from finance's October set. */
+  var ADDED_OCT = qs.get('added') === 'oct';
+  /* STAGE 4 · every field reads from and saves to the shared state (BR.state, sessionStorage). state.js has already
+     applied ?added=oct / ?oct=1 (roll-forward), so October comes from the state (decision #1: sticky in the tab). */
+  var ST = BR.state, S0 = ST.get();
+  var OCT = !!S0.oct;
+  var EDIT = qs.get('mode') === 'edit';
+  var WIN = OCT ? 'May–Oct' : 'Apr–Sep', WIN_L = OCT ? 'May–October 2026' : 'April–September 2026';   /* A19: every average names its window */
+  if (EDIT) document.body.classList.add('is-edit');
+  var W0 = BR.calc.window(BR.DATA, OCT);
+  /* STAGE 4 · decision #5: edit mode returns to the page it came from (?from=), content §10 labels */
+  var FROM = {
+    overview: ['overview.html', 'Back to Overview'], debts: ['debts.html', 'Back to your debts'], plan: ['plan.html', 'Back to your plan'],
+    consolidation: ['consolidation.html', 'Back to combining loans'], spending: ['spending.html', 'Back to Spending'],
+    household: ['household.html', 'Back to household details']
+  }[qs.get('from')] || ['household.html', 'Back to household details'];
+
+  /* ---- shared focused-flow stepper (FX-01): identical in household-step, statement-upload, statement-review ---- */
+  function renderStepper(nav, cur, href) {
+    var STEPS = [null, ['Household',0], ['Income',0], ['Fixed expenses',1], ['Card statements',1], ['Mortgage',2], ['Loans',2], ['Overdraft & card credit',2], ['Missed payments',2]];
+    var CH = ['Your household', 'Your spending', 'Your debts'];
+    var CHECKI = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
+    var html = CH.map(function (name, c) {
+      var nums = []; for (var i = 1; i <= 8; i++) if (STEPS[i][1] === c) nums.push(i);
+      var done = cur > nums[nums.length - 1], isCur = nums.indexOf(cur) > -1, first = nums[0];
+      var nm = first < cur
+        ? '<a class="ch-name" href="' + href(first) + '" data-goto="' + first + '">' + (done ? CHECKI : '') + name + (done ? '<span class="sr-only">, done</span>' : '') + '</a>'
+        : '<span class="ch-name" aria-hidden="true">' + name + '</span>';
+      return '<li class="ch' + (done ? ' is-done' : '') + (isCur ? ' is-cur' : '') + '" style="--n:' + nums.length + '">' + nm + '<ol class="segs">' +
+        nums.map(function (i) {
+          var st = i < cur ? 'done' : (i === cur ? 'cur' : '');
+          var lab = 'Step ' + i + ' of 8, ' + STEPS[i][0] + (i < cur ? ', done' : '');
+          return '<li class="sg ' + st + '"' + (i === cur ? ' aria-current="step"' : '') + '>' +
+            (i < cur ? '<a class="sg-a" href="' + href(i) + '" data-goto="' + i + '"><span class="sr-only">' + lab + '</span></a>' : '<span class="sr-only">' + lab + '</span>') + '</li>';
+        }).join('') + '</ol></li>';
+    }).join('') +
+      '<li class="ch ch-sum' + (cur === 9 ? ' is-cur' : '') + '" style="--n:1"><span class="ch-name" aria-hidden="true">Summary</span><ol class="segs"><li class="sg ' + (cur === 9 ? 'cur' : '') + '"' + (cur === 9 ? ' aria-current="step"' : '') + '><span class="sr-only">Summary</span></li></ol></li>';
+    /* NOA ROUND 2026-11-22 · A16: mobile indicator names the section, the chapter sits above it; it opens the full list */
+    var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var list = CH.map(function (name, c) {
+      var items = []; for (var i = 1; i <= 8; i++) if (STEPS[i][1] === c) items.push(i);
+      return '<li><p class="fl-chn">' + name + '</p><ol>' + items.map(function (i) {
+        return '<li class="fl-i' + (i < cur ? ' done' : (i === cur ? ' cur' : '')) + '">' + (i < cur
+          ? '<a href="' + href(i) + '" data-goto="' + i + '">' + CHECKI + STEPS[i][0] + '<span class="sr-only">, done</span></a>'
+          : '<span' + (i === cur ? ' aria-current="step"' : '') + '>' + STEPS[i][0] + (i === cur ? '<span class="sr-only">, current step</span>' : '') + '</span>') + '</li>';
+      }).join('') + '</ol></li>';
+    }).join('');
+    var fsCh = cur === 9 ? 'All sections' : CH[STEPS[cur][1]], fsS = cur === 9 ? 'Summary' : 'Step ' + cur + ' of 8 · ' + STEPS[cur][0];
+    nav.innerHTML = '<button class="flow-step" type="button" aria-expanded="false" aria-controls="flow-list" data-flow-btn>' +
+        '<span class="fs-t"><span class="fs-ch">' + fsCh + '</span><span class="fs-s">' + fsS + '</span></span>' + CHEV + '</button>' +
+      '<ol class="chs">' + html + '</ol>' +
+      '<ol class="flow-list" id="flow-list" aria-label="All setup sections" hidden>' + list + '</ol>';
+    var fb = nav.querySelector('[data-flow-btn]'), fl = nav.querySelector('#flow-list');
+    fb.addEventListener('click', function () { var o = fb.getAttribute('aria-expanded') !== 'true'; fb.setAttribute('aria-expanded', String(o)); fl.hidden = !o; });
+    nav.hidden = false;
+  }
+
+  /* ---------------- field builders ---------------- */
+  var uid = 0; function fid() { return 'f' + (++uid); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  /* HS-20: one rate rule: at least one decimal, no padding beyond (5.5 · 8.0 · 10.9 · 12.5) */
+  function fmtRate(v) { var s = String(+v); return s.indexOf('.') < 0 ? s + '.0' : s; }
+  var IC = {
+    err: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg>',
+    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>',
+    x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    card: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>',
+    link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+    chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    ok: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>'
+  };
+  var TERMS = {
+    'net to you': "What's left for you after VAT, income-tax advances (mikdamot) and National Insurance (Bituach Leumi). If you move money from a business account, it's what you transfer to yourself.",
+    'child allowance': 'A small monthly payment from National Insurance for each child.',
+    'a mortgage track': 'One part of your mortgage, with its own type of interest rate. Most Israeli mortgages have 2 or 3.',
+    'CPI-linked': 'The amount you still owe goes up with inflation. Our estimates hold inflation at 0%.',
+    'prime': 'The base rate banks use: the Bank of Israel rate plus 1.5 percentage points (for example 4.5% → 6%). Prime-linked loans move when it moves.',
+    'an overdraft': "Your bank lets your account go below zero, up to an approved limit. You pay interest for every day you're below zero.",
+    'revolving card credit': 'You pay part of the card bill, and the rest rolls over to next month with interest.',
+    'credit installments': 'Splitting a purchase into monthly payments, with interest, through the card company. This is short-term debt.',
+    'average monthly gap': 'Your take-home pay minus your average spending for ' + WIN_L + '. It moves as you edit.',   /* SCORECARD ROUND 2026-12-01 · A19 */
+    "Hotza'a La'Poal": 'The government authority that enforces payment of a debt when a creditor opens a legal case, for example after a court judgment.'
+  };
+  var ASK = {
+    'net to you': 'What does &quot;net to you&quot; mean?',
+    'credit installments': 'What are credit installments?',
+    'average monthly gap': 'What is the average monthly gap?',
+    'CPI-linked': 'What does &quot;CPI-linked&quot; mean?'
+  };
+  function tip(term) {
+    var id = fid();
+    return '<span class="tipwrap"><button type="button" class="tip" aria-label="' + (ASK[term] || 'What is ' + term + '?') + '" aria-expanded="false" aria-controls="' + id + '" data-tip><i aria-hidden="true">i</i></button>' +
+      '<span class="tt" id="' + id + '" role="tooltip" hidden>' + TERMS[term] + '</span></span>';
+  }
+  /* o: label, val, type (amt|rate|months|age|text), cls, help ('' = empty slot kept for later), tip, attrs, lm, extra */
+  function inp(o) {
+    var id = fid(), t = o.type || 'text';
+    var val = o.val == null ? '' : (t === 'amt' && typeof o.val === 'number' ? fmt(o.val) : (t === 'rate' && o.val !== '' ? fmtRate(o.val) : o.val));
+    var hasHelp = o.help != null;
+    var desc = o.help ? ' aria-describedby="' + id + '-h"' : '';
+    return '<div class="field ' + (o.cls || '') + '"' + (o.idk ? ' data-idkf="' + o.idk + '"' : '') + '><div class="lrow' + (o.lm ? ' lbl-m' : '') + '"><label for="' + id + '">' + o.label + '</label>' + (o.tip ? tip(o.tip) : '') +
+        (o.idk ? '<span class="tag" id="' + id + '-est" data-est hidden>Estimate</span>' : '') + '</div>' +
+      '<div class="ctl' + (t === 'amt' ? ' has-pre' : '') + (t === 'rate' ? ' has-suf' : '') + '">' + (t === 'amt' ? '<span class="pre" aria-hidden="true">₪</span>' : '') +
+      '<input class="input" id="' + id + '" value="' + String(val).replace(/"/g, '&quot;') + '" autocomplete="off" inputmode="' + (t === 'text' ? 'text' : (t === 'months' || t === 'age' ? 'numeric' : 'decimal')) + '" data-type="' + t + '"' + (t === 'text' ? ' maxlength="40"' : '') + desc + (o.attrs || '') + '>' +
+      (t === 'rate' ? '<span class="suf" aria-hidden="true">%</span>' : '') + '</div>' +
+      (o.idk ? idkBlock(o.idk, o.where) : '') +
+      (o.extra || '') + (hasHelp ? '<span class="help" id="' + id + '-h"' + (o.help ? '' : ' hidden') + '>' + o.help + '</span>' : '') + '</div>';
+  }
+  /* NOA ROUND 2026-11-22 · A04: per-field "I don't know" on rates (typical estimate + Estimate tag) and months left
+     (no estimate: we work it out from balance, rate and payment, X5). Grey tag, never amber: it's a valid answer. */
+  function idkBlock(kind, where) {
+    return (kind === 'months' ? '<p class="idk-calc" data-idk-calc hidden></p>' : '') +
+      '<div class="idk" data-idk="' + kind + '">' +
+        '<label class="check check-sm"><input type="checkbox" data-idk-cb> I don\'t know – use a typical estimate</label>' +
+        '<div class="idk-on" data-idk-on hidden>' +
+          '<span class="help" data-idk-msg></span>' +
+          (where ? '<span class="help">' + where + '</span>' : '') +
+          '<button class="linkbtn" type="button" data-idk-off>Enter it myself</button>' +
+        '</div></div>';
+  }
+  var WHERE = {
+    mortRate:'On the yearly mortgage report your bank sends, or in your bank\'s app under the mortgage.',
+    mortCpi:'Same report: tracks marked "linked" or "CPI" grow with inflation.',
+    mortMonths:'Same report: look for the end date or the number of payments left.',
+    loanRate:'In your loan agreement, or in your bank\'s or card company\'s app under loans.',
+    loanType:'In your loan agreement, next to the interest rate.',
+    loanMonths:'Your loan agreement shows the end date. If you know the balance and payment, we\'ll work it out.',
+    odRate:'In your bank\'s app, under the overdraft or account terms.',
+    revRate:'On your card statement, next to the rolled-over amount, or in the card company\'s app.',
+    kreditRate:'On your card statement, on this purchase\'s line.',   /* SCORECARD ROUND 2026-12-01 · A28 */
+    kreditMonths:'On your card statement: "payment 9 of 12" tells you how many are left.'
+  };
+  /* "Not sure" on a yes/no or rate-type question: the most common setup, tagged Estimate (finance NF-1 to confirm the choice) */
+  function unsureNote(choice) {
+    return '<p class="help est-note" data-unsure-note hidden><span class="tag">Estimate</span><span>We\'ll use ' + choice + ', the most common setup. Change it any time.</span></p>';
+  }
+  function seg(o) {
+    var n = fid();
+    return '<fieldset class="field ' + (o.cls || '') + '"' + (o.attrs || '') + '><legend class="' + (o.lm ? 'lbl-m' : '') + '">' + o.legend + '</legend>' +
+      '<div class="seg">' + o.opts.map(function (p) {
+        return '<label><input type="radio" name="' + n + '" value="' + p[0] + '"' + (p[0] === o.val ? ' checked' : '') + '><span>' + p[1] + '</span></label>';
+      }).join('') + '</div>' + (o.extra || '') + '</fieldset>';
+  }
+  function sel(o) {
+    var id = fid();
+    return '<div class="field f-sel ' + (o.cls || '') + '"><div class="lrow"><label for="' + id + '">' + o.label + '</label>' + (o.tip ? tip(o.tip) : '') + '</div>' +
+      '<select class="input" id="' + id + '"' + (o.attrs || '') + '>' + o.opts.map(function (p) {
+        return '<option value="' + p[0] + '"' + (p[0] === o.val ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' + (o.extra || '') + '</div>';
+  }
+  function rmIcon(name) { return '<button class="icon-btn rm" type="button" aria-label="Remove ' + name + '" data-rm>' + IC.x + '</button>'; }
+  function debtActs(name) {
+    return '<div class="item-acts"><button class="linkbtn" type="button" aria-label="Paid off: ' + name + '" data-paidoff>Paid off</button>' + rmText(name) + '</div>';
+  }
+  /* FIX ROUND 1 · NOA-09: an item taken out leaves a line with Undo in its place; Undo puts it back as it was */
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  var GONE = [], CREDIT_ITEM = null;
+  function takeOut(item, html, said, undoName) {
+    var list = item.parentElement, before = now, key = item.dataset.key, pid = item.dataset.pid;
+    var g = document.createElement('p'); g.className = 'note gone'; g.setAttribute('data-gone', GONE.length);
+    g.innerHTML = '<span>' + html + '</span><button class="linkbtn" type="button" data-gone-undo aria-label="' + esc(undoName) + '">Undo</button>';
+    var t0 = Object.keys(ST.get('touched') || {});
+    var rec = { item:item, key:key, saved:key ? JSON.parse(JSON.stringify(ST.get(key) || null)) : null };
+    GONE.push(rec);
+    item.replaceWith(g); renumber(list);
+    if (item.dataset.item === 'person') syncIncome();
+    if (item.dataset.item === 'track') updateTrackAdd();
+    old = before; paint();
+    rec.touched = Object.keys(ST.get('touched') || {}).filter(function (k) { return t0.indexOf(k) < 0; });   /* Undo clears only these */
+    if (PANEL[cur]) setStatus('<span class="updated">Updated</span>'); else status.innerHTML = '';
+    announce(said + ' ' + message(before, now));
+    $('[data-gone-undo]', g).focus();
+  }
+  function putBack(g) {
+    var rec = GONE[+g.dataset.gone]; if (!rec) return;
+    var list = g.parentElement, before = now;
+    if (rec.key && rec.saved && ST.get(rec.key) == null) ST.add(rec.key, rec.saved);
+    g.replaceWith(rec.item); renumber(list);
+    saveAll(); (rec.touched || []).forEach(function (k) { ST.untouch(k); });
+    if (rec.item.dataset.item === 'person') syncIncome();
+    if (rec.item.dataset.item === 'track') updateTrackAdd();
+    old = before; paint();
+    if (PANEL[cur]) setStatus('<span class="updated">Updated</span>'); else status.innerHTML = '';
+    announce('Change undone. ' + message(before, now));
+    var f = $('[data-paidoff], [data-rm]', rec.item); if (f) f.focus();
+  }
+  function rmText(name) { return '<button class="linkbtn rm" type="button" aria-label="Remove ' + name + '" data-rm>Remove</button>'; }
+  function addBtn(label, kind, extra) { return '<button class="add-item" type="button" data-add="' + kind + '"' + (extra || '') + '>' + IC.plus + label + '</button>'; }
+  function totalRow(key, label, extraCls) { return '<p class="total' + (extraCls ? ' ' + extraCls : '') + '" data-tot="' + key + '"><span>' + label + '</span><b class="num" data-tot-v></b></p>'; }
+
+  /* ---------------- sections ---------------- */
+  var pidc = 0;
+  function person(n, p) {
+    p = p || { name:'', age:'', earn:'no' };
+    p.pid = p.pid || newKey('members', 'p');
+    return '<fieldset class="xrow hh" data-item="person" data-leg="Person {n}" data-pid="' + p.pid + '"><legend class="sr-only">Person ' + n + (p.name ? ': ' + p.name : '') + '</legend>' +
+      inp({ label:'Name', val:p.name, lm:1, cls:'f-name', attrs:' data-name data-req data-pname' }) +
+      inp({ label:'Age (optional)', val:p.age, type:'age', lm:1, cls:'f-age', attrs:' data-age' }) +
+      seg({ legend:'Earns an income?', opts:[['yes','Yes'],['no','No']], val:p.earn, lm:1, cls:'f-earn', attrs:' data-earn' }) +
+      rmIcon(p.name || 'this person') +
+      (p.isNew ? '<span class="help xhint">e.g. "Noa, 36, earns an income"</span>' : '') + '</fieldset>';
+  }
+  /* HS-07/HS-08: helper = what to type; ⓘ = what the term means. Never both saying the same thing. */
+  function incL(type, vary, avg) {
+    var net = type === 'freelance' ? 'net to you' : 'take-home';
+    var label = vary === 'varies' ? 'Usual month, ' + net
+      : ({ salary:'Monthly salary, take-home', freelance:'Monthly income, net to you', side:'Monthly side income, take-home' })[type];
+    /* SCORECARD ROUND 2026-12-01 · A19: the average names its window */
+    var help = vary === 'varies' && avg ? 'We suggest your average for ' + WIN + ', ₪' + avg + '. Lowest: ₪' + fmt(W0.freelance.lean) + ' in ' + BR.fmt.monthName(W0.freelance.leanMonth) + '.' + (EDIT ? ' Earning more lately? Enter your new usual month.' : '')
+      : (type === 'salary' ? (EDIT ? 'Got a raise? Enter the new usual amount.' : 'What reaches your bank account, after tax and deductions.') : '');   /* NOA ROUND 2026-11-22 · B14: edit-mode helpers */
+    return [label, help, type === 'freelance' ? 'net to you' : null];
+  }
+  var TYPE_NAME = { salary:'Salary', freelance:'Freelance', side:'Side income' };
+  function income(n, s) {
+    s = s || { type:'salary', amt:'', vary:'fixed' };
+    var L = incL(s.type, s.vary, s.avg);
+    /* FIX ROUND 1 · NOA-06: a saved source is titled by its name ("Daniel's freelance work"); the Type field below says what kind */
+    return '<fieldset class="item" data-item="income"' + (s.name ? ' data-named' : ' data-leg="Income {n}"') + (s.key ? ' data-key="' + s.key + '"' : '') + (s.avg ? ' data-avg="' + s.avg + '"' : '') + '><legend>' + (s.name ? s.name.replace(/&/g, '&amp;').replace(/</g, '&lt;') : 'Income ' + n + ': ' + TYPE_NAME[s.type]) + '</legend>' + rmText(s.name ? s.name.replace(/"/g, '&quot;') : 'this income') +
+      '<div class="g6">' +
+        sel({ label:'Type', cls:'c-2', val:s.type, opts:[['salary','Salary'],['freelance','Freelance'],['side','Side income']], attrs:' data-inctype' }) +
+        inp({ label:L[0], val:s.amt, type:'amt', cls:'c-4', help:L[1], tip:L[2], attrs:' data-inc data-req' + (s.oct ? ' data-oct="' + s.oct + '"' : '') }) +
+        seg({ legend:'Does it change month to month?', cls:'c-6', opts:[['fixed','Fixed'],['varies','Varies']], val:s.vary, attrs:' data-vary' }) +
+      '</div></fieldset>';
+  }
+  function group(pid, items) {
+    return '<div class="card fcard" data-group="' + pid + '"><h2 class="grp-h" data-gname></h2><div data-list="income">' + items + '</div>' + addBtn('Add an income source', 'income') + '</div>';
+  }
+  function fixedRow(n, e) {
+    e = e || { name:'', amt:'', via:'bank', isNew:true };
+    return '<fieldset class="xrow fx" data-item="fixed" data-leg="Expense {n}" data-key="' + (e.key || newKey('fixed', 'x')) + '"><legend class="sr-only">Expense ' + n + (e.name ? ': ' + e.name : '') + '</legend>' +
+      inp({ label:'What is it?', val:e.name, lm:1, cls:'f-name', attrs:' data-name data-req' }) +
+      inp({ label:'Monthly amount', val:e.amt, type:'amt', lm:1, cls:'f-amt', attrs:' data-req data-famt' }) +
+      seg({ legend:'Paid via', opts:[['bank','Bank debit'],['card','Card']], val:e.via, lm:1, cls:'f-via', attrs:' data-via' }) +
+      rmIcon(e.name || 'this expense') +
+      '<p class="note blue" data-cardnote hidden>' + IC.info + '<span>We\'ll find this in your card statement, so it\'s only tagged, not counted twice.</span></p>' +
+      (e.isNew ? '<span class="help xhint">e.g. "Arnona, ₪610, bank debit"</span>' : '') + '</fieldset>';
+  }
+  function track(n, t) {
+    t = t || { name:'', bal:'', rate:'', cpi:'no', pay:'', months:'' };
+    /* NOA ROUND 2026-11-22 · A05: plain label first, the term in brackets · A04: "I don't know" on rate and months.
+       Fields go to half width (c-3): the longer labels and the estimate control don't fit a third. */
+    return '<fieldset class="item" data-item="track" data-leg="Mortgage part {n} (track)" data-key="' + (t.key || newKey('mortgage.tracks', 't')) + '"><legend>Mortgage part ' + n + ' (track)' + (t.name ? ': ' + t.name : '') + '</legend>' + rmText(t.name || 'this part') +
+      '<div class="g6">' +
+        inp({ label:'Name of this part (track name)', val:t.name, cls:'c-3', tip:'a mortgage track', help:'Use the name on your mortgage statement, e.g. "Prime" or "Fixed, not linked".', attrs:' data-name data-tname' }) +
+        inp({ label:'Still owed (balance)', val:t.bal, type:'amt', cls:'c-3', attrs:' data-req data-tbal' + (t.oct ? ' data-oct="' + t.oct + '"' : '') }) +
+        inp({ label:'Interest per year (annual interest rate)', val:t.rate, type:'rate', cls:'c-3', idk:'rate', where:WHERE.mortRate, attrs:' data-req data-trate' }) +
+        seg({ legend:'Grows with inflation? (CPI-linked)', cls:'c-3', opts:[['yes','Yes'],['no','No'],['unsure','Not sure']], val:t.cpi, extra:unsureNote('"No"') }) +
+        inp({ label:'Monthly payment', val:t.pay, type:'amt', cls:'c-3', attrs:' data-mort data-req' }) +
+        inp({ label:'Months left', val:t.months, type:'months', cls:'c-3', idk:'months', where:WHERE.mortMonths, attrs:' data-tmonths' + (t.octm ? ' data-oct="' + t.octm + '"' : '') }) +
+      '</div></fieldset>';
+  }
+  /* Loan-shaped fields. X5: the plan calculates months from balance, rate, payment.
+     HS-14: card credit drops "Rate type" and "CPI-linked?" (finance §8: stored silently). */
+  function loanFields(l, card, kind) {
+    /* NOA ROUND 2026-11-22 · A05 labels · A04 "I don't know" on rate + months, "Not sure" on rate type + CPI-linked. All half width. */
+    var c = 'c-3', isK = kind === 'kredit';
+    return inp({ label:'Still owed (balance)', val:l.bal, type:'amt', cls:c, attrs:' data-bal data-req' + (l.oct ? ' data-oct="' + l.oct + '"' : '') }) +
+      inp({ label:'Interest per year (annual interest rate)', val:l.rate, type:'rate', cls:c, idk:'rate', where:card ? (isK ? WHERE.kreditRate : (kind === 'rev' ? WHERE.revRate : WHERE.loanRate)) : WHERE.loanRate, attrs:' data-rate data-req' }) +
+      (card ? '' : sel({ label:'How the rate behaves (rate type)', cls:c, val:l.rtype || 'fixed', tip:'prime',
+          opts:[['fixed','Stays the same (fixed)'],['prime','Moves with the banks\' base rate (Prime-linked)'],['variable','Changes on set dates (variable)'],['unsure','Not sure']],
+          attrs:' data-rtype', extra:unsureNote('"Stays the same (fixed)"') }) +
+        seg({ legend:'Grows with inflation? (CPI-linked)', cls:c, opts:[['yes','Yes'],['no','No'],['unsure','Not sure']], val:l.cpi || 'no', extra:unsureNote('"No"') })) +
+      inp({ label:'Monthly payment', val:l.pay, type:'amt', cls:c, attrs:' data-pay data-req' }) +
+      inp({ label:'Months left', val:l.months, type:'months', cls:c, idk:'months', where:card ? (isK ? WHERE.kreditMonths : '') : WHERE.loanMonths, attrs:' data-months' + (l.octm ? ' data-oct="' + l.octm + '"' : '') }) +
+      '<p class="note c-6" data-mis hidden>' + IC.info + '<span></span></p>';
+  }
+  function loan(n, l) {
+    l = l || { type:'other', name:'', bal:'', rate:'', pay:'', months:'', via:'bank' };
+    return '<fieldset class="item has-paid" data-item="loan" data-leg="Loan {n}" data-key="' + (l.key || newKey('loans', 'l')) + '"><legend>Loan ' + n + (l.name ? ': ' + l.name : '') + '</legend>' + debtActs(l.name ? 'the ' + l.name : 'this loan') +
+      '<div class="g6">' +
+        sel({ label:'Type', cls:'c-2', val:l.type, opts:[['car','Car loan'],['personal','Personal loan'],['other','Other loan']], attrs:' data-ltype' }) +
+        inp({ label:'Name (for you)', val:l.name, cls:'c-4', attrs:' data-name' }) +
+        loanFields(l, false) +
+        seg({ legend:'Paid via', cls:'c-6', opts:[['bank','Bank debit'],['card','Card charge']], val:l.via, attrs:' data-loanvia',
+          extra:'<span class="help" data-viahelp' + (l.via === 'card' ? '' : ' hidden') + '>Its payment is already inside your card charge, so it won\'t be counted twice.</span>' }) +
+      '</div>' +
+      '<details class="more"><summary>' + IC.chev + 'More details (optional)</summary><div class="g6" style="margin-top:8px">' +
+        /* STAGE 4 · finance spec 1.2: the early-repayment fee is pre-filled (the ₪50 Consolidation uses), saved to state */
+        inp({ label:'Big final payment (balloon)', val:l.balloon == null ? '' : l.balloon, type:'amt', cls:'c-3', attrs:' data-balloon data-big' }) +
+        inp({ label:'Fee for paying it off early (early-repayment fee)', val:l.earlyFee == null ? '' : l.earlyFee, type:'amt', cls:'c-3', attrs:' data-efee data-big' }) +
+      '</div></details></fieldset>';
+  }
+  /* HS-13: the term explainer sits on the item TYPE, not on the card name */
+  /* NOA ROUND 2026-11-22 · A05: [short name (summary, aria), term for the ⓘ, plain-first display label] */
+  var CTYPE = { rev:['Revolving credit', 'revolving card credit', 'Card bill rolled over to next month (revolving credit)'],
+    kredit:['Credit installments', 'credit installments', 'Purchase split into payments with interest (credit installments)'],
+    cloan:['Card-company loan', null, 'Card-company loan'] };
+  function credName(kind, label) { return CTYPE[kind][2] + (label ? ': ' + label : ''); }
+  function itemH(kind, label) { return '<span aria-hidden="true">' + credName(kind, label) + '</span>' + (CTYPE[kind][1] ? tip(CTYPE[kind][1]) : ''); }
+  function credit(kind, l, card) {
+    l = l || { bal:'', rate:'', pay:'', months:'', isNew:1 };
+    kind = kind || 'rev';
+    var linked = l.linked ? '<p class="note blue" style="margin-bottom:var(--s-4)">' + IC.link + '<span><span class="tag blue" style="margin-right:6px">From your ' + card + ' statement</span> Found in your statement. Add anything missing; no need to enter it again.</span></p>' : '';
+    return '<fieldset class="item has-paid' + (l.linked ? ' linked' : '') + '" data-item="credit" data-key="' + (l.key || newKey('cardCredit', 'c')) + '" data-card="' + card + '" data-kind="' + kind + '"' + (l.label ? ' data-label="' + l.label + '"' : '') + (l.existing ? ' data-existing' : '') + '>' +
+      '<legend class="sr-only" data-legt>' + credName(kind, l.label) + '</legend><div class="item-h" data-itemh>' + itemH(kind, l.label) + '</div>' + debtActs(l.label || CTYPE[kind][0]) + linked +
+      '<div class="g6">' +
+        (l.isNew ? sel({ label:'Type', cls:'c-6', val:kind, opts:[['rev',CTYPE.rev[2]],['kredit',CTYPE.kredit[2]],['cloan',CTYPE.cloan[2]]], attrs:' data-credtype' }) : '') +
+        loanFields(l, true, kind) + '</div></fieldset>';
+  }
+
+  /* ---------------- STAGE 4 · values come from the shared state (keys: finance spec §1.2) ---------------- */
+  var EST = S0.est || {};
+  var KEYTYPE = { salary:'salary', freelance:'freelance', teaching:'side' };          /* income type shown for the default sources */
+  var RT_IN = { fixed:'fixed', prime_linked:'prime', variable:'variable' }, RT_OUT = { fixed:'fixed', prime:'prime_linked', variable:'variable', unsure:'fixed' };
+  var CARDS = { 'card-one':'Card One', 'card-meridian':'Meridian Card' }, CARD_ID = { 'Card One':'card-one', 'Meridian Card':'card-meridian' };
+  var TRK = (S0.mortgage && S0.mortgage.tracks) || {}, OD = S0.overdraft || {};
+  var COMB = (S0.mortgage && S0.mortgage.combined) || Object.keys(TRK).reduce(function (a, k) { a.balance += +TRK[k].balance || 0; a.payment += +TRK[k].payment || 0; return a; }, { balance:0, payment:0 });
+  var MISSED = S0.missed !== 'no' || (S0.ui && S0.ui.missedAnswered) ? S0.missed : null;   /* default "no" shows as not answered (optional) */
+  function triVal(path, v) { return EST[path] ? 'unsure' : (v ? 'yes' : 'no'); }
+  function childAllowance() { var c = S0.income && S0.income.household && S0.income.household.childAllowance; return c && c.amount != null ? c.amount : ''; }
+  /* a new item key that is free in the state and on the page: members.p5, fixed.x1, loans.l1 … */
+  function newKey(prefix, base) {
+    for (var i = 1; ; i++) {
+      var k = base + i, path = prefix + '.' + k;
+      if (ST.get(path) === undefined && !document.querySelector('[data-key="' + path + '"], [data-pid="' + k + '"]')) return prefix === 'members' ? k : path;
+    }
+  }
+  function credits(cardId, cardLabel) {
+    var CC = S0.cardCredit || {}, D = ST.defaults().cardCredit || {};
+    return Object.keys(CC).filter(function (k) { return CC[k] && CC[k].card === cardId; }).map(function (k) {
+      var c = CC[k], dflt = !!D[k], kred = k === 'kredit';
+      return credit(c.kind || 'rev', { key:'cardCredit.' + k, existing:dflt ? 1 : 0, isNew:dflt ? 0 : 1, label:kred ? c.name : null, linked:kred ? 1 : 0,
+        bal:c.balance == null ? '' : c.balance, rate:c.rate == null ? '' : String(c.rate), pay:c.payment == null ? '' : c.payment, months:c.months == null ? '' : c.months }, cardLabel);
+    }).join('');
+  }
+
+  var S = {};
+  S[1] ='<div class="card welcome rise" style="--i:0" data-welcome>' +
+      '<svg viewBox="0 0 120 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><radialGradient id="wg" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/></radialGradient></defs>' +
+      '<g class="float"><circle cx="14" cy="78" r="5" fill="#fff" stroke="#8DB8F2" stroke-width="2"/><circle cx="24" cy="62" r="3" fill="#fff" stroke="#8DB8F2" stroke-width="2"/></g>' +
+      '<circle cx="62" cy="48" r="40" fill="url(#wg)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".75"/><circle cx="62" cy="48" r="35" stroke="#fff" stroke-width="2"/>' +
+      '<g transform="rotate(-6 62 50)"><path d="M43 47 62 31l19 16" stroke="#1E2A55" stroke-width="2.5"/><rect x="47" y="44" width="30" height="26" rx="3" fill="#fff" stroke="#1E2A55" stroke-width="2.5"/>' +
+      '<rect x="58" y="56" width="8" height="14" rx="2" fill="#E6ECF8" stroke="#1E2A55" stroke-width="2.2"/><rect x="50.5" y="49" width="6" height="6" rx="1.5" stroke="#8DB8F2" stroke-width="2.2"/><rect x="67.5" y="49" width="6" height="6" rx="1.5" stroke="#8DB8F2" stroke-width="2.2"/></g>' +
+      '<path d="M30 34a34 34 0 0 1 18-18" stroke="#fff" stroke-width="5"/>' +
+      '<circle cx="92" cy="70" r="11" fill="#0064E0" stroke="#fff" stroke-width="2.5"/><path d="m88 75 1-4 6-6 3 3-6 6z" stroke="#fff" stroke-width="2" fill="#0064E0"/></svg>' +
+      /* PO REVIEW 2026-12-17 · S1: the sample/demo explanation now lives in the note bar only; a short friendly start stays */
+      '<p><span data-hi>Hi Noa.</span> Let\'s start with the people at home.</p></div>' +
+    '<div class="card fcard rise" style="--i:1"><div class="xhead hh" aria-hidden="true"><span>Name</span><span>Age (optional)</span><span>Earns an income?</span><span></span></div>' +
+    '<div data-list="person">' + Object.keys(S0.members || {}).map(function (k, i) { var p = S0.members[k]; return person(i + 1, { pid:k, name:p.name || '', age:p.age == null ? '' : p.age, earn:p.earns ? 'yes' : 'no' }); }).join('') + '</div>' +
+    addBtn('Add a person', 'person') + '</div>';
+
+  /* HS-04: one income group per earner from step 1 (p1 Noa, p2 Daniel in the sample); groups are synced on every change */
+  /* STAGE 4: one group per member key that has income in the state (Noa, Daniel by default); syncIncome() adds or hides the rest */
+  S[2] = '<p class="note" data-arrived>' + IC.info + '<span data-arrived-t></span></p>' +   /* FIX ROUND 1 · NOA-07 */
+    '<div class="stack" data-groups>' +
+      Object.keys(S0.income || {}).filter(function (mid) { return mid !== 'household' && S0.members && S0.members[mid]; }).map(function (mid) {
+        var g = S0.income[mid] || {};
+        return group(mid, Object.keys(g).map(function (k, i) { var src = g[k] || {};
+          return income(i + 1, { key:'income.' + mid + '.' + k, name:src.name || '', type:src.type || KEYTYPE[k] || 'side', amt:src.amount == null ? '' : src.amount, vary:src.varies ? 'varies' : 'fixed',
+            avg:mid === 'daniel' && k === 'freelance' ? fmt(W0.freelance.avg) : null }); }).join(''));
+      }).join('') +
+    '</div>' +
+    '<p class="note" data-noearner hidden>' + IC.info + '<span>Nobody is marked as earning yet. <button class="linkbtn" type="button" data-goto="1" style="margin:-12px 0;min-height:32px">Mark who earns in step 1</button></span></p>' +
+    '<div class="card fcard"><h2 class="grp-h">Household income</h2><div class="g6">' +
+      inp({ label:'Child allowance (<i>kitzbat yeladim</i>), monthly', val:childAllowance(), type:'amt', cls:'c-4', tip:'child allowance', help:'Leave empty if you don\'t get it.', attrs:' data-inc data-child' }) +
+    '</div></div>' +
+    totalRow('income', 'Take-home, all sources', 'strip');
+
+  S[3] = '<div class="card fcard"><div class="xhead fx" aria-hidden="true"><span>What is it?</span><span>Monthly amount</span><span>Paid via</span><span></span></div>' +
+    '<div data-list="fixed">' + Object.keys(S0.fixed || {}).map(function (k, i) { var e = S0.fixed[k];
+      return fixedRow(i + 1, { key:'fixed.' + k, name:e.name || '', amt:e.amount == null ? '' : e.amount, via:e.via === 'card' ? 'card' : 'bank' }); }).join('') + '</div>' +
+    totalRow('fixed', 'All fixed expenses') +
+    '<p class="note" style="margin-top:var(--s-4)">' + IC.card.replace('width="22" height="22"', 'width="16" height="16" aria-hidden="true"') + '<span>Paid by card? We\'ll find it in your card statement, so it\'s only tagged, not counted twice.</span></p>' +
+    addBtn('Add a fixed expense', 'fixed') + '</div>';
+
+  S[4] = '<div class="card fcard st-card"><svg class="art" viewBox="0 0 120 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><radialGradient id="ng" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/></radialGradient></defs>' +
+      '<g class="float"><circle cx="14" cy="78" r="5" fill="#fff" stroke="#8DB8F2" stroke-width="2"/><circle cx="24" cy="62" r="3" fill="#fff" stroke="#8DB8F2" stroke-width="2"/></g>' +
+      '<circle cx="62" cy="48" r="40" fill="url(#ng)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".75"/>' +
+      '<g transform="rotate(-7 62 48)"><rect x="45" y="22" width="34" height="46" rx="6" fill="#fff" stroke="#1E2A55" stroke-width="2.5"/><path d="M45 32h34" stroke="#C9DCF8" stroke-width="2"/><rect x="51" y="25.5" width="13" height="3.5" rx="1.75" fill="#1E2A55"/><path d="M51 41h12M69 41h4M51 50h10M69 50h4M51 59h13" stroke="#8DB8F2" stroke-width="2.5"/></g>' +
+      '<path d="M30 34a34 34 0 0 1 18-18" stroke="#fff" stroke-width="5"/>' +
+      (OCT ? '<circle cx="92" cy="70" r="11" fill="#0064E0" stroke="#fff" stroke-width="2.5"/><path d="m87 70.5 3.5 3.5 6.5-7" stroke="#fff" stroke-width="2.5"/>'
+           : '<circle cx="92" cy="70" r="11" fill="#0064E0" stroke="#fff" stroke-width="2.5"/><path d="M92 65v10M87 70h10" stroke="#fff" stroke-width="2.5"/>') + '</svg>' +
+    '<div><h2 class="grp-h">Statements on file</h2><ul class="files">' +
+      ['Card One ··4821', 'Meridian Card ··7390'].map(function (c) {
+        return '<li><span class="c-ico" aria-hidden="true">' + IC.card + '</span><span><b>' + c + ':</b> April–' + (OCT ? 'October' : 'September') + ' 2026</span>' + (OCT ? '<span class="updated">Updated</span>' : '<span></span>') + '</li>'; }).join('') + '</ul>' +
+      (OCT ? '<p class="note blue" style="margin-top:var(--s-4)">' + IC.info + '<span>Up to date: your latest statement is October 2026.</span></p>'
+           /* HS-10: no "Later" – Next already means later */
+           : '<div class="st-acts"><a class="btn btn-soft" href="statement-upload.html?from=' + (EDIT ? 'household' : 'onboarding') + '">' + IC.plus + 'Add a statement</a></div>' +
+             '<p class="help" style="margin-top:var(--s-3)">Optional. You can add statements any time from the Overview.</p>') +
+    '</div></div>';
+
+  S[5] = '<div class="card fcard"><label class="check"><input type="checkbox" data-nomort' + (S0.mortgage && S0.mortgage.none ? ' checked' : '') + '> We don\'t have a mortgage</label>' +
+    /* HS-11: checking it collapses the tracks instead of dimming 18 fields */
+    '<div data-mortbody style="margin-top:var(--s-4)"><div data-list="track">' +
+      Object.keys(TRK).map(function (k, i) { var t = TRK[k];
+        return track(i + 1, { key:'mortgage.tracks.' + k, name:t.name || '', bal:t.balance == null ? '' : t.balance, rate:t.rate == null ? '' : String(t.rate), cpi:triVal('mortgage.tracks.' + k + '.cpi', t.cpi),
+          pay:t.payment == null ? '' : t.payment, months:t.months == null ? '' : t.months }); }).join('') + '</div>' +
+      '<div data-combined hidden><fieldset class="item"><legend>Mortgage total</legend><p class="help" style="margin:-8px 0 var(--s-4)">That\'s fine. Enter the total balance and payment. Add tracks later if you find them.</p><div class="g6">' +
+        inp({ label:'Still owed (balance)', val:COMB.balance, type:'amt', cls:'c-3', attrs:' data-mortcb' }) + inp({ label:'Monthly payment', val:COMB.payment, type:'amt', cls:'c-3', attrs:' data-mortc' }) + '</div></fieldset></div>' +
+      totalRow('tracks', 'All parts (tracks)') +
+      '<div class="add-row">' + addBtn('Add a part (track), up to 3', 'track') +
+        '<button class="btn btn-link" type="button" aria-pressed="false" data-total>I only know the total</button></div>' +
+      '<p class="help" style="margin-top:6px" data-maxt>That\'s the maximum. Combine smaller parts if you have more.</p>' +
+    '</div></div>';
+
+  S[6] = '<div class="card fcard"><div data-list="loan">' +
+      Object.keys(S0.loans || {}).map(function (k, i) { var l = S0.loans[k], p = 'loans.' + k;
+        return loan(i + 1, { key:p, type:l.type === 'car' || l.type === 'personal' ? l.type : 'other', name:l.name || '', bal:l.balance == null ? '' : l.balance, rate:l.rate == null ? '' : String(l.rate),
+          rtype:EST[p + '.rateType'] ? 'unsure' : (RT_IN[l.rateType] || 'fixed'), cpi:triVal(p + '.cpi', l.cpi), pay:l.payment == null ? '' : l.payment, months:l.months == null ? '' : l.months,
+          via:l.via === 'card' ? 'card' : 'bank', balloon:l.balloon, earlyFee:l.earlyFee }); }).join('') +
+    '</div>' + totalRow('loans', 'All loans') + addBtn('Add a loan', 'loan') + '</div>';
+
+  /* NOA ROUND 2026-11-22 · A05: plain sub-group headings and labels, term in brackets; A04 on the overdraft rate */
+  S[7] = '<div class="card fcard"><div class="lrow"><h2 class="grp-h">Below zero in your bank account (overdraft)</h2>' + tip('an overdraft') + '</div><div class="g6" style="margin-top:var(--s-4)">' +
+      inp({ label:'Most your bank lets you go below zero (overdraft limit)', val:OD.limit == null ? '' : OD.limit, type:'amt', cls:'c-3', help:'Leave empty if you don\'t know.', attrs:' data-odlim' }) +
+      inp({ label:'How far below zero you are now (current overdraft)', val:OD.balance == null ? '' : OD.balance, type:'amt', cls:'c-3', help:'Your bank\'s app shows it as a minus balance. Enter 0 if you\'re above zero.', attrs:' data-od' }) +   /* SCORECARD ROUND 2026-12-01 · H8: helper adds new info only */
+      inp({ label:'Interest per year (annual interest rate)', val:OD.rate == null ? '' : String(OD.rate), type:'rate', cls:'c-3', idk:'rate', where:WHERE.odRate, attrs:' data-odr' }) +
+    '</div></div>' +
+    '<div class="card fcard"><h2 class="grp-h">Card debt with interest (card credit)</h2>' +
+      '<h3 class="sub-h">Card One ··4821</h3><div data-list="credit" data-card="Card One" style="margin-top:var(--s-3)">' +
+        credits('card-one', 'Card One') + '</div>' +
+      addBtn('Add card credit', 'card', ' data-card="Card One"') +
+      '<h3 class="sub-h" style="margin-top:var(--s-7)">Meridian Card ··7390</h3><div data-list="credit" data-card="Meridian Card" style="margin-top:var(--s-3)">' +
+        credits('card-meridian', 'Meridian Card') + '</div>' +
+      addBtn('Add card credit', 'card', ' data-card="Meridian Card"') +
+    '</div>';
+
+  S[8] = '<div class="card fcard"><fieldset class="field" data-missed><legend style="font-size:18px;line-height:1.4;max-width:34em">Are you behind on any payment, or have you had letters from a collection agency or the Enforcement and Collection Authority (<i>Hotza\'a La\'Poal</i>)? ' + tip("Hotza'a La'Poal") + '</legend>' +
+    '<p class="help" style="font-size:15px;margin:4px 0 var(--s-3);max-width:40em">Optional. Lots of people are, and it says nothing about you. If the answer is yes, your plan will point you to free help from people who deal with this every day.</p>' +
+    '<div class="rlist">' + [['no', 'No'], ['yes', 'Yes'], ['skip', 'I\'d rather not say']].map(function (o) { return '<label class="radio"><input type="radio" name="missed" value="' + o[0] + '"' + (MISSED === o[0] ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('') + '</div>' +
+    '<p class="note blue" style="margin-top:var(--s-4);max-width:520px" data-thanks hidden>' + IC.info + '<span>Thanks for telling us. Your plan will now show free organisations that can help.</span></p></fieldset></div>';
+
+  S[9] = '<div class="card sum-top"><svg viewBox="0 0 120 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><radialGradient id="sg" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/></radialGradient></defs>' +
+      '<path d="M8 86C24 86 26 66 40 62s22-6 30-20" stroke="#8DB8F2" stroke-width="2.5" stroke-dasharray="0.5 7"/>' +
+      '<circle cx="8" cy="86" r="5" fill="#0064E0" stroke="#fff" stroke-width="2"/><circle cx="40" cy="62" r="5" fill="#0064E0" stroke="#fff" stroke-width="2"/>' +
+      '<g class="float"><circle cx="76" cy="38" r="30" fill="url(#sg)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".85"/><circle cx="76" cy="38" r="25.5" stroke="#fff" stroke-width="2"/><path d="M55 30a22 22 0 0 1 11-12" stroke="#fff" stroke-width="4.5"/><path d="m65 39 7 7 14-15" stroke="#0064E0" stroke-width="3.2"/></g>' +
+      '<circle cx="110" cy="12" r="4" fill="#fff" stroke="#8DB8F2" stroke-width="2"/></svg>' +
+      '<p>That\'s everything. Your overview is ready.</p></div>' +
+    '<p class="note blue" data-routenote hidden>' + IC.info + '<span>Based on your answers, your plan will focus on free support from people, rather than a step-by-step plan. You can change your answers any time.</span></p>' +
+    '<div class="card fcard" data-sumlist></div>';
+
+  $$('.step').forEach(function (s) { s.innerHTML = S[s.dataset.step]; });
+  $$('[data-item]').forEach(function (x, i) { x.id = x.id || 'it' + i; });
+
+  /* ---------------- HS-04: income groups follow step 1 ---------------- */
+  var under16 = function (pf) { var a = $('[data-age]', pf).value.trim(); return a !== '' && +a < 16; };
+  function syncIncome() {
+    var wrap = $('[data-groups]'), any = false;
+    $$('[data-list="person"] > [data-item="person"]').forEach(function (pf, i) {
+      var pid = pf.dataset.pid, name = $('[data-pname]', pf).value.trim();
+      var earn = (($('[data-earn] input:checked', pf) || {}).value) === 'yes';
+      var g = $('[data-group="' + pid + '"]', wrap);
+      if (!g && earn) { wrap.insertAdjacentHTML('beforeend', group(pid, income(1))); g = wrap.lastElementChild; $$('[data-item]', g).forEach(function (x) { x.id = 'it' + (++uid); }); }
+      if (!g) return;
+      $('[data-gname]', g).textContent = name ? name + '\'s income' : 'Person ' + (i + 1) + '\'s income';
+      g.hidden = !earn;
+      if (earn) { g.removeAttribute('data-off'); any = true; } else g.setAttribute('data-off', '');
+      wrap.appendChild(g);
+    });
+    $$('[data-group]', wrap).forEach(function (g) { if (!$('[data-item="person"][data-pid="' + g.dataset.group + '"]')) g.remove(); });
+    $('[data-noearner]').hidden = any;
+  }
+  function setIncLabel(item) {
+    var type = $('[data-inctype]', item).value, v = (($('[data-vary] input:checked', item) || {}).value) || 'fixed';
+    var L = incL(type, v, item.dataset.avg), amt = $('[data-inc]', item), f = amt.closest('.field');
+    $('.lrow', f).innerHTML = '<label for="' + amt.id + '">' + L[0] + '</label>' + (L[2] ? tip(L[2]) : '');
+    var h = $('.help', f); h.innerHTML = L[1]; h.hidden = !L[1];
+    var ids = (amt.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== h.id; });
+    if (L[1]) ids.unshift(h.id);
+    if (ids.length) amt.setAttribute('aria-describedby', ids.join(' ')); else amt.removeAttribute('aria-describedby');
+  }
+
+  /* ---------------- navigation ---------------- */
+  var STEPN = [null, 'Household', 'Income', 'Fixed expenses', 'Card statements', 'Mortgage', 'Loans', 'Overdraft & card credit', 'Missed payments'];
+  var CHN = [null, 0, 0, 1, 1, 2, 2, 2, 2], CH = ['Your household', 'Your spending', 'Your debts'];
+  /* HS-01: the panel appears only where an edit can move it, with only the rows that step can change */
+  /* NOA ROUND 2026-11-22 · B01: Monthly gap leads step 2 · D21 open point settled: in edit mode step 3 shows the panel with the gap row only */
+  var PANEL = { 2:['gap','dsr','route'], 5:['dsr','route'], 6:['dsr','st','route'], 7:['dsr','st','route'], 8:['route'] };
+  if (EDIT) PANEL[3] = ['gap'];
+  var cur = 1, barState = null;
+  /* STAGE 4 · how: 'push' when the user moves (Next, Back, stepper, Edit), 'none' on Back/Forward, else replace (arrival).
+     Browser Back/Forward now moves between steps; Back from the first step visited leaves the page as usual. */
+  function show(n, focus, how) {
+    var from = cur;
+    n = Math.max(1, Math.min(EDIT ? 8 : 9, n | 0)); cur = n;
+    $$('.step').forEach(function (s) { s.hidden = +s.dataset.step !== n; });
+    var s = $('.step[data-step="' + n + '"]');
+    $('[data-title]').textContent = s.dataset.title;
+    $('[data-why]').textContent = s.dataset.why;
+    if (n === 2) syncIncome();
+    if (!EDIT) renderStepper($('[data-stepper]'), n, function (i) { return '#step-' + i; });
+    $('[data-crumb-cur]').textContent = STEPN[n] || 'Summary';
+    /* PO REVIEW 2026-12-17 · S2: the demo note bar shows on every step, both modes (no longer hidden on step 1) */
+    $('[data-session]').hidden = false;
+    /* PO REVIEW 2026-12-17 · step 1 has nothing to go back to: Back is hidden there (onboarding; edit mode never shows it) */
+    $('[data-back]').hidden = EDIT || n === 1;
+    $('[data-time]').hidden = EDIT || n !== 1;        /* NOA ROUND 2026-11-22 · A16 */
+    $('[data-skip]').hidden = n === 9;
+    $('[data-next]').hidden = EDIT || n === 9; $('[data-see]').hidden = EDIT || n !== 9;
+    $('[data-nextsec]').hidden = !EDIT || n === 8;
+    var rows = PANEL[n];
+    $('[data-impact]').hidden = !rows;
+    document.body.classList.toggle('has-bar', !!rows);   /* B02: room for the mobile sticky bar */
+    if (rows) $$('[data-row]').forEach(function (r) { r.hidden = rows.indexOf(r.dataset.row) < 0; });
+    barState = null; setSheet(false);
+    renderPanel();
+    if (n === 9) renderSummary();
+    var url = location.pathname + location.search + '#step-' + n;
+    try {
+      if (how === 'push') { if (location.hash !== '#step-' + n) history.pushState({ step:n, prev:from }, '', url); }
+      else if (how !== 'none') history.replaceState({ step:n }, '', url);
+    } catch (err) { /* some file:// setups refuse history changes: the step still shows */ }
+    if (focus) {
+      window.scrollTo(0, 0);
+      $('[data-title]').focus({ preventScroll:true });
+      announce(n === 9 ? 'Summary. You\'re all set.' : (EDIT ? STEPN[n] + ', in Household details' : 'Step ' + n + ' of 8, ' + STEPN[n] + ', in ' + CH[CHN[n]]));
+    }
+  }
+  $('[data-next]').addEventListener('click', function () { show(cur + 1, true, 'push'); });
+  $('[data-nextsec]').addEventListener('click', function () { show(cur + 1, true, 'push'); });
+  $('[data-back]').addEventListener('click', function () {
+    if (cur <= 1) return;
+    var hs = history.state;
+    if (hs && hs.step === cur && hs.prev === cur - 1) history.back();   /* FIX ROUND 1 · NOA-04: popstate shows the step */
+    else show(cur - 1, true, 'replace');
+  });
+  function fromHash() { var h = /^#step-(\d)$/.exec(location.hash); return h ? +h[1] : null; }
+  function onHist() { var n = fromHash(); if (n && n !== cur) show(n, true, 'none'); }
+  window.addEventListener('popstate', onHist);
+  window.addEventListener('hashchange', onHist);   /* PO REVIEW 2026-12-17: hidden on step 1 */
+  /* HS-18: stepper links (and "Mark who earns in step 1") */
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-goto]'); if (!g) return;
+    e.preventDefault(); show(+g.dataset.goto, true, 'push');
+  });
+
+  /* ---------------- live impact (D8): recalculated on commit ---------------- */
+  var live = $('[data-live]');
+  function announce(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); }
+  /* FIX ROUND 1 · FIN-S10 (2): an emptied required payment keeps its last valid value in the numbers (never ₪0) */
+  function keepsLast(el) { return el.matches('[data-pay], [data-mort], [data-mortc], [data-famt]'); }
+  function rawVal(el) {
+    var v = el.getAttribute('aria-invalid') === 'true' ? el.dataset.valid : el.value;
+    if (!String(v || '').trim() && keepsLast(el)) v = el.dataset.valid;
+    return v;
+  }
+  function num(el) {
+    if (!el) return 0;
+    var v = rawVal(el);
+    v = String(v || '').replace(/[₪,\s]/g, '');
+    return isFinite(+v) && v !== '' ? +v : 0;
+  }
+  function inStep(sel, root) { return $$(sel, root).filter(function (el) { return !el.closest('[data-off]') && !el.closest('[data-combined][hidden]') && !el.closest('[data-list="track"][hidden]') && !el.disabled; }); }
+  function sum(sel, root) { return inStep(sel, root).reduce(function (s, el) { return s + num(el); }, 0); }
+  function pct(v) { var r = Math.round(v * 10) / 10; return (r === 30 || r === 40 ? v.toFixed(2) : r.toFixed(1)) + '%'; }
+  /* Severe route (formulas §11) – now decided by BR.calc (finance spec 3.6) */
+  var missedYes = MISSED === 'yes';
+  /* ---------------- STAGE 4 · the page → the shared state ----------------
+     Every field is written to BR.state on each commit (and before leaving the page), so edits survive navigation and
+     reload and reach Overview, Debts, Plan and Household. BR.state.set() ignores values that didn't change (e.g. 38,913
+     shown for 38,912.67), so a visit without edits writes nothing. */
+  function val(el) {
+    if (!el) return null;
+    var v = rawVal(el);
+    v = String(v == null ? '' : v).replace(/[₪,\s]/g, '');
+    return v !== '' && isFinite(+v) ? +v : null;
+  }
+  function txt(el) { return el ? el.value.trim() : ''; }
+  function radio(root) { var r = root && $('input[type=radio]:checked', root); return r ? r.value : null; }
+  function cpiField(it) { var f = $$('fieldset.field', it).filter(function (x) { return /CPI-linked/.test(($('legend', x) || {}).textContent || ''); })[0]; return radio(f); }
+  function putItem(path, obj) {
+    var cur = ST.get(path);
+    if (cur === undefined || cur === null) { ST.add(path, obj); return; }
+    Object.keys(obj).forEach(function (k) { ST.set(path + '.' + k, obj[k]); });
+  }
+  function dropMissing(prefix, keep) {
+    var cur = ST.get(prefix) || {};
+    Object.keys(cur).forEach(function (k) { if (keep.indexOf(k) < 0) ST.remove(prefix + '.' + k); });
+  }
+  function keyOf(it) { var p = it.dataset.key.split('.'); return p[p.length - 1]; }
+  var saving = false;
+  function saveAll() {
+    if (saving) return; saving = true;
+    try {
+      var est = {};
+      /* step 1 */
+      var mem = [];
+      $$('[data-list="person"] > [data-item="person"]').forEach(function (pf) {
+        var k = pf.dataset.pid; mem.push(k);
+        putItem('members.' + k, { name:txt($('[data-pname]', pf)), age:val($('[data-age]', pf)), earns:radio($('[data-earn]', pf)) === 'yes' });
+      });
+      dropMissing('members', mem);
+      /* step 2 */
+      var mids = [];
+      $$('[data-groups] > [data-group]').forEach(function (g) {
+        var mid = g.dataset.group, srcs = []; mids.push(mid);
+        $$('[data-item="income"]', g).forEach(function (it) {
+          if (!it.dataset.key) it.dataset.key = newKey('income.' + mid, 's');
+          var k = keyOf(it), type = $('[data-inctype]', it).value, cur = ST.get(it.dataset.key), o;
+          srcs.push(k);
+          o = { amount:val($('[data-inc]', it)), varies:radio($('[data-vary]', it)) === 'varies' };
+          if (!cur) o.name = { salary:'Salary', freelance:'Freelance', side:'Side income' }[type];
+          if (!cur || cur.type != null || type !== (KEYTYPE[k] || 'side')) o.type = type;
+          putItem(it.dataset.key, o);
+        });
+        if (ST.get('income.' + mid)) dropMissing('income.' + mid, srcs);
+      });
+      Object.keys(ST.get('income') || {}).forEach(function (mid) { if (mid !== 'household' && mids.indexOf(mid) < 0) ST.remove('income.' + mid); });
+      ST.set('income.household.childAllowance.amount', val($('[data-child]')));
+      /* step 3 */
+      var fx = [];
+      $$('[data-list="fixed"] > [data-item="fixed"]').forEach(function (it) {
+        fx.push(keyOf(it));
+        putItem(it.dataset.key, { name:txt($('[data-name]', it)), amount:val($('[data-famt]', it)), via:radio($('[data-via]', it)) === 'card' ? 'card' : 'bank' });
+      });
+      dropMissing('fixed', fx);
+      /* step 5 */
+      ST.set('mortgage.none', !!$('[data-nomort]').checked);
+      ST.set('mortgage.combined', $('[data-combined]').hidden ? null : { balance:val($('[data-mortcb]')), payment:val($('[data-mortc]')) });
+      var tk = [];
+      $$('[data-list="track"] > [data-item="track"]').forEach(function (it) {
+        var p = it.dataset.key, cur = ST.get(p), cpi = cpiField(it); tk.push(keyOf(it));
+        putItem(p, { name:txt($('[data-tname]', it)), balance:val($('[data-tbal]', it)), rate:val($('[data-trate]', it)), cpi:cpi === 'yes',
+          payment:val($('[data-mort]', it)), months:val($('[data-tmonths]', it)), rateType:cur && cur.rateType ? cur.rateType : 'unknown' });
+        if (cpi === 'unsure') est[p + '.cpi'] = true;
+        estFields(it, p, est);
+      });
+      dropMissing('mortgage.tracks', tk);
+      /* step 6 */
+      var ln = [];
+      $$('[data-list="loan"] > [data-item="loan"]').forEach(function (it) {
+        var p = it.dataset.key, cur = ST.get(p), type = $('[data-ltype]', it).value, name = txt($('[data-name]', it)), rt = $('[data-rtype]', it).value, cpi = cpiField(it);
+        ln.push(keyOf(it));
+        var o = { type:type, name:name, balance:val($('[data-bal]', it)), rate:val($('[data-rate]', it)), rateType:RT_OUT[rt] || 'fixed', cpi:cpi === 'yes',
+          payment:val($('[data-pay]', it)), months:val($('[data-months]', it)), via:radio($('[data-loanvia]', it)) === 'card' ? 'card' : 'bank',
+          balloon:val($('[data-balloon]', it)), earlyFee:val($('[data-efee]', it)) };
+        if (!cur) o.short = name || { car:'Car loan', personal:'Personal loan', other:'Other loan' }[type];
+        putItem(p, o);
+        if (rt === 'unsure') est[p + '.rateType'] = true;
+        if (cpi === 'unsure') est[p + '.cpi'] = true;
+        estFields(it, p, est);
+      });
+      dropMissing('loans', ln);
+      /* step 7 */
+      ST.set('overdraft.limit', val($('[data-odlim]')));
+      ST.set('overdraft.balance', val($('[data-od]')));
+      ST.set('overdraft.rate', val($('[data-odr]')));
+      var odr = $('[data-odr]').closest('[data-idkf]'); if (odr && odr.dataset.on === '1') est['overdraft.rate'] = true;
+      var cc = [], DCC = ST.defaults().cardCredit || {};
+      $$('[data-item="credit"]').forEach(function (it) {
+        var p = it.dataset.key, cur = ST.get(p), kind = it.dataset.kind, k = keyOf(it); cc.push(k);
+        var o = { card:CARD_ID[it.dataset.card] || it.dataset.card, kind:kind, balance:val($('[data-bal]', it)), rate:val($('[data-rate]', it)),
+          payment:val($('[data-pay]', it)), months:val($('[data-months]', it)) };
+        if (!DCC[k]) { o.name = it.dataset.label || CTYPE[kind][0]; o.short = it.dataset.label || CTYPE[kind][0]; }
+        if (!cur) o.earlyFee = 0;
+        putItem(p, o);
+        estFields(it, p, est);
+      });
+      dropMissing('cardCredit', cc);
+      /* step 8 */
+      var m = $('input[name="missed"]:checked');
+      if (m) { ST.set('missed', m.value); if (!(ST.get('ui') || {}).missedAnswered) ST.update(function (d) { d.ui = d.ui || {}; d.ui.missedAnswered = true; }); }
+      /* "I don't know" / "Not sure" answers (finance spec 1.1 `est`) */
+      if (JSON.stringify(est) !== JSON.stringify(ST.get('est') || {})) ST.update(function (d) { d.est = est; });
+    } finally { saving = false; }
+  }
+  function estFields(it, p, est) {
+    $$('[data-idkf]', it).forEach(function (f) {
+      if (f.dataset.on !== '1') return;
+      est[p + '.' + ($('input.input', f).matches('[data-trate], [data-rate]') ? 'rate' : 'months')] = true;
+    });
+  }
+  var BAND = { comfortable:'Comfortable', stretched:'Stretched', heavy:'Heavy' };
+  function calc() {
+    saveAll();
+    var d = ST.derive();
+    return { inc:d.planningIncome, dsr:d.dsrTotal, band:d.dsrTotal == null ? null : BAND[d.bands.dsrTotal.band], stBal:d.short.balance, stPay:d.consumerDebtPayments, gap:d.gap, severe:d.severe,
+      incCh:!!(d.changes && d.changes.income), cur:d.current };
+  }
+  /* SCORECARD ROUND 2026-12-01 · A28: no-gap wording; the bar uses the short form so values never cut */
+  function gapTxt(g) { g = Math.round(g); return g < 0 ? '−₪' + fmt(-g) : 'none · ₪' + fmt(g) + ' left a month on average'; }
+  function gapShort(g) { g = Math.round(g); return g < 0 ? '−₪' + fmt(-g) : 'none'; }
+  function snap(r) {
+    return { none:r.dsr == null, dsr:r.dsr == null ? '–' : pct(r.dsr), band:r.band, stBal:'₪' + fmt(r.stBal), stPay:'₪' + fmt(r.stPay) + ' a month',
+      route:r.severe ? 'talk to a person' : 'step by step', inc:'₪' + fmt(r.inc) + ' a month', incV:'₪' + fmt(r.inc), incCh:r.incCh, gap:gapTxt(r.gap), gapS:gapShort(r.gap) };
+  }
+  var now = null, old = null;   /* HS-02: old = the values before the last commit; shown until the next edit */
+  function was(o, n) { return (o != null && o !== n) ? '<span class="imp-old num"><span class="sr-only">was </span>' + o + '</span><span class="arr" aria-hidden="true">→</span><span class="sr-only">, now </span>' : ''; }
+  function chip(b) { return '<span class="chip ' + (b === 'Comfortable' ? 'chip-blue' : 'chip-amber') + '">' + (b === 'Comfortable' ? '' : '<span class="dia" aria-hidden="true"></span>') + b + '</span>'; }
+  function renderPanel() {
+    if (!now) return;
+    var o = old || {};
+    $('[data-dsr-dd]').innerHTML = now.none ? '<span class="imp-none">Add your income to see this.</span>'
+      : was(o.none ? null : o.dsr, now.dsr) + '<span class="imp-val num">' + now.dsr + '</span>' + chip(now.band) +
+        '<span class="imp-sub" style="flex-basis:100%">' + (now.incCh ? 'of your take-home pay (' + now.incV + ', with your changes)' : 'of your average take-home pay (' + WIN + ')') + '</span>';   /* FIX ROUND 1 · FIN-S1 */   /* SCORECARD ROUND 2026-12-01 · A19: the % names its base */
+    $('[data-st-dd]').innerHTML = was(o.stBal, now.stBal) + '<span class="imp-val num">' + now.stBal + '</span><span class="imp-sub num">' + was(o.stPay, now.stPay) + now.stPay + '</span>';
+    $('[data-route-t]').innerHTML = 'Your plan: ' + (o.route && o.route !== now.route ? '<span class="imp-old"><span class="sr-only">was </span>' + o.route + '</span> <span aria-hidden="true">→</span><span class="sr-only">, now</span> ' : '') + now.route;
+    $('[data-gap-dd]').innerHTML = was(o.gap, now.gap) + '<span class="imp-val num">' + now.gap + '</span>';   /* B01 */
+    /* A04: one line whenever an estimate is in use */
+    $('[data-imp-est]').hidden = !estCount($('[data-body]'));
+    /* NOA ROUND 2026-11-22 · B02: mobile sticky one-liner. Before a commit: the step's lead row. After: what changed + Undo. */
+    var rows = PANEL[cur] || [];
+    function on(o1, n1) { return (o1 != null && o1 !== n1) ? '<span class="imp-old">' + o1 + '</span> → ' + n1 : n1; }
+    /* SCORECARD ROUND 2026-12-01 · D22 + content HS-SR-1: the bar shows ONE row and fits one line at 375 (≤ ~36 characters).
+       Lead: "Average monthly gap: −₪1,500" (steps 2, 3) / "Pay going to debt: 37.8% · Stretched" (5–7) / "Your plan: …" (8);
+       once a value moved, old → new (the band word goes to the sheet). After a commit, next to Undo: only the new value
+       ("Updated: " dropped, the field already says Updated · Undo), or "Updated" if the lead row didn't move. */
+    var oGap = o.gapS, dsrMoved = !now.none && !o.none && o.dsr != null && o.dsr !== now.dsr;
+    var dsrT = now.none ? 'Pay going to debt: add income' : 'Pay going to debt: ' + (dsrMoved ? on(o.dsr, now.dsr) : now.dsr + ' · ' + now.band);
+    var gapT = 'Average monthly gap: ' + on(oGap, now.gapS);
+    var lead = rows[0] === 'gap' ? gapT : rows[0] === 'dsr' ? dsrT : 'Your plan: ' + on(o.route, now.route);
+    var line = lead;
+    if (barState === 'updated') {
+      line = rows[0] === 'gap' && oGap != null && oGap !== now.gapS ? 'Average monthly gap: ' + now.gapS
+        : rows[0] === 'dsr' && dsrMoved ? 'Pay going to debt: ' + now.dsr
+        : rows[0] === 'route' && o.route && o.route !== now.route ? 'Your plan: ' + now.route
+        : 'Updated';
+    }
+    if (barState === 'undone') line = 'Change undone';
+    $('[data-imp-line]').innerHTML = line;
+    /* accessible name: the full row, not the shortened bar text */
+    var full = (rows[0] === 'gap' ? 'Average monthly gap ' + (oGap != null && oGap !== now.gapS ? 'changed from ' + o.gap + ' to ' + now.gap : now.gap)
+      : rows[0] === 'dsr' ? (now.none ? 'Pay going to debt: add your income to see this' : 'Pay going to debt ' + (dsrMoved ? 'changed from ' + o.dsr + ' to ' : '') + now.dsr + ', ' + now.band)
+      : 'Your plan: ' + now.route);
+    $('[data-imp-toggle]').setAttribute('aria-label', (barState === 'undone' ? 'Change undone. ' : '') + full.replace(/−/g, 'minus ') + '. Show what this changes.');
+    $('[data-bar-undo]').hidden = barState !== 'updated';
+  }
+  function totals() {
+    function set(key, txt, show) { var t = $('[data-tot="' + key + '"]'); if (!t) return; t.hidden = show === false; $('[data-tot-v]', t).textContent = txt; }
+    set('income', '₪' + fmt(sum('[data-inc]')) + ' a month');
+    set('fixed', '₪' + fmt(sum('[data-famt]')) + ' a month');
+    var tracks = $$('[data-list="track"] > [data-item="track"]').length, combined = !$('[data-combined]').hidden;
+    set('tracks', '₪' + fmt(sum('[data-tbal]')) + ' · ₪' + fmt(sum('[data-mort]')) + ' a month', tracks > 1 && !combined);
+    var ll = $('[data-list="loan"]');
+    set('loans', '₪' + fmt(sum('[data-bal]', ll)) + ' · ₪' + fmt(sum('[data-pay]', ll)) + ' a month');
+  }
+  function paint() {
+    var r = calc();
+    now = snap(r);
+    /* FIX ROUND 1 · NOA-07: what arrived this month vs the usual month, both live */
+    var arr = $('[data-arrived-t]');
+    if (arr && r.cur) arr.textContent = BR.fmt.monthName(r.cur.month) + ': ₪' + fmt(r.cur.in) + ' arrived. Your usual month: ₪' + fmt(r.inc) + '.';
+    $$('[data-routenote]').forEach(function (n) { n.hidden = !r.severe; });
+    renderPanel(); totals();
+    return r;
+  }
+
+  /* ---------------- commit, validate, Undo ---------------- */
+  var status = $('[data-status]'), last = null, stTimer;
+  var ERR = { amt:'Use numbers only, e.g. 4,500. We kept your last amount for now.', rate:'Use a percentage, e.g. 8.5.', months:'Use a whole number of months, e.g. 33.', age:'Use a number, or leave it empty.' };
+  var RX = { amt:/^\d{1,3}(,\d{3})*(\.\d+)?$|^\d+(\.\d+)?$/, rate:/^\d+(\.\d+)?$/, months:/^\d+$/, age:/^\d{1,3}$/ };
+  function msgEl(input, cls, html) {
+    var f = input.closest('.field'), m = $('.' + cls, f);
+    if (!m) {
+      m = document.createElement('span'); m.className = cls; m.id = input.id + '-' + cls;
+      var after = $('.ctl', f) || input; after.insertAdjacentElement('afterend', m);
+      input.setAttribute('aria-describedby', ((input.getAttribute('aria-describedby') || '') + ' ' + m.id).trim());
+    }
+    m.innerHTML = html; m.hidden = !html; return m;
+  }
+  function validate(input) {
+    var t = input.dataset.type, v = input.value.trim().replace(/^₪\s*/, '');
+    /* STAGE 4 · content stage4-states §7: names up to 40 characters; an empty required name asks for one */
+    if (!t || t === 'text') { msgEl(input, 'need', input.hasAttribute('data-req') && !v ? '<span class="dia" aria-hidden="true"></span>' + (input.hasAttribute('data-name') ? 'Add a name so you can tell them apart.' : 'Needed for your plan') : ''); return true; }
+    if (t === 'rate') msgEl(input, 'fnote', '');
+    if (!v) {
+      input.removeAttribute('aria-invalid'); msgEl(input, 'ferr', '');
+      msgEl(input, 'need', input.hasAttribute('data-req') ? '<span class="dia" aria-hidden="true"></span>Needed for your plan' : '');
+      return true;
+    }
+    msgEl(input, 'need', '');
+    /* the current overdraft is often copied as a minus balance: accept it and drop the minus (content §7, dev call) */
+    if (input.hasAttribute('data-od') && /^[-−–]\s*/.test(v)) { v = v.replace(/^[-−–]\s*/, ''); input.value = v; }
+    var neg = t === 'amt' && /^[-−–]\s*/.test(v) && RX.amt.test(v.replace(/^[-−–]\s*/, ''));
+    var e = neg ? LIM.neg : (!RX[t].test(v) ? (t === 'age' && /^\d+$/.test(v) ? LIM.age : ERR[t]) : rangeErr(input, t, +v.replace(/,/g, '')));
+    if (e) { input.setAttribute('aria-invalid', 'true'); msgEl(input, 'ferr', IC.err + '<span>' + e + '</span>'); announce(e); return false; }   /* QA-S5 */
+    input.removeAttribute('aria-invalid'); msgEl(input, 'ferr', '');
+    /* FIX ROUND 1 · FIN-S10: soft, non-blocking note above 21% a year */
+    if (t === 'rate' && BR.calc.rateAboveTypical(+v)) msgEl(input, 'fnote', LIM.rateHigh);
+    if (t === 'amt') input.value = fmt(+v.replace(/,/g, ''));
+    if (t === 'rate') input.value = fmtRate(v);
+    input.dataset.valid = input.value;
+    return true;
+  }
+  /* STAGE 4 · input ranges (content stage4-states §7; finance to confirm, F1) */
+  var LIM = {
+    neg:'Use ₪0 or more. We kept your last amount for now.',
+    monthly:'That\'s more than ₪999,999 a month. An extra zero, maybe? We kept your last amount for now.',
+    big:'That\'s more than ₪9,999,999. An extra zero, maybe? We kept your last amount for now.',
+    rate:'That\'s more than 40% a year. Check the rate on your statement or agreement. We kept your last rate for now.',
+    months:'Use 1 to 480 months (up to 40 years).',
+    age:'Use an age from 0 to 120, or leave it empty.',
+    name:'Up to 40 characters.',
+    rateHigh:'That\'s above what most lenders in Israel may charge (about prime + 15% a year under the Fair Credit Law). Worth checking the number.',
+    odOver:'That\'s more than your limit. Going over usually costs more, so it\'s worth checking with your bank.'
+  };
+  function rangeErr(input, t, n) {
+    if (t === 'amt') return input.matches('[data-tbal], [data-bal], [data-mortcb], [data-odlim], [data-od], [data-big]') ? (n > 9999999 ? LIM.big : '') : (n > 999999 ? LIM.monthly : '');
+    if (t === 'rate') return n > 40 ? LIM.rate : '';
+    if (t === 'months') return n < 1 || n > 480 ? LIM.months : '';
+    if (t === 'age') return n > 120 ? LIM.age : '';
+    return '';
+  }
+  /* optional, non-blocking: current overdraft above the limit */
+  function odNote() {
+    var od = $('[data-od]'), lim = val($('[data-odlim]')), b = val(od);
+    msgEl(od, 'fnote', lim != null && b != null && b > lim ? LIM.odOver : '');
+  }
+  /* "Up to 40 characters." while a name is at the limit */
+  function nameLimit(input) {
+    var on = input.value.length >= 40, was = input.dataset.limOn === '1';
+    msgEl(input, 'lim', on ? LIM.name : '');
+    if (on && !was) announce(LIM.name);   /* QA-S5: once, when the limit is reached */
+    input.dataset.limOn = on ? '1' : '';
+  }
+  var UNDO = '<span class="updated">Updated</span><button class="linkbtn" type="button" data-undo>Undo</button>';
+  function setStatus(html) {
+    status.innerHTML = PANEL[cur] ? html : '';
+    $$('.fstat').forEach(function (f) { f.remove(); });
+  }
+  function inlineStatus(el, html) {
+    $$('.fstat').forEach(function (f) { f.remove(); });
+    var host = el.closest('.xrow, .item, .field') || el.closest('.fcard'); if (!host) return;
+    var s = document.createElement('span'); s.className = 'fstat'; s.innerHTML = html;
+    host.appendChild(s);
+  }
+  /* NOA ROUND 2026-11-22 · B02: "Updated · Undo" by the field on every step and breakpoint; Undo's name includes the field */
+  function fieldName(el) {
+    var f = el.closest('.field'), l = f && (f.querySelector('label[for="' + el.id + '"]') || f.querySelector('legend'));
+    var it = el.closest('[data-item]'), lg = it && it.querySelector('legend');
+    var name = l ? l.textContent.trim() : (el.closest('label') ? el.closest('label').textContent.trim() : 'this change');
+    return (lg && lg !== l ? lg.textContent.trim() + ', ' : '') + name;
+  }
+  function undoHTML(el) {
+    var n = fieldName(el).replace(/"/g, '&quot;');
+    return '<span class="updated">Updated</span><button class="linkbtn" type="button" data-undo aria-label="Undo: ' + n + '">Undo</button>';
+  }
+  function message(o, n) {
+    /* NOA ROUND 2026-11-22 · B01 live-region string when the gap moves */
+    /* SCORECARD ROUND 2026-12-01 · A28: one name for the gap */
+    if (o.gap !== n.gap) return 'Updated. Average monthly gap now ' + n.gap + ', was ' + o.gap + '.' + (n.none ? '' : ' Pay going to debt ' + n.dsr + ', ' + n.band + '.');
+    var m = ['Updated.'];
+    if (!n.none && o.dsr !== n.dsr && !o.none) m.push('Pay going to debt now ' + n.dsr + ', was ' + o.dsr + '. ' + n.band + '.');
+    else if (n.none && !o.none) m.push('Pay going to debt: add your income to see this.');
+    if (o.route !== n.route) m.push('Your plan: ' + n.route + '.');
+    if (cur === 2 && o.inc !== n.inc) m.push('Take-home, all sources: ' + n.inc + '.');
+    return m.join(' ');
+  }
+  function committed(el, prev, idkF) {
+    last = { el:el, prev:prev, idkF:idkF || null };
+    var before = now;
+    saveAll();   /* STAGE 4: saved at once, so leaving within the 350 ms keeps the change */
+    if (PANEL[cur]) status.innerHTML = 'Updating…';
+    clearTimeout(stTimer);
+    stTimer = setTimeout(function () {
+      old = before; barState = 'updated'; paint();
+      /* NOA ROUND 2026-11-22 · B02: status by the field, not by the panel (the panel's old → new shows the effect) */
+      status.innerHTML = ''; inlineStatus(el, undoHTML(el));
+      $('[data-bar-undo]').setAttribute('aria-label', 'Undo: ' + fieldName(el));
+      announce(message(before, now) + (el.dataset.type === 'rate' && $('.fnote', el.closest('.field') || el.parentNode) ? ' ' + LIM.rateHigh : ''));
+    }, 350);
+  }
+  var body = $('[data-body]');
+  body.addEventListener('focusin', function (e) {
+    var el = e.target;
+    if (el.matches('input[type=radio]')) { var g = $$('input[name="' + el.name + '"]'); el.dataset.prevSel = (g.filter(function (x) { return x.checked; })[0] || {}).value || ''; }
+    else if (el.matches('.input')) el.dataset.prev = el.value;
+  });
+  body.addEventListener('change', function (e) {
+    var el = e.target;
+    /* NOA ROUND 2026-11-22 · A04: "I don't know – use a typical estimate" */
+    if (el.matches('[data-idk-cb]')) {
+      var idf = el.closest('[data-idkf]'), iin = $('input.input', idf), prevV = iin.value;
+      setIdk(idf, el.checked, el.checked ? null : idf.dataset.prevVal);
+      afterIdk(idf);
+      (idf.dataset.idkf === 'rate' ? iin : $('[data-idk-off]', idf)).focus();
+      committed(iin, prevV, idf);
+      return;
+    }
+    if (el.matches('input[type=radio]') || el.matches('[data-rtype]')) {   /* A04: "Not sure" on yes/no and rate type */
+      var host = el.closest('.field'), un = host && $('[data-unsure-note]', host);
+      if (un) un.hidden = el.value !== 'unsure';
+    }
+    if (el.matches('input.input')) {
+      var ok = validate(el);
+      if (el.hasAttribute('data-name')) relabel(el);
+      /* HS-04: earner defaults to No under 16, unless the user already answered for this person */
+      if (el.hasAttribute('data-age') && ok) {
+        var pf = el.closest('[data-item="person"]');
+        if (under16(pf) && !pf.hasAttribute('data-earn-touched')) { var no = $('[data-earn] input[value="no"]', pf); if (no) no.checked = true; }
+      }
+      if (el.closest('[data-item="person"]')) syncIncome();
+      updateLoan(el.closest('[data-item]'));
+      refreshItemCalc(el.closest('[data-item]'));   /* A04: months worked out from the other answers */
+      dupCheck(el);
+      if (el.matches('[data-od], [data-odlim]')) odNote();
+      if (ok) committed(el, el.dataset.prev); else { status.innerHTML = ''; paint(); }
+      el.dataset.prev = el.value;
+      return;
+    }
+    if (el.matches('input[type=radio]')) {
+      var via = el.closest('[data-via]'); if (via) { var n = $('[data-cardnote]', via.closest('.xrow')); if (n) n.hidden = el.value !== 'card'; }
+      var lv = el.closest('[data-loanvia]'); if (lv) $('[data-viahelp]', lv).hidden = el.value !== 'card';
+      if (el.closest('[data-vary]')) setIncLabel(el.closest('[data-item]'));
+      if (el.closest('[data-earn]')) { el.closest('[data-item]').setAttribute('data-earn-touched', ''); syncIncome(); }
+      if (el.name === 'missed') { missedYes = el.value === 'yes'; $('[data-thanks]').hidden = !missedYes; }
+      committed(el, el.dataset.prevSel); el.dataset.prevSel = el.value;
+      return;
+    }
+    if (el.matches('[data-inctype]')) {
+      var item = el.closest('.item');
+      setIncLabel(item);
+      if (!item.hasAttribute('data-named')) $('legend', item).textContent = $('legend', item).textContent.replace(/:.*$/, ': ' + el.options[el.selectedIndex].text);
+    }
+    if (el.matches('[data-credtype]')) {
+      var it = el.closest('[data-item]'); it.dataset.kind = el.value;
+      $('[data-legt]', it).textContent = credName(el.value); $('[data-itemh]', it).innerHTML = itemH(el.value);
+      $('[data-rm]', it).setAttribute('aria-label', 'Remove ' + CTYPE[el.value][0]);
+    }
+    if (el.matches('[data-nomort]')) {
+      var mb = $('[data-mortbody]');
+      mb.hidden = el.checked;
+      if (el.checked) mb.setAttribute('data-off', ''); else mb.removeAttribute('data-off');
+    }
+    if (el.matches('select.input')) refreshItemCalc(el.closest('[data-item]'));   /* NOA ROUND 2026-11-22 · A04: a type change re-picks the typical rate */
+    if (el.matches('select.input, [data-nomort]')) committed(el, null);
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-undo]') || !last) return;
+    var el = last.el;
+    if (last.idkF) {   /* NOA ROUND 2026-11-22 · A04: undo an "I don't know" switch */
+      var wasOn = $('[data-idk-cb]', last.idkF).checked;
+      setIdk(last.idkF, !wasOn, wasOn ? last.prev : null);
+      afterIdk(last.idkF);
+    }
+    else if (el.type === 'radio') { var p = $('input[name="' + el.name + '"][value="' + last.prev + '"]'); if (p) { p.checked = true; p.dispatchEvent(new Event('change', { bubbles:true })); } else el.checked = false; }
+    else if (el.type === 'checkbox') { el.checked = !el.checked; el.dispatchEvent(new Event('change', { bubbles:true })); }
+    else if (last.prev != null) { el.value = last.prev; validate(el); updateLoan(el.closest('[data-item]')); if (el.closest('[data-item="person"]')) { if (el.hasAttribute('data-name')) relabel(el); syncIncome(); } }
+    var focusBack = el;
+    last = null; clearTimeout(stTimer);
+    var mc = $('input[name="missed"]:checked'); missedYes = !!mc && mc.value === 'yes'; $('[data-thanks]').hidden = !missedYes;
+    $$('.fstat').forEach(function (f) { f.remove(); });
+    old = null; barState = 'undone'; paint();
+    if (PANEL[cur]) status.innerHTML = 'Change undone';
+    announce('Change undone');
+    if (focusBack && focusBack.focus) focusBack.focus();
+  });
+  /* the name in a legend follows the name field */
+  function relabel(el) {
+    var it = el.closest('[data-item]'); if (!it) return;
+    var lg = $('legend', it), base = lg.textContent.split(':')[0];
+    lg.textContent = base + (el.value.trim() ? ': ' + el.value.trim() : '');
+    var rm = $('[data-rm]', it); if (rm) rm.setAttribute('aria-label', 'Remove ' + (el.value.trim() || 'this item'));
+  }
+
+  /* ---------------- X5: months are calculated; shown only when they differ (HS-12) ---------------- */
+  function months(P, rate, A) {
+    var r = rate / 1200;
+    if (!P || !A) return null;
+    if (r && r * P >= A) return -1;
+    var n = r ? -Math.log(1 - r * P / A) / Math.log(1 + r) : P / A;
+    return Math.ceil(n - 1e-9);
+  }
+  function payFor(B, rate, n) { var r = rate / 1200; return r ? B * r / (1 - Math.pow(1 + r, -n)) : B / n; }
+  function updateLoan(it) {
+    if (!it || !$('[data-mis]', it)) return;
+    var P = num($('[data-bal]', it)), rate = num($('[data-rate]', it)), A = num($('[data-pay]', it)), mEl = $('[data-months]', it);
+    var n = months(P, rate, A), mis = $('[data-mis]', it);
+    if (n === -1) { mis.hidden = false; $('span', mis).textContent = 'This payment doesn\'t cover the interest yet, so the balance isn\'t going down. It still counts in your plan.'; return; }
+    var entered = mEl.value.trim() ? +mEl.value : null;
+    var ok = !!entered && Math.abs(payFor(P, rate, entered) - A) <= Math.max(5, 0.01 * A);
+    if (n && entered != null && !ok && entered !== n) { mis.hidden = false; $('span', mis).textContent = 'Your numbers point to about ' + n + ' months. We\'ll use that.'; }
+    else mis.hidden = true;
+  }
+  $$('[data-item]').forEach(updateLoan);
+
+  /* ---------------- NOA ROUND 2026-11-22 · A04: "I don't know" per field ---------------- */
+  /* Typical values: docs/finance/noa-round-numbers.md §2 (BoI 4.5%, prime 6.0%). [value, plain name for the helper] */
+  function typicalRate(f) {
+    var it = f.closest('[data-item]');
+    if (it && it.dataset.item === 'track') {
+      var nm = (($('[data-tname]', it) || {}).value || '').toLowerCase();
+      if (/prime/.test(nm)) return [5.5, 'rate for a prime mortgage track'];
+      if (/cpi/.test(nm) || (/linked/.test(nm) && !/not linked/.test(nm))) return [3.2, 'rate for a fixed, CPI-linked mortgage track'];
+      if (/fixed/.test(nm)) return [4.8, 'rate for a fixed, not-linked mortgage track'];
+      return [4.5, 'mortgage rate'];
+    }
+    if (it && it.dataset.item === 'loan') return ($('[data-ltype]', it) || {}).value === 'car' ? [8, 'car loan rate'] : [9, 'personal loan rate'];
+    if (it && it.dataset.item === 'credit') {
+      var k = it.dataset.kind;
+      return k === 'rev' ? [14.5, 'rate for a rolled-over card bill'] : (k === 'kredit' ? [11, 'rate for a purchase split with interest'] : [11, 'card-company loan rate']);
+    }
+    return [12.5, 'overdraft rate'];
+  }
+  function descr(input, id, add) {
+    var ids = (input.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== id; });
+    if (add) ids.push(id);
+    if (ids.length) input.setAttribute('aria-describedby', ids.join(' ')); else input.removeAttribute('aria-describedby');
+  }
+  function setIdk(f, on, restore) {
+    var input = $('input.input', f), box = $('[data-idk]', f), tag = $('[data-est]', f), msg = $('[data-idk-msg]', f);
+    $('[data-idk-cb]', box).checked = on;
+    $('.check', box).hidden = on; $('[data-idk-on]', box).hidden = !on;
+    if (!msg.id) msg.id = input.id + '-idk';
+    if (on) {
+      if (f.dataset.on !== '1') f.dataset.prevVal = input.value;
+      f.dataset.on = '1';
+      if (f.dataset.idkf === 'rate') {
+        var t = typicalRate(f);
+        input.value = fmtRate(t[0]); input.readOnly = true; tag.hidden = false;
+        msg.textContent = 'We\'re using ' + fmtRate(t[0]) + '%, a typical ' + t[1] + '. Swap in yours when you find it.'; msg.hidden = false;
+      } else {
+        $('.ctl', f).hidden = true; msg.textContent = ''; msg.hidden = true;
+        refreshCalc(f);
+      }
+    } else {
+      f.dataset.on = '';
+      input.readOnly = false; tag.hidden = true; $('.ctl', f).hidden = false;
+      var c = $('[data-idk-calc]', f); if (c) c.hidden = true;
+      if (restore != null) input.value = restore;
+    }
+    descr(input, tag.id, on && f.dataset.idkf === 'rate');
+    descr(input, msg.id, on && f.dataset.idkf === 'rate');
+    input.dataset.valid = input.value; input.dataset.prev = input.value;
+    $$('.need, .ferr', f).forEach(function (m) { m.hidden = true; });
+    input.removeAttribute('aria-invalid');
+  }
+  /* months left with "I don't know": worked out from balance, rate and payment (X5), tagged Estimate when the rate is one */
+  function refreshCalc(f) {
+    var it = f.closest('[data-item]'), c = $('[data-idk-calc]', f); if (!it || !c) return;
+    var tr = it.dataset.item === 'track';
+    var n = months(num($(tr ? '[data-tbal]' : '[data-bal]', it)), num($(tr ? '[data-trate]' : '[data-rate]', it)), num($(tr ? '[data-mort]' : '[data-pay]', it)));
+    var rf = $('[data-idkf="rate"]', it), rateEst = !!(rf && rf.dataset.on === '1');
+    c.innerHTML = '<span>We\'ll work it out from the balance, rate and payment' + (n > 0 ? ': about <b class="num">' + n + '</b> months (calculated)' : '.') + '</span>' +
+      (rateEst ? '<span class="tag">Estimate</span>' : '');
+    c.hidden = false;
+    if (n > 0) { var mi = $('input.input', f); mi.value = n; mi.dataset.valid = mi.value; }
+  }
+  function refreshItemCalc(it) {
+    if (!it) return;
+    $$('[data-idkf="rate"]', it).forEach(function (f) { if (f.dataset.on === '1') setIdk(f, true); });   /* type or name changed: re-pick the typical */
+    $$('[data-idkf="months"]', it).forEach(function (f) { if (f.dataset.on === '1') refreshCalc(f); });
+    updateLoan(it);
+  }
+  function afterIdk(f) { refreshItemCalc(f.closest('[data-item]')); }
+  function estCount(root) {
+    return $$('[data-idk-cb]:checked', root).length + $$('input[type=radio][value="unsure"]:checked', root).length +
+      $$('[data-rtype]', root).filter(function (s) { return s.value === 'unsure'; }).length;
+  }
+  body.addEventListener('click', function (e) {
+    var off = e.target.closest('[data-idk-off]'); if (!off) return;
+    var f = off.closest('[data-idkf]'), input = $('input.input', f), prevV = input.value;
+    setIdk(f, false, f.dataset.prevVal); afterIdk(f);
+    input.focus(); if (input.select) input.select();
+    committed(input, prevV, f);
+  });
+
+  /* ---------------- X4: duplicate check for card credit ---------------- */
+  function dupCheck(el) {
+    var it = el.closest('[data-item="credit"]'); if (!it || !el.hasAttribute('data-pay') || it.hasAttribute('data-existing')) return;
+    var pay = num(el), card = it.dataset.card;
+    var match = $$('[data-item="credit"][data-card="' + card + '"]').filter(function (x) {
+      return x !== it && x.hasAttribute('data-existing') && Math.abs(num($('[data-pay]', x)) - pay) <= 1; })[0];
+    var q = it.nextElementSibling && it.nextElementSibling.matches('[data-dup]') ? it.nextElementSibling : null;
+    if (!match) { if (q) q.remove(); return; }
+    if (q) return;
+    var name = $('legend', match).textContent;
+    q = document.createElement('div'); q.className = 'confirm'; q.setAttribute('data-dup', ''); q.setAttribute('role', 'group'); q.setAttribute('aria-labelledby', it.id + 'dq');
+    q.innerHTML = '<p id="' + it.id + 'dq">Is this the same as "' + name + '"?</p><button class="btn btn-soft" type="button" data-same>Yes, it\'s the same</button><button class="btn btn-outline" type="button" data-diff>No, it\'s a different one</button>';
+    it.insertAdjacentElement('afterend', q);
+    $('[data-same]', q).addEventListener('click', function () {
+      q.remove(); it.remove();
+      var note = document.createElement('p'); note.className = 'note blue'; note.style.marginBottom = 'var(--s-4)';
+      note.innerHTML = IC.link + '<span>Linked to "' + name + '".</span>';
+      $('.g6', match).insertAdjacentElement('beforebegin', note);
+      match.scrollIntoView({ block:'center' }); $('[data-pay]', match).focus();
+      paint(); announce('Linked to ' + name + '.');
+    });
+    $('[data-diff]', q).addEventListener('click', function () { q.remove(); el.focus(); });
+  }
+
+  /* ---------------- add / remove repeatable items ---------------- */
+  function renumber(list) {
+    if (!list) return;
+    $$(':scope > [data-item]', list).forEach(function (it, i) {
+      var tpl = it.dataset.leg; if (!tpl) return;
+      var lg = $('legend', it), rest = lg.textContent.indexOf(':') > -1 ? lg.textContent.slice(lg.textContent.indexOf(':')) : '';
+      lg.textContent = tpl.replace('{n}', i + 1) + rest;
+    });
+  }
+  /* HS-11: at 3 tracks the add tile goes; one line says why */
+  function updateTrackAdd() {
+    var n = $$('[data-list="track"] > [data-item="track"]').length, combined = !$('[data-combined]').hidden;
+    $('[data-add="track"]').hidden = combined || n >= 3;
+    $('[data-maxt]').hidden = combined || n < 3;
+  }
+  body.addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]');
+    if (add) {
+      var kind = add.dataset.add, list, html;
+      if (kind === 'person') { list = $('[data-list="person"]'); html = person(list.children.length + 1, { name:'', age:'', earn:'no', isNew:true }); }
+      if (kind === 'fixed') { list = $('[data-list="fixed"]'); html = fixedRow(list.children.length + 1); }
+      if (kind === 'income') { list = $('[data-list="income"]', add.closest('.fcard')); html = income($$('[data-item]', list).length + 1, { type:'side', amt:'', vary:'fixed' }); }
+      if (kind === 'loan') { list = $('[data-list="loan"]'); html = loan(list.children.length + 1); }
+      if (kind === 'track') { list = $('[data-list="track"]'); html = track(list.children.length + 1); }
+      if (kind === 'card') { list = $('[data-list="credit"][data-card="' + add.dataset.card + '"]'); html = credit(null, null, add.dataset.card); }
+      if (!list) return;
+      list.insertAdjacentHTML('beforeend', html);
+      var it = list.lastElementChild; it.id = 'it' + (++uid);
+      if (kind === 'person') syncIncome();
+      if (kind === 'track') updateTrackAdd();
+      var first = $('input.input, select.input', it); if (first) first.focus();
+      return;
+    }
+    /* FIX ROUND 1 · NOA-09: "Paid off" (no question asked) and Undo for both */
+    var po = e.target.closest('[data-paidoff]');
+    if (po) {
+      var pit = po.closest('[data-item]'); if (!pit) return;
+      var pnm = $('[data-name]', pit), plabel = pnm && pnm.value.trim() ? pnm.value.trim() : (pit.dataset.label || (pit.dataset.kind ? CTYPE[pit.dataset.kind][0] : 'This loan'));
+      var freed = num($('[data-pay]', pit));
+      takeOut(pit, '<b>' + esc(plabel) + '</b>: paid off. ₪' + fmt(freed) + ' a month freed up.', plabel + ': paid off. ₪' + fmt(freed) + ' a month freed up.', 'Undo: ' + plabel + ' paid off');
+      return;
+    }
+    var gu = e.target.closest('[data-gone-undo]');
+    if (gu) { putBack(gu.closest('[data-gone]')); return; }
+    var rm = e.target.closest('[data-rm]');
+    if (rm) {
+      var item = rm.closest('[data-item]'); if (!item || (item.nextElementSibling && item.nextElementSibling.matches('[data-rmq]'))) return;
+      var nm = $('[data-name]', item), label = nm && nm.value.trim() ? nm.value.trim() : (item.dataset.label || 'this item');
+      var q = document.createElement('div'); q.className = 'confirm'; q.setAttribute('data-rmq', ''); q.setAttribute('role', 'group');
+      q.innerHTML = '<p>Remove ' + (item.dataset.item === 'loan' && nm && nm.value.trim() ? 'the ' : '') + label + '?</p><button class="btn btn-outline" type="button" data-yes>Remove</button><button class="btn btn-soft" type="button" data-no>Keep</button>';
+      item.insertAdjacentElement('afterend', q); $('[data-no]', q).focus();
+      $('[data-yes]', q).addEventListener('click', function () {
+        q.remove();
+        takeOut(item, 'Removed ' + esc(label) + '.', 'Removed ' + label + '.', 'Undo: remove ' + label);
+      });
+      $('[data-no]', q).addEventListener('click', function () { q.remove(); rm.focus(); });
+      return;
+    }
+    var tot = e.target.closest('[data-total]');
+    if (tot) {
+      var on = tot.getAttribute('aria-pressed') !== 'true';
+      tot.setAttribute('aria-pressed', String(on));
+      $('[data-list="track"]').hidden = on; $('[data-combined]').hidden = !on;
+      updateTrackAdd();
+      tot.textContent = on ? 'Enter tracks instead' : 'I only know the total';
+      committed(tot, null);
+      if (on) $('[data-combined] input').focus();
+    }
+  });
+
+  /* ---------------- toggletips ---------------- */
+  function closeTips(except) { $$('[data-tip][aria-expanded="true"]').forEach(function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true; } }); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tip]');
+    if (!b) { if (!e.target.closest('.tt')) closeTips(); return; }
+    var open = b.getAttribute('aria-expanded') !== 'true';
+    closeTips(b); b.setAttribute('aria-expanded', String(open)); document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = $('[data-tip][aria-expanded="true"]'); closeTips(); if (o) o.focus(); } });
+
+  /* ---------------- mobile impact one-liner ---------------- */
+  /* NOA ROUND 2026-11-22 · B02: the sticky bar opens the full panel as a bottom sheet (scrim, Esc, focus back to the bar) */
+  var tg = $('[data-imp-toggle]'), impEl = $('[data-impact]'), impScrim = $('[data-imp-scrim]'), mqM = window.matchMedia('(max-width: 860px)');
+  function setSheet(open) {
+    tg.setAttribute('aria-expanded', String(open)); $('[data-imp-body]').hidden = !open;
+    impEl.classList.toggle('open', open && mqM.matches); impScrim.hidden = !(open && mqM.matches);
+  }
+  tg.addEventListener('click', function () { setSheet(tg.getAttribute('aria-expanded') !== 'true'); });
+  impScrim.addEventListener('click', function () { setSheet(false); tg.focus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && impEl.classList.contains('open')) { setSheet(false); tg.focus(); } });
+  /* hide the bar while the on-screen keyboard is open (a text field has focus on mobile) */
+  body.addEventListener('focusin', function (e) { if (mqM.matches && e.target.matches('input.input:not([readonly])')) document.body.classList.add('typing'); });
+  body.addEventListener('focusout', function () { document.body.classList.remove('typing'); });
+
+  /* ---------------- summary (HS-15/16/17) ---------------- */
+  function sectionNeeds(n) {
+    var s = $('.step[data-step="' + n + '"]');
+    return inStep('.input[data-req]', s).some(function (i) { return !i.value.trim(); }) || !!$('[aria-invalid="true"]', s);
+  }
+  function sumLine(i) {
+    var persons = $$('[data-list="person"] > [data-item="person"]');
+    if (i === 1) { var e = persons.filter(function (p) { return (($('[data-earn] input:checked', p) || {}).value) === 'yes'; }).length;
+      return persons.length + (persons.length === 1 ? ' person' : ' people') + ' · ' + e + (e === 1 ? ' earner' : ' earners'); }
+    if (i === 2) return 'About ₪' + fmt(sum('[data-inc]')) + ' a month, take-home';
+    if (i === 3) { var c = $$('[data-list="fixed"] > [data-item]').length; return c + ' expenses · ₪' + fmt(sum('[data-famt]')) + ' a month (school months)'; }
+    if (i === 4) return [OCT ? 'April–October on file' : 'April–September on file', OCT ? '' : 'October not added yet'];
+    if (i === 5) {
+      if ($('[data-nomort]').checked) return 'No mortgage';
+      if (!$('[data-combined]').hidden) return '₪' + fmt(num($('[data-mortcb]'))) + ' · ₪' + fmt(num($('[data-mortc]'))) + ' a month';
+      var t = $$('[data-list="track"] > [data-item]').length;
+      return t + (t === 1 ? ' track' : ' tracks') + ' · ₪' + fmt(sum('[data-tbal]')) + ' · ₪' + fmt(sum('[data-mort]')) + ' a month';
+    }
+    if (i === 6) { var ll = $('[data-list="loan"]'), k = $$(':scope > [data-item]', ll).length;
+      return k + (k === 1 ? ' loan' : ' loans') + ' · ₪' + fmt(sum('[data-bal]', ll)) + ' · ₪' + fmt(sum('[data-pay]', ll)) + ' a month'; }
+    if (i === 7) {
+      /* SCORECARD ROUND 2026-12-01 · A12: plain words first, term in brackets, items joined with " · " (content template) */
+      var SUMK = { rev:'card bill rolled over (revolving credit)', kredit:'purchase split with interest (credit installments)', cloan:'card-company loan' };
+      var kinds = []; $$('[data-item="credit"]').forEach(function (c) { var nm = SUMK[c.dataset.kind]; if (kinds.indexOf(nm) < 0) kinds.push(nm); });
+      return 'Overdraft ₪' + fmt(num($('[data-od]'))) + ' of ₪' + fmt(num($('[data-odlim]'))) + (kinds.length ? ' · ' + kinds.join(' · ') : '');
+    }
+    if (i === 8) { var m = ($('input[name="missed"]:checked') || {}).value;
+      return ({ no:'No missed payments', yes:'Yes: your plan points to free support', skip:'You\'d rather not say' })[m] || 'Not answered (optional)'; }
+  }
+  function renderSummary() {
+    var html = CH.map(function (name, c) {
+      var rows = []; for (var i = 1; i <= 8; i++) if (CHN[i] === c) rows.push(i);
+      return '<section class="sum-ch" aria-labelledby="sc' + c + '"><h2 id="sc' + c + '">' + name + '</h2><ul>' + rows.map(function (i) {
+        var needs = !(i === 5 && $('[data-nomort]').checked) && i !== 4 && i !== 8 && sectionNeeds(i);
+        var optional = i === 8 && !$('input[name="missed"]:checked');
+        var filled = !needs && !optional;
+        var line = sumLine(i), l1 = Array.isArray(line) ? line[0] : line, l2 = Array.isArray(line) ? line[1] : '';
+        var est = estCount($('.step[data-step="' + i + '"]'));   /* NOA ROUND 2026-11-22 · A04: "{n} estimates" (grey text, not a status) */
+        /* status only when not filled (HH-08 rule); filled = a quiet primary check, "filled" stays in the accessible text */
+        return '<li class="sum-row"><span class="sum-ok' + (filled ? '' : ' off') + '" aria-hidden="true">' + (filled ? IC.ok : '') + '</span>' +
+          '<span><b>' + STEPN[i] + '<span class="sr-only">' + (filled ? ', filled' : '') + '</span></b><span class="s1 num">' + l1 + '</span>' + (l2 ? '<span class="s1">' + l2 + '</span>' : '') + '</span>' +
+          '<span class="stat-w">' + (needs ? '<span class="chip chip-amber"><span class="dia" aria-hidden="true"></span>Needs a look</span>' : (est ? '<span class="stat num">' + est + (est === 1 ? ' estimate' : ' estimates') + '</span>' : '')) + '</span>' +
+          '<button class="linkbtn" type="button" data-edit="' + i + '" aria-label="Edit ' + STEPN[i] + '">Edit</button></li>';
+      }).join('') + '</ul></section>';
+    }).join('');
+    $('[data-sumlist]').innerHTML = html;
+  }
+  body.addEventListener('click', function (e) { var b = e.target.closest('[data-edit]'); if (b) show(+b.dataset.edit, true, 'push'); });
+
+  /* ---------------- edit mode (HS-21) ---------------- */
+  if (EDIT) {
+    $('[data-crumb]').hidden = false;
+    $('[data-back]').hidden = true; $('[data-hub]').hidden = false;
+    $('[data-hub]').setAttribute('href', FROM[0]); $('[data-hub]').textContent = FROM[1];   /* STAGE 4 · decision #5 */
+    $('[data-welcome]').hidden = true;
+    $('[data-dataline]').hidden = false;
+    document.title = 'Household details – Breathing Room';
+    /* Mobile Menu sheet (X-02) */
+    var menuBtn = $('[data-menu]'), sheet = $('[data-sheet]'), scrim = $('[data-scrim]');
+    function focusables() { return $$('a[href], button:not([disabled])', sheet); }
+    function openSheet() { sheet.hidden = false; scrim.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); focusables()[0].focus(); }
+    function closeSheet() { sheet.hidden = true; scrim.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); }
+    menuBtn.addEventListener('click', openSheet);
+    scrim.addEventListener('click', closeSheet);
+    $('[data-sheet-x]').addEventListener('click', closeSheet);
+    sheet.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); return; }
+      if (e.key !== 'Tab') return;
+      var f = focusables(), a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+  }
+
+  /* ---------------- arrival ---------------- */
+  var m = /step-(\d)/.exec(location.hash);
+  $$('input.input').forEach(function (i) { i.dataset.valid = i.value; });
+  syncIncome(); updateTrackAdd();
+  /* STAGE 4 · restore "I don't know" / "Not sure" answers from the state, and the missed-payments thanks line */
+  Object.keys(EST).forEach(function (p) {
+    var parts = p.split('.'), field = parts.pop(), base = parts.join('.');
+    var it = base === 'overdraft' ? $('[data-odr]').closest('[data-idkf]') : $('[data-key="' + base + '"]');
+    if (!it) return;
+    if (field === 'rate' || field === 'months') {
+      var f = it.matches('[data-idkf]') ? it : $$('[data-idkf="' + field + '"]', it)[0];
+      if (f) { setIdk(f, true); afterIdk(f); }
+    } else if (field === 'cpi') {
+      var un = $$('input[type=radio][value="unsure"]', it).filter(function (r) { return /CPI-linked/.test(r.closest('fieldset').textContent); })[0];
+      if (un) { un.checked = true; var n1 = $('[data-unsure-note]', un.closest('.field')); if (n1) n1.hidden = false; }
+    } else if (field === 'rateType') {
+      var rs = $('[data-rtype]', it); if (rs) { rs.value = 'unsure'; var n2 = $('[data-unsure-note]', rs.closest('.field')); if (n2) n2.hidden = false; }
+    }
+  });
+  $('[data-thanks]').hidden = !missedYes;
+  if (S0.mortgage && S0.mortgage.none) { $('[data-mortbody]').hidden = true; $('[data-mortbody]').setAttribute('data-off', ''); }
+  if (S0.mortgage && S0.mortgage.combined) {
+    var totB = $('[data-total]'); totB.setAttribute('aria-pressed', 'true'); totB.textContent = 'Enter tracks instead';
+    $('[data-list="track"]').hidden = true; $('[data-combined]').hidden = false;
+  }
+  $$('[data-item]').forEach(updateLoan);
+  updateTrackAdd(); odNote();
+  body.addEventListener('input', function (e) { if (e.target.matches('input[data-type="text"]')) nameLimit(e.target); });
+  window.addEventListener('pagehide', function () {
+    $$('input.input').forEach(function (i) { if (i.value !== (i.dataset.valid || '') && !i.readOnly) validate(i); });   /* FIX ROUND 1 · QA-S4 */
+    saveAll();
+  });
+  /* NOA ROUND 2026-11-22 · B21/A03: the name typed at sign-up, for this visit; default Noa */
+  var uName = 'Noa';
+  try { uName = (sessionStorage.getItem('br-name') || '').trim() || 'Noa'; } catch (err) { uName = 'Noa'; }
+  $$('[data-uname]').forEach(function (b) { b.textContent = uName; });
+  $$('[data-uav]').forEach(function (a) { a.textContent = uName.charAt(0).toUpperCase(); });
+  $$('[data-hi]').forEach(function (h) { h.textContent = 'Hi ' + uName + '.'; });
+  $('[data-gap-dt]').innerHTML = 'Average monthly gap' + tip('average monthly gap');   /* SCORECARD ROUND 2026-12-01 · A19 */
+  /* SCORECARD ROUND 2026-12-01 · D22: onboarding after an October upload exits to the October Overview, without the toast
+     (the onboarding toast already confirmed it) */
+  /* FIX ROUND 1 · QA nice-to-have 1: no added=oct / unsure= link carry any more. October and the review answers live in
+     the shared state (decision #1), so plain links open the October pages and can't undo in-app answers. */
+  /* FIX ROUND 1 · NOA-02/03: "Add it as a debt" carries the purchase (credit=<review key>). Step 7 opens with a
+     credit-installments item filled in from it (rate "I don't know") and the content §6.2 context line. Once only. */
+  (function () {
+    var key = qs.get('credit'); if (!key) return;
+    var V = ST.derive(), todo = (V.reviewTodo || []).some(function (t) { return t.key === key && t.answer === 'credit'; });
+    var it = (V.ifi.items || []).filter(function (x) { return x.key === key; })[0];
+    if (todo && it) {
+      var card = CARDS[it.card] || 'Card One', list = $('[data-list="credit"][data-card="' + card + '"]'), left = Math.max(1, it.of - it.n);
+      if (list) {
+        list.insertAdjacentHTML('beforeend', credit('kredit', { isNew:1, label:it.merchant, bal:it.left, rate:'', pay:it.monthly, months:left }, card));
+        var ni = list.lastElementChild; ni.id = 'it' + (++uid);
+        $$('input.input', ni).forEach(function (i) { i.dataset.valid = i.value; });
+        var rf = $('[data-idkf="rate"]', ni); if (rf) setIdk(rf, true);
+        var ctx = document.createElement('p'); ctx.className = 'note blue'; ctx.setAttribute('data-credit-ctx', '');
+        ctx.style.margin = 'var(--s-3) 0 0';
+        ctx.innerHTML = IC.info + '<span>Add ' + esc(it.merchant) + ' here as a purchase split with interest: ₪' + fmt(it.monthly) + ' a month, ' + left + ' payments left.</span>';
+        list.parentNode.querySelector('.grp-h').insertAdjacentElement('afterend', ctx);
+        CREDIT_ITEM = ni;
+      }
+    }
+    try { history.replaceState(history.state, '', location.pathname + location.search.replace(/([?&])credit=[^&#]*&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) {}
+  })();
+  paint();
+  if (ST.persistent === false) $$('[data-saved]').forEach(function (e) { e.hidden = true; });   /* FIX ROUND 1 · QA nice-to-have 2: nothing is kept between pages */
+  show(m ? +m[1] : 1, false);
+  if (CREDIT_ITEM && cur === 7) CREDIT_ITEM.scrollIntoView({ block:'center' });
+  if (qs.get('added') === '1') {
+    var t = $('[data-toast]');
+    t.hidden = false; t.classList.add('enter');
+    var tt = setTimeout(function () { t.hidden = true; }, 8000);
+    t.addEventListener('mouseenter', function () { clearTimeout(tt); });
+    t.addEventListener('focusin', function () { clearTimeout(tt); });
+    $('[data-toast-x]').addEventListener('click', function () { t.hidden = true; $('[data-title]').focus(); });
+  }
+  setTimeout(function () { document.documentElement.classList.add('settled'); }, 3200);
+})();
+</script>
+</body>
+</html>

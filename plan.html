@@ -1,0 +1,2220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your plan – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel sign only (U+20AA), after Figtree in the stack -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  /* Motion is opt-in: only when JS runs and the user hasn't asked for
+     reduced motion. Without this class everything renders in its final state. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+  }
+</script>
+<style>
+/* =====================================================================
+   TOKENS – copied 1:1 from overview.html (Cobalt v2)
+   ===================================================================== */
+:root {
+  --background:        #F6F8FB;
+  --card:              #FFFFFF;
+  --border:            #E4E9F2;
+  --border-strong:     #CED7E6;
+  --muted:             #F1F5FB;
+
+  --foreground:        #0B1230;
+  --text:              #2B3550;
+  --muted-foreground:  #5B6785;
+
+  --primary:           #0064E0;
+  --primary-hover:     #0457CB;
+  --primary-deep:      #0049B0;
+  --primary-foreground:#FFFFFF;
+  --primary-tint:      #EBF3FE;
+  --primary-tint-2:    #D4E5FC;
+  --primary-mid:       #8DB8F2;
+  --ring:              #1876F2;
+
+  --attention:         #F2A918;
+  --attention-soft:    #F7D58A;
+  --attention-ink:     #8A5A00;
+  --attention-tint:    #FDF1D6;
+
+  --chart-in:          var(--primary);
+  --chart-out:         #1E2A55;
+  --chart-grid:        #EBEFF6;
+  --chart-limit:       #5B6785;
+
+  --font: "Figtree", "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px;
+  --text-xl: 20px; --text-2xl: 28px; --text-kpi: 40px;
+
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-pill: 100px;
+  --shadow-card: 0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop: 0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  --sidebar-w: 248px;
+  --toc-w: 232px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-padding-top: 24px; }
+body {
+  font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+.nw { white-space: nowrap; }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 10px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 50;
+  background: var(--foreground); color: #fff; padding: 12px 18px;
+  border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+@media (min-width: 861px) { .mob-only { display: none !important; } }
+
+/* =====================================================================
+   SHELL – identical to overview.html
+   ===================================================================== */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: var(--s-6);
+  padding: var(--s-6) var(--s-4);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 var(--s-3);
+  color: var(--foreground); text-decoration: none;
+  font-weight: 700; font-size: 18px; letter-spacing: -0.01em;
+}
+.logo-mark { position: relative; flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary); }
+.logo-mark::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); top: 3px; right: 3px; }
+.nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px;
+  color: var(--text); text-decoration: none;
+  font-size: 15px; font-weight: 600;
+  transition: background-color .15s;
+}
+.nav a svg { flex: 0 0 22px; color: var(--muted-foreground); }
+.nav a:hover { background: var(--muted); }
+.nav a[aria-current="page"] { background: var(--primary-tint); color: var(--primary-deep); }
+.nav a[aria-current="page"] svg { color: var(--primary); }
+.rail-action { padding: 0 var(--s-1); }
+.rail-action .btn { width: 100%; }
+.signed {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 var(--s-3);
+  font-size: 13px; font-weight: 600; color: var(--muted-foreground);
+}
+.signed .av {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary-tint); color: var(--primary-deep); font-size: 12px; font-weight: 800;
+}
+.signed b { color: var(--foreground); font-weight: 700; overflow-wrap: anywhere; }
+.signed > span:last-child { min-width: 0; }
+.side-foot { margin-top: auto; display: grid; gap: 2px; padding-top: var(--s-4); border-top: 1px solid var(--border); }
+.side-foot a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-decoration: none;
+}
+.side-foot a:hover { background: var(--muted); color: var(--foreground); }
+.topbar, .tabbar { display: none; }
+
+/* =====================================================================
+   PAGE – header: eyebrow, h1, basis line, one-line disclaimer.
+   No header action (CS-02/PL-20): the rail holds Add a statement.
+   ===================================================================== */
+main { padding: var(--s-8) var(--s-10) var(--s-12); }
+.page { max-width: 1160px; margin: 0 auto; }
+.page-head { margin-bottom: var(--s-6); }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--primary); letter-spacing: .01em; }
+h1 { margin-top: 2px; font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1.2; }
+
+.basis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: var(--s-3); font-size: 14px; font-weight: 600; color: var(--text); }
+.basis .b-item { display: inline-flex; align-items: center; gap: 7px; }
+.basis svg { flex: 0 0 auto; color: var(--primary); }
+.basis .b-sep { color: #A9B3C8; }
+.disc { margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.disc a { font-weight: 700; color: var(--primary); text-underline-offset: 3px; padding: 6px 2px; }
+
+/* NEW · "Jump to" chip row (PL-16): below 1180px only, not sticky, scrolls sideways */
+.jump { display: none; }
+
+/* Buttons (overview) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius-pill); border: 0; cursor: pointer;
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, transform .15s var(--ease), box-shadow .15s;
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-soft { background: var(--primary-tint); color: var(--primary-deep); }
+.btn-soft:hover { background: var(--primary-tint-2); }
+.btn-soft svg, .link svg { transition: transform .15s var(--ease); }
+.btn-soft:hover svg, .link:hover svg.arr { transform: translateX(3px); }
+.btn-white { background: #fff; color: var(--foreground); box-shadow: 0 8px 20px -10px rgba(0,20,70,.6); }
+.btn-white:hover { transform: translateY(-1px); }
+.btn-white svg { transition: transform .15s var(--ease); }
+.btn-white:hover svg { transform: translateX(3px); }
+.link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; font-weight: 700; color: var(--primary); text-decoration: none;
+}
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer;
+}
+.icon-btn:hover { background: var(--muted); color: var(--foreground); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--s-7);
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+h2 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); line-height: 1.3; }
+h2:focus, li:focus, section:focus { outline: none; }
+h2:focus-visible, li:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; }
+.intro { margin-top: 4px; font-size: 15px; color: var(--text); max-width: 46em; }
+/* CS-07/X-07: a scope that differs from the header is a quiet note line, not a chip */
+.scope-note { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+.scope-note svg { flex: 0 0 auto; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.chip-blue { background: var(--primary-tint); color: var(--primary-deep); }
+.chip-amber { background: var(--attention-tint); color: var(--attention-ink); }
+.chip-grey { background: var(--muted); color: var(--muted-foreground); }
+.chip svg { flex: 0 0 auto; }
+.dia { display: inline-block; width: 9px; height: 9px; background: var(--attention); border-radius: 2px; transform: rotate(45deg); flex: 0 0 auto; }
+.updated { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--primary-tint); color: var(--primary-deep); font-size: 13px; font-weight: 700; }
+.updated::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+/* SCORECARD ROUND 2026-12-01 · A29: "Updated with October" markers render only in the ?added=oct state */
+.updated[hidden], [data-oct-only][hidden] { display: none; }
+/* STAGE 4: states the numbers can now reach (content stage4-states §2, §4.1) */
+.issue[hidden], .card[hidden], .step[hidden], .wins[hidden], details[hidden], [data-v][hidden], [data-con-empty][hidden], [data-severe][hidden], .jump[hidden], .toc li[hidden], .step-foot[hidden], .consol-foot[hidden], .btn[hidden] { display: none; }
+.con-empty { margin-top: var(--s-3); }
+.con-empty details.explain p { margin-top: 0; }
+.moved-line .nw { white-space: nowrap; }
+.moved-line { margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+[data-moved][hidden], [data-upd-you][hidden], [data-con-rule][hidden], [data-assume-extra][hidden], .band-note[hidden] { display: none; }
+.con-empty h3 { font-size: 17px; font-weight: 700; color: var(--foreground); }
+.con-empty p { margin-top: 6px; font-size: 15px; color: var(--text); max-width: 46em; }
+.bridge .first-explain { margin-top: var(--s-4); color: #fff; }
+.bridge .first-explain summary { color: #fff; }
+.issue-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.basis .updated { white-space: nowrap; }
+/* SCORECARD ROUND 2026-12-01 · One shell (D22): rail footer + menu sheet = overview.html order and icons */
+.side-foot a.help-item { gap: 10px; color: var(--foreground); }
+.side-foot a.help-item svg { flex: 0 0 auto; color: var(--primary); }
+
+/* Small filled-dot bullet (CS-05): never a hollow circle */
+.dots-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dots-list li { position: relative; padding-left: 18px; }
+.dots-list li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted-foreground); }
+
+/* toggletip (overview), edge-clamped */
+.tt-wrap { position: relative; display: inline-flex; }
+.info-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -8px -12px -6px;
+  border: 0; background: transparent; border-radius: 50%; color: var(--muted-foreground); cursor: pointer;
+}
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--primary); }
+.tt {
+  position: absolute; z-index: 15; left: 50%; bottom: calc(100% + 10px);
+  transform: translateX(calc(-30% + var(--dx, 0px)));
+  width: 300px; padding: 12px 14px; border-radius: 12px;
+  background: var(--foreground); color: #fff;
+  font-size: 13px; font-weight: 500; line-height: 1.45; text-align: left; white-space: normal;
+  box-shadow: var(--shadow-pop);
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+}
+.tt::after { content: ""; position: absolute; top: 100%; left: 30%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--foreground); }
+.tt-wrap:hover .tt, .tt-wrap:focus-within .tt, .tt.open { opacity: 1; visibility: visible; }
+.tt b { font-weight: 700; }
+.tt-close { display: none; }
+/* Indicator explainer (PL-04/CS-03): one ⓘ holds what it is · how it's calculated · the ranges */
+.tt .tt-title { display: none; }
+.tt .sheet-ranges { display: grid; gap: 2px; margin-top: 10px; }
+.tt .sheet-calc { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.2); }
+
+/* =====================================================================
+   Plan layout: main column + narrow "On this page" column (shared with
+   Consolidation, CS-04)
+   ===================================================================== */
+.plan { display: grid; grid-template-columns: minmax(0, 1fr) var(--toc-w); gap: var(--s-6); align-items: start; }
+.plan-main { display: grid; gap: var(--s-6); min-width: 0; }
+
+.toc { grid-column: 2; grid-row: 1; position: sticky; top: var(--s-8); }
+.toc-h { padding: 0 var(--s-3) var(--s-2); font-size: 13px; font-weight: 700; color: var(--muted-foreground); letter-spacing: .02em; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-left: 2px solid var(--border); }
+.toc a {
+  position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-3) 0 var(--s-4);
+  margin-left: -2px; border-left: 2px solid transparent; border-radius: 0 12px 12px 0;
+  font-size: 15px; font-weight: 600; color: var(--text); text-decoration: none;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.toc a:hover { background: var(--muted); color: var(--foreground); }
+.toc a[aria-current="true"] { border-left-color: var(--primary); background: var(--primary-tint); color: var(--primary-deep); font-weight: 700; }
+
+/* ---------- 1. Main issue + first step ---------- */
+.issue { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); scroll-margin-top: 24px; }
+.issue-card { display: flex; flex-direction: column; }
+.issue-card h2 { font-size: 14px; font-weight: 700; color: var(--primary); letter-spacing: .01em; }
+.statement {
+  margin-top: var(--s-4);
+  font-size: 23px; font-weight: 600; line-height: 1.35; letter-spacing: -0.012em;
+  color: var(--foreground); text-wrap: pretty;
+}
+.statement .num { font-weight: 800; }
+.support { margin-top: var(--s-3); font-size: 15px; color: var(--text); }
+.support b { color: var(--foreground); }
+.reassure {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: auto; padding-top: var(--s-5);
+  font-size: 16px; font-weight: 700; color: var(--primary-deep);
+}
+.reassure-wrap { margin-top: var(--s-5); border-top: 1px solid var(--border); }
+.reassure .mk { position: relative; flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid var(--primary); background: var(--primary-tint); }
+.reassure .mk::after { content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); top: 3px; right: 3px; }
+
+/* The one cobalt card on this screen = step 1 (PL-01). Goal title, one
+   verb-led action, CTA to where the action happens. PL-14: the art stays in
+   the top-right zone and the title starts below it, so nothing overlaps. */
+.bridge {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(ellipse 80% 60% at 85% 0%, rgba(80,150,255,.55), rgba(80,150,255,0) 70%),
+    linear-gradient(160deg, #0064E0 0%, #0052C2 60%, #0A44A0 100%);
+  border: 0;
+  color: #fff;
+}
+.bridge-art { position: absolute; top: 2px; right: 2px; width: 132px; z-index: -1; }
+.bridge h2 { font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: #fff; }
+.first-eb { display: block; padding-right: 120px; font-size: 14px; font-weight: 700; letter-spacing: .01em; color: #EAF2FF; line-height: 1.4; }
+.first-title { display: block; margin-top: 64px; font-size: 22px; line-height: 1.3; text-wrap: balance; }
+/* NOA ROUND 2026-11-22 · B05: action title, then the "why first" line, then the
+   installments line; B16: a small labelled gap line (average + September). */
+.first-why { margin-top: var(--s-3); font-size: 15px; font-weight: 600; line-height: 1.5; color: #fff; max-width: 32em; }
+.first-why b { font-weight: 800; }
+.first-body { margin-top: var(--s-2); font-size: 15px; font-weight: 500; line-height: 1.5; color: #EAF2FF; max-width: 32em; }
+.first-body b { color: #fff; }
+.first-gap { margin-top: var(--s-3); margin-bottom: var(--s-6); padding-top: var(--s-3); border-top: 1px solid rgba(255,255,255,.28); font-size: 13px; font-weight: 600; line-height: 1.45; color: #EAF2FF; }
+.bridge .btn { margin-top: auto; align-self: flex-start; }
+.bridge :focus-visible { outline-color: #fff; }
+
+/* ---------- 2. Roadmap ---------- */
+/* Ascent map as the step list's header strip (PL-13, ~110px). x = horizon,
+   height = closer to the surface. C-5: "Talk it through with a person" is a
+   bubble BESIDE the path ("Any time"), not the summit. Decorative: the
+   ordered list below carries the meaning, step 5 included. */
+.ascent-wrap { margin-top: var(--s-5); }
+.ascent-row, .ascent-lbl { display: grid; grid-template-columns: 3fr 1fr; gap: 10px; }
+.ascent {
+  position: relative; height: 110px; border-radius: var(--radius-inner); overflow: hidden;
+  background: linear-gradient(180deg, #fff 0 18px, #F3F8FF 18px, #DCE9FB 100%);
+  border: 1px solid var(--border);
+}
+.ascent::before { /* the surface */
+  content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6q10-5 20 0t20 0' fill='none' stroke='%238DB8F2' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x;
+}
+.ascent .col { position: absolute; top: 26px; bottom: 0; border-left: 1.5px dashed rgba(141,184,242,.55); }
+.ascent svg.path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.a-node {
+  position: absolute; left: var(--x); top: var(--y);
+  display: grid; place-items: center; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 35%, #F2F7FF 65%, #D4E5FC 100%);
+  border: 2.5px solid var(--primary);
+  font-size: 14px; font-weight: 800; color: var(--primary-deep);
+  box-shadow: 0 4px 10px -5px rgba(0,60,160,.5);
+}
+.a-node.on { background: var(--primary); color: #fff; border-color: #fff; box-shadow: 0 0 0 2.5px var(--primary), 0 6px 14px -6px rgba(0,60,160,.7); }
+.a-ripple { position: absolute; left: 94%; top: 18px; width: 30px; height: 8px; margin: -4px 0 0 -15px; border: 2px solid var(--primary-mid); border-radius: 50%; }
+.a-ripple.r2 { width: 50px; height: 12px; margin: -6px 0 0 -25px; border-color: rgba(141,184,242,.5); }
+.a-sat { position: absolute; left: var(--x); top: var(--y); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; border: 2px solid var(--primary-mid); background: #fff; }
+/* the side bubble: same height as the band, its own dashed frame, so it reads "alongside", not "after" */
+.a-side { position: relative; display: grid; place-items: center; height: 110px; border-radius: var(--radius-inner); border: 1.5px dashed var(--primary-mid); background: linear-gradient(180deg, #fff, #F3F8FF); }
+.a-talk { width: 46px; height: 42px; }
+.ascent-lbl { margin-top: 8px; }
+.ascent-lbl .l3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.ascent-lbl span { text-align: center; font-size: 13px; font-weight: 700; color: var(--muted-foreground); line-height: 1.3; }
+.ascent-lbl .l3 span:first-child { color: var(--primary-deep); }
+
+.then { margin-top: var(--s-5); font-size: 14px; font-weight: 700; color: var(--muted-foreground); }
+/* Step list: continues at 2 (the cobalt card is step 1) */
+.steps { position: relative; list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+.steps::before { content: ""; position: absolute; left: 21px; top: 30px; bottom: 30px; border-left: 2.5px dotted var(--primary-mid); }
+.step { position: relative; display: grid; grid-template-columns: 44px minmax(0,1fr); gap: var(--s-4); scroll-margin-top: 24px; }
+.step-node {
+  position: relative; z-index: 1;
+  display: grid; place-items: center; width: 44px; height: 44px; margin-top: 12px; border-radius: 50%;
+  background: #fff; border: 2.5px solid var(--primary);
+  font-size: 16px; font-weight: 800; color: var(--primary-deep);
+}
+.step.any .step-node { border-style: dashed; }
+.step-body { padding: var(--s-4) var(--s-5) var(--s-2); border: 1px solid var(--border); border-radius: var(--radius-inner); background: #fff; }
+.step-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.step-title { margin-top: 8px; font-size: 17px; font-weight: 700; color: var(--foreground); letter-spacing: -0.01em; line-height: 1.35; }
+.step-why { margin-top: 6px; font-size: 15px; color: var(--text); max-width: 44em; }
+.step-why b { color: var(--foreground); }
+.step-foot { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
+
+/* details "How is this calculated": kept only where there's arithmetic (CS-03) */
+details.explain summary {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; list-style: none;
+  font-size: 14px; font-weight: 700; color: var(--primary);
+}
+details.explain summary::-webkit-details-marker { display: none; }
+details.explain summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+details.explain[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+details.explain p { font-size: 14px; color: var(--text); max-width: 60em; padding-bottom: 4px; }
+
+/* ---------- 3. Snapshot + wins ---------- */
+/* PL-04/PL-06: compact 4-across tiles on fixed rows (subgrid), so name,
+   band, value, sub-line and scale sit on shared lines across the row.
+   2×2 when the card is narrow (container query). */
+.snap { container-type: inline-size; }
+.inds { list-style: none; margin: var(--s-5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-3); }
+@container (max-width: 700px) { .inds { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.ind {
+  display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0;
+  padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--radius-inner); background: #fff; min-width: 0;
+}
+.ind-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 2px; }
+.ind-name { font-size: 15px; font-weight: 700; color: var(--foreground); letter-spacing: -0.005em; line-height: 1.3; padding-top: 2px; }
+.ind-top .info-btn { margin: -10px -10px -10px -6px; }
+.ind-band { justify-self: start; align-self: start; margin-top: 8px; }
+.ind-val { margin-top: var(--s-3); line-height: 1.15; }
+.ind-val b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); }
+.ind-val span { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+.ind-subs { margin-top: var(--s-2); display: grid; gap: 4px; align-content: start; }
+.ind-subs p { font-size: 13px; font-weight: 500; color: var(--muted-foreground); line-height: 1.4; }
+.ind-subs p.base { color: var(--text); }
+/* NOA ROUND 2026-11-22 · A15: reassurance under the "Stretched" band (indicator 2 only) */
+.ind-subs p.band-note { color: var(--text); font-weight: 600; }
+.ind-scale { align-self: end; margin-top: var(--s-4); }
+
+/* PL-05 · amber diet: inactive segments neutral grey, only the active band is tinted */
+.scale { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.scale i { height: 8px; border-radius: 99px; background: var(--border); }
+.scale i.on { background: var(--attention-soft); }
+.bubble-mk {
+  position: absolute; top: 50%; left: var(--at, 50%);
+  width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 30%, #EAF2FE 60%, #C9DCF8 100%);
+  border: 2.5px solid var(--primary);
+  box-shadow: 0 4px 10px -4px rgba(0,60,160,.5);
+}
+.bubble-mk::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; border-top: 2.5px solid #fff; transform: rotate(-45deg); }
+/* band words only (no ranges): the ends of the scale; the active band is the chip above */
+.scale-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+
+.wins { margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--border); }
+.wins h3 { font-size: 17px; font-weight: 700; color: var(--foreground); letter-spacing: -0.01em; }
+.wins ul { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s-4); }
+.win { display: flex; gap: 12px; align-items: flex-start; padding: var(--s-4); border-radius: var(--radius-inner); background: linear-gradient(160deg, var(--primary-tint), #F8FBFF 70%); font-size: 15px; font-weight: 500; color: var(--foreground); }
+.win-ico { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 10px; background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(11,18,48,.06); }
+
+/* ---------- 4. Payoff methods ---------- */
+.assume { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: var(--s-6); margin-top: var(--s-5); padding: var(--s-5); border-radius: var(--radius-inner); background: var(--muted); }
+.assume-text p { font-size: 15px; color: var(--text); }
+.assume-text b { color: var(--foreground); }
+.whatif { display: grid; align-content: start; gap: 6px; padding-left: var(--s-6); border-left: 1px solid var(--border-strong); }
+.wi-label { font-size: 14px; font-weight: 700; color: var(--foreground); }
+.wi-help { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.wi-row { display: grid; grid-template-columns: minmax(0,1fr) 108px; align-items: center; gap: var(--s-3); }
+.wi-field { display: flex; align-items: center; height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: #fff; font-weight: 700; color: var(--foreground); }
+.wi-field:focus-within { outline: 3px solid var(--ring); outline-offset: 2px; }
+.wi-field input { width: 100%; border: 0; outline: 0; background: transparent; font-weight: 700; font-size: 16px; color: var(--foreground); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.wi-field input::-webkit-outer-spin-button, .wi-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.wi-zero { font-size: 13px; font-weight: 700; color: var(--primary-deep); }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; margin: 0; }
+input[type="range"]:focus { outline: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--primary) 0 var(--fill, 25%), var(--primary-tint-2) var(--fill, 25%)); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--primary) 0 var(--fill, 25%), var(--primary-tint-2) var(--fill, 25%)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; border: 2.5px solid var(--primary); background: radial-gradient(circle at 35% 30%, #fff 0 35%, #EAF2FE 65%, #C9DCF8 100%); box-shadow: 0 3px 8px -3px rgba(0,60,160,.55); }
+input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--primary); background: #fff; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ring); }
+input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ring); }
+.wi-warn { padding: 10px 12px; border-radius: 10px; background: #fff; font-size: 13px; font-weight: 600; color: var(--foreground); }
+
+/* Method comparison: two equal columns, no winner */
+.methods { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-top: var(--s-5); }
+.method { display: flex; flex-direction: column; padding: var(--s-5); border: 1px solid var(--border); border-radius: var(--radius-inner); background: #fff; min-width: 0; }
+.m-head { display: flex; gap: 12px; align-items: center; }
+.m-ico { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 13px; background: var(--muted); color: var(--chart-out); }
+.m-head h3 { font-size: 18px; font-weight: 700; color: var(--foreground); letter-spacing: -0.01em; }
+.m-what { font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+.m-suits { margin-top: var(--s-4); font-size: 15px; color: var(--text); }
+.m-oh { margin-top: var(--s-5); font-size: 13px; font-weight: 700; color: var(--muted-foreground); letter-spacing: .01em; }
+/* PL-08: one heading on both lists ("Order debts finish"); balance or rate inline */
+.order { position: relative; list-style: none; margin: 8px 0 0; padding: 0; }
+.order::before { content: ""; position: absolute; left: 11px; top: 18px; bottom: 18px; border-left: 2px dotted var(--primary-mid); }
+.order li { position: relative; display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 2px 12px; align-items: center; min-height: 40px; padding: 4px 0; }
+/* NOA ROUND 2026-11-22 · B20: figures live in .o-figs. Desktop: balance/rate inline
+   after the name (.o-meta-d), date in the right column. Mobile: line 1 = number +
+   name, line 2 = "balance or rate · around date" (.o-meta-m). No fixed right column. */
+.o-figs { display: flex; align-items: baseline; gap: 0; justify-self: end; white-space: nowrap; }
+.o-meta-m { display: none; }
+.order li + li { border-top: 1px solid var(--muted); }
+.o-n { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; font-size: 12px; font-weight: 800; color: var(--primary-deep); }
+.o-name { font-size: 15px; font-weight: 600; color: var(--foreground); line-height: 1.3; }
+.o-meta { font-size: 13px; font-weight: 600; color: var(--muted-foreground); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.o-own { display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+.o-own .info-btn { width: 40px; height: 40px; margin: -10px -8px -10px -4px; }
+.o-date { font-size: 14px; font-weight: 700; color: var(--foreground); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.o-date small { font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+/* the self-finishing debt: a muted row outside the numbered order */
+.o-own-row { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 0 12px; align-items: center; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border-strong); }
+.o-own-row .o-own { grid-column: 2 / -1; }
+.o-own-row .o-name { color: var(--text); font-weight: 500; }
+.o-own-row .o-date { color: var(--text); font-weight: 600; }
+.o-dash { justify-self: center; width: 10px; height: 2px; border-radius: 2px; background: var(--muted-foreground); }
+.m-nums { margin: var(--s-5) 0 0; padding-top: var(--s-4); border-top: 1px solid var(--border); display: grid; gap: var(--s-4); }
+.m-nums dt { font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.m-nums dd { margin: 2px 0 0; font-size: 15px; color: var(--text); }
+.m-nums dd.big { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1.15; }
+.m-nums dd b { color: var(--foreground); }
+.m-date { margin-top: var(--s-4); font-size: 15px; color: var(--text); }
+.m-date b { color: var(--foreground); }
+.cleared { display: flex; align-items: center; gap: 10px; }
+.cleared .dots { display: flex; gap: 5px; }
+.cleared .dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary-mid); background: #fff; }
+.cleared .dots i.on { border-color: var(--primary); background: radial-gradient(circle at 35% 30%, #fff 0 22%, var(--primary) 26%); }
+.cleared b { font-size: 16px; }
+/* PL-07: one shared date row under both columns while the dates are the same */
+.both { display: flex; gap: 12px; align-items: flex-start; margin-top: var(--s-4); padding: var(--s-4) var(--s-5); border: 1px solid var(--border); border-radius: var(--radius-inner); font-size: 15px; color: var(--text); }
+.both[hidden] { display: none; }
+.both svg { flex: 0 0 auto; margin-top: 2px; color: var(--primary); }
+.both b { color: var(--foreground); }
+
+.compare { display: flex; gap: 12px; align-items: flex-start; margin-top: var(--s-3); padding: var(--s-4) var(--s-5); border-radius: var(--radius-inner); background: var(--primary-tint); font-size: 15px; font-weight: 600; color: var(--foreground); }
+.compare svg { flex: 0 0 auto; margin-top: 1px; color: var(--primary); }
+.mort { display: flex; align-items: center; gap: 10px; margin-top: var(--s-3); font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.mort svg { flex: 0 0 auto; }
+
+/* Compact comparison table (mobile summary, D5) */
+.mtable { width: 100%; margin-top: var(--s-4); border-collapse: collapse; font-size: 14px; }
+.mtable th, .mtable td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: top; }
+.mtable thead th { font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.mtable tbody th { text-align: left; font-weight: 600; color: var(--text); padding-left: 0; }
+.mtable td { font-weight: 700; color: var(--foreground); font-variant-numeric: tabular-nums; }
+
+/* ---------- 5. Consolidation summary ---------- */
+.ba-scope { margin-top: var(--s-4); font-size: 14px; font-weight: 600; color: var(--text); }
+.ba { margin-top: var(--s-3); display: grid; gap: var(--s-3); }
+.ba-row { display: grid; grid-template-columns: 150px minmax(0,1fr) 24px minmax(0,1fr) 170px; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-5); border: 1px solid var(--border); border-radius: var(--radius-inner); }
+.ba-label { font-size: 15px; font-weight: 700; color: var(--foreground); line-height: 1.35; }
+.ba-val { display: grid; gap: 8px; }
+.ba-val span { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.ba-val.before span { color: var(--muted-foreground); font-weight: 600; }
+.ba-val.after span { color: var(--foreground); }
+.ba-bar { height: 10px; width: var(--w); border-radius: 99px; transform-origin: left; }
+.before .ba-bar { background: repeating-linear-gradient(135deg, #C9D3E6 0 4px, #BCC7DD 4px 7px); }
+.after .ba-bar { background: var(--primary); }
+.ba-arrow { color: var(--muted-foreground); }
+.ba-diff { justify-self: end; text-align: right; font-size: 14px; font-weight: 700; color: var(--foreground); white-space: nowrap; }
+.verdict { display: flex; align-items: center; gap: 10px; margin-top: var(--s-4); font-size: 16px; font-weight: 700; color: var(--foreground); }
+.verdict svg { flex: 0 0 auto; color: var(--primary); }
+.fine { margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.consol-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-top: var(--s-2); }
+
+/* ---------- 6. Free help (PL-19: smaller art, no nested card) ---------- */
+.help { display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--s-6); align-items: center; background: linear-gradient(90deg, var(--primary-tint) 0%, #F7FAFF 40%, #fff 100%); }
+.help-art { width: 96px; height: 82px; }
+.org { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-6); margin-top: var(--s-3); }
+.org h3 { font-size: 17px; font-weight: 700; color: var(--foreground); }
+.org p { margin-top: 2px; font-size: 15px; color: var(--text); }
+/* NOA ROUND 2026-11-22 · B12: what contacting Paamonim involves (NF-6: verify before publishing) */
+.org p.org-how { margin-top: 6px; font-size: 14px; color: var(--muted-foreground); max-width: 40em; }
+.org > div { flex: 1 1 280px; min-width: 0; }
+
+/* ---------- 7. How this plan works ---------- */
+.how { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s-8); background: #FBFCFE; }
+.how-body p { margin-top: var(--s-3); font-size: 15px; color: var(--text); max-width: 40em; }
+.how-body a { font-weight: 700; color: var(--primary); text-underline-offset: 3px; }
+.how h3 { font-size: 16px; font-weight: 700; color: var(--foreground); }
+.how .dots-list { margin-top: var(--s-3); }
+.how .dots-list li { font-size: 14px; color: var(--text); }
+
+/* ---------- Footer: data line + Case study, no disclaimer (CS-06/PL-12) ---------- */
+.foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px;
+  margin-top: var(--s-10); padding-top: var(--s-5); border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--muted-foreground);
+}
+.foot-link { font-size: 14px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 var(--s-6); }
+
+/* =====================================================================
+   STATES – design reference (PL-03), behind the "Show other states" toggle
+   ===================================================================== */
+.ref { margin-top: var(--s-12); padding: var(--s-7); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); }
+.ref[hidden] { display: none; }
+.ref:focus { outline: none; }
+.ref-eb { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
+.ref > h2 { margin-top: 4px; }
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s-6); margin-top: var(--s-5); }
+.ref-item.wide { grid-column: 1 / -1; }
+.ref-item > h3 { margin-bottom: var(--s-3); font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.ref-item .card { padding: var(--s-5); }
+.ref-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 35;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-pill);
+  background: rgba(255,255,255,.95); color: var(--muted-foreground); box-shadow: var(--shadow-pop);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.ref-toggle:hover { color: var(--foreground); border-color: var(--muted-foreground); }
+.ref-toggle[hidden] { display: none; } /* NOA ROUND 2026-11-22 · B06 */
+.ref-toggle[aria-expanded="true"] { background: var(--foreground); border: 1px solid var(--foreground); color: #fff; }
+.sk { display: block; border-radius: 10px; background: linear-gradient(90deg, #EEF2F8 0%, #F6F8FC 50%, #EEF2F8 100%); background-size: 200% 100%; }
+.motion .sk { animation: sh 1.4s linear infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+.sk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.sk-card { display: grid; gap: 10px; align-content: start; padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--radius-inner); background: #fff; }
+.errblock { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 16px 18px; border-radius: var(--radius-inner); background: var(--muted); }
+.errblock p { font-size: 15px; font-weight: 600; color: var(--foreground); flex: 1 1 200px; }
+.calm-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 8px 8px 18px; border-radius: var(--radius-inner); background: var(--muted); font-size: 15px; font-weight: 600; color: var(--foreground); }
+.ref-note { font-size: 14px; color: var(--text); }
+.sev h3 { margin-top: var(--s-5); font-size: 16px; font-weight: 700; color: var(--foreground); }
+.sev .dots-list { margin-top: 8px; }
+.sev .dots-list li { font-size: 15px; color: var(--text); }
+.sev .fixline { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 8px; font-size: 14px; color: var(--text); }
+.org-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.org-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-6); padding: 10px 0; border-top: 1px solid var(--border); }
+.org-list li > div { flex: 1 1 260px; }
+.org-list h4 { margin: 0; font-size: 16px; font-weight: 700; color: var(--foreground); }
+.org-list p { font-size: 14px; color: var(--text); }
+.ex { font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+
+/* =====================================================================
+   Mobile menu sheet (X-02) – shared with every app-shell screen
+   ===================================================================== */
+.msheet-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(11,18,48,.42); }
+.msheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-height: 85vh; overflow: auto;
+  padding: 8px var(--s-4) calc(var(--s-5) + env(safe-area-inset-bottom));
+  background: #fff; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: 0 -8px 40px -8px rgba(11,18,48,.35);
+}
+.msheet[hidden], .msheet-scrim[hidden] { display: none; }
+.msheet-grab { width: 40px; height: 4px; margin: 4px auto 6px; border-radius: 99px; background: var(--border-strong); }
+.msheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.msheet-head h2 { font-size: 17px; }
+.msheet .signed { padding: 0 var(--s-2); margin: 2px 0 8px; }
+.msheet ul { list-style: none; margin: 0; padding: 0; }
+.msheet li { border-top: 1px solid var(--border); }
+.msheet li a { display: flex; align-items: center; min-height: 52px; padding: 0 var(--s-2); border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--foreground); text-decoration: none; }
+.msheet li a:hover { background: var(--muted); }
+/* SCORECARD ROUND 2026-12-01 · One shell (D22): free help first with its chat icon, chevrons, name last as a non-link row */
+.msheet ul { margin-top: var(--s-3); border-bottom: 1px solid var(--border); }
+.msheet li a { justify-content: space-between; gap: 12px; }
+.msheet li a .hi { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.msheet li a .hi svg { flex: 0 0 auto; color: var(--primary); }
+.msheet li a > svg { flex: 0 0 auto; color: #A9B3C8; }
+.msheet li.msheet-signed .signed { min-height: 52px; margin: 0; font-size: 15px; }
+.motion .msheet:not([hidden]) { animation: sheet-up .25s var(--ease); }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: .6; } }
+
+/* =====================================================================
+   MOTION – opt-in (.motion), failsafe (.settled at 3.2s), reduced motion off
+   ===================================================================== */
+.motion .rise { opacity: 0; transform: translateY(10px); animation: rise .5s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.motion .a-path { clip-path: inset(0 100% 0 0); animation: reveal 1.6s var(--ease) .5s forwards; }
+.motion .a-node { opacity: 0; transform: translateY(12px); animation: surface .7s var(--ease) forwards; animation-delay: calc(.6s + var(--n, 0) * 260ms); }
+.motion .a-ripple { opacity: 0; transform: scale(.4); animation: ripple .9s var(--ease) 1.7s forwards; }
+.motion .bubble-mk { opacity: 0; transform: translateY(8px); animation: bob 1s var(--ease) .9s forwards; }
+.motion .ba-bar { transform: scaleX(0); animation: grow .9s var(--ease) .5s forwards; }
+.motion .bub-float, .motion .a-sat { animation: floaty 6s ease-in-out infinite alternate; }
+.motion .bub-float.b2, .motion .a-sat.b2 { animation-duration: 7.5s; animation-delay: -3s; }
+.settled .rise, .settled .a-path, .settled .a-node, .settled .a-ripple, .settled .bubble-mk, .settled .ba-bar {
+  animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important;
+}
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes reveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes surface { 70% { opacity: 1; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@keyframes ripple { to { opacity: 1; transform: none; } }
+@keyframes bob { 60% { opacity: 1; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@keyframes grow { to { transform: scaleX(1); } }
+@keyframes floaty { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (min-width: 861px) {
+  /* indicator explainers open below the ⓘ (they're long), arrow flipped */
+  .ind .tt { top: calc(100% + 10px); bottom: auto; width: 320px; }
+  .ind .tt::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--foreground); }
+}
+@media (max-width: 1240px) {
+  :root { --sidebar-w: 220px; --toc-w: 200px; }
+  main { padding: var(--s-6) var(--s-6) var(--s-12); }
+  .assume { grid-template-columns: 1fr; }
+  .whatif { padding-left: 0; border-left: 0; padding-top: var(--s-4); border-top: 1px solid var(--border-strong); max-width: 420px; }
+  .ba-row { grid-template-columns: 130px minmax(0,1fr) 24px minmax(0,1fr); }
+  .ba-diff { grid-column: 2 / -1; justify-self: start; text-align: left; }
+}
+@media (max-width: 1180px) {
+  .plan { grid-template-columns: minmax(0, 1fr); }
+  .toc { display: none; }
+  .wins ul { grid-template-columns: 1fr; }
+  .ref-grid { grid-template-columns: 1fr; }
+  .jump {
+    display: flex; align-items: center; gap: 8px; overflow-x: auto;
+    margin: calc(var(--s-6) * -1 + var(--s-3)) 0 var(--s-5); padding: 2px 2px 4px;
+    scrollbar-width: none;
+  }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump-lbl { flex: 0 0 auto; margin-right: 2px; font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+  .jump a {
+    flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: #fff;
+    font-size: 14px; font-weight: 700; color: var(--primary-deep); text-decoration: none;
+  }
+  .jump a:hover { background: var(--primary-tint); }
+  /* NOA ROUND 2026-11-22 · B12: "Free help" is pinned to the row's right edge, so it
+     is always visible even when the other chips scroll sideways (375px). The soft
+     page-coloured halo masks chips scrolling underneath it. */
+  .jump a.jump-help {
+    position: sticky; right: 0; z-index: 1;
+    background: var(--primary-tint); border-color: var(--primary-mid);
+    box-shadow: -18px 0 12px -2px var(--background);
+  }
+  .jump a.jump-help:hover { background: var(--primary-tint-2); }
+}
+
+@media (max-width: 860px) {
+  html { scroll-padding-top: 76px; }
+  .card, .step, .issue { scroll-margin-top: 76px; }
+  .shell { display: block; }
+  .sidebar { display: none; }
+  body { padding-bottom: 76px; }
+  .desk-only { display: none !important; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 60px; padding: 0 var(--s-4);
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .topbar .logo { padding: 0; font-size: 16px; }
+  .topbar .right { display: flex; align-items: center; gap: 4px; }
+  .topbar .btn { padding: 0 14px; font-size: 13px; }
+
+  .tabbar {
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    height: 68px; padding-bottom: env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--border);
+  }
+  .tabbar a {
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    font-size: 12px; font-weight: 700; color: var(--muted-foreground); text-decoration: none;
+  }
+  .tabbar a[aria-current="page"] { color: var(--primary-deep); }
+  .tabbar a[aria-current="page"] svg { color: var(--primary); }
+  .tabbar .pillbg { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 99px; }
+  .tabbar a[aria-current="page"] .pillbg { background: var(--primary-tint); }
+
+  main { padding: var(--s-4) var(--s-4) var(--s-8); }
+  /* PL-15: compressed header, so the main issue and step 1 start above the fold */
+  .page-head { margin-bottom: var(--s-4); }
+  .eyebrow { font-size: 13px; }
+  h1 { font-size: 24px; }
+  .basis { margin-top: 4px; font-size: 13px; gap: 2px 8px; }
+  .disc { font-size: 13px; margin-top: 0; }
+  .jump { margin: calc(var(--s-4) * -1 + var(--s-2)) calc(var(--s-4) * -1) var(--s-3); padding: 2px var(--s-4) 4px; }
+  .jump a.jump-help { right: var(--s-4); }
+  .plan-main { gap: var(--s-4); }
+  .card { padding: var(--s-5); border-radius: 18px; }
+
+  .issue { grid-template-columns: 1fr; gap: var(--s-3); }
+  .statement { margin-top: var(--s-2); font-size: 19px; }
+  .support { font-size: 14px; margin-top: var(--s-2); }
+  .reassure-wrap { margin-top: var(--s-3); }
+  .reassure { padding-top: var(--s-3); font-size: 15px; }
+  /* NOA ROUND 2026-11-22 · B05: smaller art, the longer action title starts below it
+     and gets the full card width (fewer lines than wrapping beside the art) */
+  .bridge-art { width: 76px; top: 0; right: -4px; }
+  .first-eb { padding-right: 72px; font-size: 13px; }
+  .bridge h2 { font-size: 19px; }
+  .first-title { margin-top: 30px; font-size: 19px; }
+  .first-why, .first-body { font-size: 14px; }
+  .first-gap { margin-bottom: var(--s-4); }
+  .bridge .btn { align-self: stretch; }
+
+  /* PL-13: four equal horizon columns (3 under the path + Any time) */
+  .ascent, .a-side { height: 96px; }
+  .ascent-row, .ascent-lbl { gap: 6px; }
+  .a-node { width: 26px; height: 26px; margin: -13px 0 0 -13px; font-size: 12px; }
+  .a-talk { width: 38px; height: 34px; }
+  .ascent-lbl span { font-size: 12px; }
+  .steps::before { left: 17px; }
+  .step { grid-template-columns: 36px minmax(0,1fr); gap: var(--s-3); }
+  .step-node { width: 36px; height: 36px; font-size: 14px; margin-top: 14px; }
+  .step-body { padding: var(--s-4) var(--s-4) var(--s-1); }
+  .step-why { font-size: 14px; }
+
+  /* Snapshot: 2×2 tiles (name, band, value; sub-lines go to the ⓘ sheet,
+     except the ratio's base line, which must stay with 37.8%) */
+  .inds { gap: var(--s-2); }
+  .ind { padding: var(--s-3) var(--s-3) var(--s-4); }
+  .ind-name { font-size: 14px; }
+  .ind-band { font-size: 12px; padding: 3px 9px; }
+  .ind-val b { font-size: 22px; }
+  .ind-val span { font-size: 12px; }
+  .ind-subs p { display: none; }
+  .ind-subs p.base, .ind-subs p.band-note { display: block; font-size: 13px; } /* SCORECARD ROUND 2026-12-01 · A32: sentences ≥13px */
+  .scale-ends { display: none; }
+
+  /* toggletip becomes a bottom sheet */
+  .tt-wrap:hover .tt, .tt-wrap:focus-within .tt { opacity: 0; visibility: hidden; }
+  .tt, .tt.open {
+    position: fixed; left: 12px; right: 12px; bottom: 80px; top: auto; z-index: 40;
+    width: auto; max-height: 60vh; overflow: auto; transform: none;
+    padding: var(--s-5); border-radius: 18px;
+    background: #fff; color: var(--text); border: 1px solid var(--border);
+    font-size: 15px; box-shadow: 0 -4px 30px -6px rgba(11,18,48,.28);
+  }
+  .tt.open { opacity: 1; visibility: visible; }
+  .tt::after { display: none; }
+  .tt b { color: var(--foreground); }
+  .tt-close { display: grid; position: absolute; top: 6px; right: 6px; }
+  .tt .tt-title { display: block; padding-right: 40px; margin-bottom: 6px; font-size: 16px; font-weight: 700; color: var(--foreground); }
+  .tt .sheet-ranges { gap: 4px; margin-top: 12px; font-size: 14px; }
+  .tt .sheet-calc { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; }
+
+  .wins ul { gap: var(--s-2); }
+  .win { padding: var(--s-3) var(--s-4); font-size: 14px; }
+
+  .assume { padding: var(--s-4); }
+  .assume-text p { font-size: 14px; }
+  .whatif { max-width: none; }
+  .methods { grid-template-columns: 1fr; gap: var(--s-3); }
+  .method { padding: var(--s-4); }
+  .both { padding: var(--s-3) var(--s-4); font-size: 14px; }
+  /* NOA ROUND 2026-11-22 · B20: payoff-order items stack on two lines */
+  .order li { grid-template-columns: 24px minmax(0,1fr); align-items: start; padding: 8px 0; }
+  .order li .o-n { margin-top: 0; }
+  .order li .o-figs, .o-own-row .o-figs { grid-column: 2; justify-self: start; flex-wrap: wrap; white-space: normal; }
+  .o-own-row { grid-template-columns: 24px minmax(0,1fr); align-items: start; }
+  .o-own-row .o-dash { margin-top: 10px; }
+  .o-own-row .o-own { grid-column: 2; }
+  .o-meta-d { display: none; }
+  .o-meta-m { display: inline; margin-right: 6px; }
+  .o-figs .o-date { font-size: 13px; font-weight: 700; }
+  .m-head h3 { font-size: 17px; }
+  .mtable thead th span { display: block; font-weight: 600; }
+  .compare { padding: var(--s-3) var(--s-4); font-size: 14px; }
+
+  .ba-row { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr); gap: 8px 12px; padding: var(--s-4); }
+  .ba-label { grid-column: 1 / -1; }
+  .ba-diff { grid-column: 1 / -1; }
+  .ba-val span { font-size: 17px; }
+  .consol-foot .btn { width: 100%; }
+
+  .help { grid-template-columns: 1fr; gap: var(--s-2); }
+  .help-art { width: 72px; height: 62px; }
+  .org .link { width: 100%; }
+
+  .how { grid-template-columns: 1fr; gap: var(--s-5); }
+
+  .ref { padding: var(--s-4); margin-top: var(--s-10); }
+  .ref-toggle { right: 12px; bottom: 80px; }
+  .sk-grid { grid-template-columns: 1fr; }
+  .foot { display: block; }
+  .foot > * + * { margin-top: 6px; }
+}
+@media (max-width: 400px) {
+  .topbar .btn svg { display: none; }
+  .topbar .btn { padding: 0 12px; }
+}
+/* PO REVIEW 2026-12-17 · S2 Demo note bar – identical on every in-product screen.
+   First child of the main column (.page), above the page header. Not sticky, not dismissible. */
+.demo-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 var(--s-6); padding: 8px 14px; border-radius: var(--radius-control, 12px); background: var(--primary-tint); color: var(--text); font-size: 13px; line-height: 1.45; }
+.demo-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; color: var(--primary); }
+.demo-note span { min-width: 0; overflow-wrap: anywhere; }
+.demo-note b { font-weight: 600; color: inherit; }
+
+/* PO REVIEW 2026-12-17 · round 2 ("crazy busy": cut repeats and overdone bits). Page-scoped. */
+/* Step 1 card: one short why-line, then the button (spacing that the removed gap line used to give) */
+.bridge .first-why { margin-bottom: var(--s-6); }
+/* Your steps: no ascent strip or "Then" label – the list sits under the intro */
+.steps { margin-top: var(--s-5); }
+/* What's going well: at most 2 wins, so 2 columns */
+.wins ul { grid-template-columns: repeat(2, minmax(0,1fr)); }
+/* Consolidation summary: intro + rows + one button, nothing else */
+.consol-foot { justify-content: flex-start; margin-top: var(--s-5); }
+/* How this plan works: one column (paragraph, then the closed assumptions accordion) */
+.how { display: block; }
+.how-body p { max-width: 46em; }
+.how-assume { margin-top: var(--s-2); }
+.how-assume .dots-list { margin: var(--s-1) 0 var(--s-1); max-width: 60em; }
+.how-assume .dots-list li { font-size: 14px; color: var(--text); }
+@media (max-width: 1180px) { .wins ul { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .bridge .first-why { margin-bottom: var(--s-4); }
+  .steps { margin-top: var(--s-4); }
+  .consol-foot { margin-top: var(--s-4); }
+}
+
+/* =====================================================================
+   PO REVIEW 2026-12-17 · mobile/states QA pass (page-scoped). Desktop
+   layout unchanged except the "Show other states" pill position (#5).
+   ===================================================================== */
+@media (max-width: 860px) {
+  /* Closed toggletips take no space at all (they are bottom sheets here). With
+     visibility:hidden alone, any context that drops position:fixed puts the whole
+     sheet text back in the flow: the tall empty tiles / cards in QA #1, #2. */
+  .tt:not(.open) { display: none; }
+
+  /* #1 Snapshot tiles: value phrase is a sentence → 13px; the scale keeps its
+     thumb inside the bar (half a thumb of inset at each end) */
+  .ind-val span { font-size: 13px; }
+  .ind-scale { width: 100%; padding: 0 11px; }
+
+  /* #2 Avalanche "ends on its own schedule": one line, icon right beside it */
+  .o-own-row { row-gap: 2px; }
+  .o-own-row .o-own { grid-column: 2; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; white-space: nowrap; min-width: 0; }
+  .o-own-row .o-own .tt-wrap { flex: 0 0 auto; }
+
+  /* #3 Meta row: no "·" separators on mobile (they orphan when the row wraps);
+     each item already starts with its own icon, so the gap is the separator */
+  .basis { gap: 4px 14px; }
+  .basis .b-sep { display: none; }
+
+  /* #4 Snowball / Avalanche: no nested box on mobile, so their content lines up
+     with every other card's content (card padding only); a hairline splits them */
+  .methods { gap: var(--s-5); }
+  .method { padding: var(--s-5) 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; }
+  .method:first-child { padding-top: 0; border-top: 0; }
+}
+/* #1 One tile per row below ~600px: plain stacked tiles, height = content */
+@media (max-width: 600px) {
+  .inds { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .ind { display: flex; flex-direction: column; grid-row: auto; }
+  .ind-top { justify-content: flex-start; }
+  .ind-scale { align-self: stretch; }
+}
+
+/* #5 "Show other states" pill (?states only). Desktop: bottom-right 24px.
+   Mobile: 12px above the bottom tabs (68px). The page gets bottom room so the
+   pill never covers the last content. */
+.ref-toggle { right: 24px; bottom: 24px; }
+@media (min-width: 861px) {
+  html.states-on main { padding-bottom: calc(var(--s-12) + 24px + 44px); }
+}
+@media (max-width: 860px) {
+  .ref-toggle { right: 16px; bottom: calc(68px + 12px + env(safe-area-inset-bottom)); }
+  html.states-on body { padding-bottom: calc(68px + 12px + 44px + 16px + env(safe-area-inset-bottom)); }
+}
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- ===== Mobile top bar. X-03: soft "Add a statement" ===== -->
+<header class="topbar">
+  <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+  <div class="right">
+    <a class="btn btn-soft" href="statement-upload.html?from=plan">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add a statement</a>
+    <button class="icon-btn" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="app-menu" data-menu-open>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ===== Desktop left rail ("Your plan" current). The only desktop place for Add a statement. ===== -->
+  <aside class="sidebar" aria-label="Main">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav">
+        <li><a href="overview.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>
+          Overview</a></li>
+        <li><a href="plan.html" aria-current="page">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg>
+          Your plan</a></li>
+        <li><a href="household.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+          Household details</a></li>
+      </ul>
+    </nav>
+    <div class="rail-action">
+      <a class="btn btn-primary" href="statement-upload.html?from=plan">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add a statement</a>
+    </div>
+    <!-- SCORECARD ROUND 2026-12-01 · One shell (D22): free help first (chat icon), name last – same as overview.html -->
+    <div class="side-foot">
+      <a class="help-item" href="plan.html#free-help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>
+        Talk to a person (free)</a>
+      <a href="landing-v2.html#about-demo">About this demo</a>
+      <a href="landing-v2.html#case-study">Case study</a>
+      <a href="landing-v2.html">Back to the homepage</a>
+      <p class="signed"><span class="av" aria-hidden="true" data-user-initial>N</span><span>Signed in as <b data-user-name>Noa</b></span></p>
+    </div>
+  </aside>
+
+  <div>
+    <main id="main" tabindex="-1">
+      <div class="page">
+        <!-- PO REVIEW 2026-12-17 · S2 Demo note bar: the one place that says "demo" in the product -->
+        <div class="demo-note" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg>
+          <span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" aria-label="Start over: clear your changes" data-start-over>Start over</a></span>
+        </div>
+
+        <!-- ===== 0. Header (PL-12: "fixed rules" said here and in block 7 only) ===== -->
+        <header class="page-head rise" style="--i:0">
+          <p class="eyebrow">Noa &amp; Daniel's household</p>
+          <h1>Your plan</h1>
+          <p class="basis">
+            <span class="b-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+              <span class="desk-only" data-v="basis-d">Based on April–September 2026</span><span class="mob-only" data-v="basis-m">Apr–Sep 2026</span></span>
+            <!-- SCORECARD ROUND 2026-12-01 · A29: one marker on the basis line in the ?added=oct state -->
+            <span class="updated" data-oct-only hidden>Updated with October</span>
+            <!-- FIX ROUND 1 · NOA-08: the plan says it changed -->
+            <span class="updated" data-upd-you data-s4 hidden>Updated with your changes</span>
+            <span class="b-sep" aria-hidden="true">·</span>
+            <span class="b-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg>
+              <span class="desk-only">Calculated from your numbers using fixed rules</span><span class="mob-only">Fixed rules</span></span>
+          </p>
+          <p class="moved-line" data-moved data-s4 hidden></p>
+          <p class="disc"><span class="desk-only">For guidance and education, not financial advice.</span><span class="mob-only">Not financial advice.</span> <a href="#how" data-jump>Read more</a></p>
+        </header>
+
+        <!-- ===== "Jump to" chips (PL-16): below 1180px, normal route only, not sticky ===== -->
+        <nav class="jump" aria-label="Jump to">
+          <span class="jump-lbl" aria-hidden="true">Jump to</span>
+          <a href="#steps" data-jump>Steps</a>
+          <a href="#snapshot" data-jump>Snapshot</a>
+          <a href="#payoff" data-jump>Pay off</a>
+          <a href="#consolidation" data-jump>Consolidation</a>
+          <!-- NOA ROUND 2026-11-22 · B12: anchor renamed to #free-help; chip pinned so it never sits off-screen -->
+          <a class="jump-help" href="#free-help" data-jump>Free help</a>
+        </nav>
+
+        <div class="plan">
+
+          <!-- "On this page" sits first in the DOM so keyboard users can jump; visually it's the right column -->
+          <aside class="toc rise" style="--i:1">
+            <nav aria-labelledby="toc-h">
+              <p class="toc-h" id="toc-h">On this page</p>
+              <ol>
+                <li><a href="#issue" data-jump>Main issue</a></li>
+                <li><a href="#steps" data-jump>Your steps</a></li>
+                <li><a href="#snapshot" data-jump>Snapshot</a></li>
+                <li><a href="#payoff" data-jump>Paying off debt</a></li>
+                <li><a href="#consolidation" data-jump>Consolidation</a></li>
+                <li><a href="#free-help" data-jump>Free help</a></li>
+              </ol>
+            </nav>
+          </aside>
+
+          <div class="plan-main">
+
+            <!-- ===== 1. Main issue + first step ===== -->
+            <div class="issue" id="issue" data-spy="issue">
+              <section class="card issue-card rise" style="--i:1" aria-labelledby="issue-h">
+                <!-- SCORECARD ROUND 2026-12-01 · A29 marker (October state only) · A19 window named in the support line -->
+                <!-- PO REVIEW 2026-12-17 · mobile QA #3: the "Updated with October" pill lives only on the page meta row -->
+                <div class="issue-top"><h2 id="issue-h" tabindex="-1">The main issue</h2></div>
+                <p class="statement" data-v="statement">Short-term, expensive debt is taking <span class="num">₪2,673</span> a month. That's what leaves your months short.</p>
+                <p class="support" data-v="support">Without those payments, an average month (Apr–Sep) would end about <b class="num">₪1,173</b> up instead of <b class="num">₪1,500</b> short.</p>
+                <div class="reassure-wrap">
+                  <p class="reassure" data-v="reassure"><span class="mk" aria-hidden="true"></span>This is common, and it's fixable.</p>
+                </div>
+              </section>
+
+              <!-- The one cobalt card on this screen IS step 1 (PL-01/PL-02) -->
+              <section class="card bridge rise" style="--i:2" aria-labelledby="first-h">
+                <svg class="bridge-art" viewBox="0 0 170 140" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M40 26q9-6 18 0t18 0 18 0 18 0 18 0 18 0" stroke="#BCD6FF" stroke-width="2.5" opacity=".9"/>
+                  <path d="M104 18q10-5 20 0" stroke="#fff" stroke-width="2.2" opacity=".75"/>
+                  <path d="M114 50v-14" stroke="#fff" stroke-width="2.5" stroke-dasharray="0.5 7" opacity=".9"/>
+                  <g class="bub-float">
+                    <circle cx="114" cy="76" r="23" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.5"/>
+                    <path d="M101 69a14 14 0 0 1 8-8" stroke="#fff" stroke-width="2.8"/>
+                    <circle cx="125" cy="87" r="2.6" fill="#D6E6FF"/>
+                  </g>
+                  <g class="bub-float b2">
+                    <circle cx="92" cy="114" r="8" fill="rgba(255,255,255,.12)" stroke="#D6E6FF" stroke-width="2.2"/>
+                    <circle cx="146" cy="118" r="5" fill="rgba(255,255,255,.12)" stroke="#D6E6FF" stroke-width="2.2"/>
+                  </g>
+                </svg>
+                <!-- NOA ROUND 2026-11-22 · B05: title = the action with its number, then the why line;
+                     B16: labelled gap line; B07: CTA opens Fixed expenses in edit mode -->
+                <h2 id="first-h"><span class="first-eb">Your first step</span><span class="first-title">This week: review your <span class="num">₪610</span> a month of phone, internet and subscriptions</span></h2>
+                <!-- PO REVIEW 2026-12-17 · round 2: .first-why + .first-body merged into one short line;
+                     .first-gap removed (repeats Overview and the main issue). The ₪900 of interest-free
+                     installments still lives in step 2's "Where the ₪500 comes from". -->
+                <p class="first-why" data-v="first-why"><b>Why first:</b> debt can't shrink while your months end short, and these bills are quick to change.</p>
+                <a class="btn btn-white" href="household-step.html?mode=edit&amp;from=plan#step-3" data-first-btn>See your fixed costs
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              </section>
+            </div>
+
+            <!-- ===== 2. Roadmap ===== -->
+            <section class="card rise" style="--i:3" id="steps" aria-labelledby="steps-h" data-spy="steps">
+              <h2 id="steps-h" tabindex="-1">Your steps</h2>
+              <p class="intro">After your first step above, in order. Each one makes the next easier.</p>
+
+              <!-- PO REVIEW 2026-12-17 · round 2: ascent graphic and the "Then" label removed –
+                   the numbered list already shows the order, and each step's chip its timing -->
+              <ol class="steps" start="2" role="list">
+                <li class="step" id="step-2" tabindex="-1">
+                  <span class="step-node" aria-hidden="true">2</span>
+                  <div class="step-body">
+                    <div class="step-top"><span class="chip chip-grey">Next 3 months</span></div>
+                    <!-- NOA ROUND 2026-11-22 · B18: plain words in the title · B10: where the ₪500 comes from -->
+                    <h3 class="step-title">Compare two ways to pay off short-term debt: smallest first or highest rate first</h3>
+                    <p class="step-why" data-step2 data-v="step2"><b class="num">₪3,173</b> a month: today's <span class="num">₪2,673</span>, plus <span class="num">₪500</span> extra once step 1 frees it up. Both ways are below.</p>
+                    <!-- Wording basis from finance (noa-round-numbers.md §4); content to confirm the label -->
+                    <details class="explain">
+                      <summary data-v="where-sum">Where the ₪500 comes from</summary>
+                      <!-- SCORECARD ROUND 2026-12-01 · A28 -->
+                      <p data-v="where500">₪900 a month of interest-free installments end by Feb 2027 (the fridge and washer, and the hotel); the rest comes from trimming spending. Dates assume the ₪500 starts now. A later start moves them later.</p>
+                    </details>
+                    <div class="step-foot">
+                      <a class="link" href="#payoff" data-jump>See them side by side
+                        <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+                    </div>
+                  </div>
+                </li>
+                <li class="step" id="step-3" tabindex="-1">
+                  <span class="step-node" aria-hidden="true">3</span>
+                  <div class="step-body">
+                    <div class="step-top"><span class="chip chip-grey">Next 3 months</span></div>
+                    <h3 class="step-title">Ask your bank about the overdraft</h3>
+                    <p class="step-why" data-v="step3">Your <span class="num">₪16,000</span> overdraft costs about <b class="num">₪167</b> a month in interest, and with no fixed repayment it doesn't go down on its own. Ask your bank whether turning part of it into a loan with a fixed end date would cost less. Combining loans is another option to explore, with trade-offs.</p>
+                    <div class="step-foot" data-step3-foot>
+                      <a class="link" href="#consolidation" data-jump>See consolidation
+                        <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+                    </div>
+                  </div>
+                </li>
+                <li class="step" id="step-4" tabindex="-1">
+                  <span class="step-node" aria-hidden="true">4</span>
+                  <div class="step-body">
+                    <div class="step-top"><span class="chip chip-grey">This year</span></div>
+                    <h3 class="step-title">Build a <span class="num" data-v="buffer">₪6,000</span> buffer for lean months</h3>
+                    <p class="step-why" data-v="buffer-why">Daniel's income dipped to <b class="num">₪6,500</b> in August. A buffer this size covers two months like that. Leave the extra from stronger months in the account: while you're in overdraft, it lowers the overdraft first.</p>
+                    <details class="explain">
+                      <summary>How is this calculated</summary>
+                      <!-- SCORECARD ROUND 2026-12-01 · A19: the average names its window -->
+                      <p data-v="buffer-calc">Twice the gap between Daniel's average for April–September (₪9,500) and his leanest month (₪6,500), rounded up to the nearest ₪500.</p>
+                    </details>
+                  </div>
+                </li>
+                <li class="step any" id="step-5" tabindex="-1">
+                  <span class="step-node" aria-hidden="true">5</span>
+                  <div class="step-body">
+                    <div class="step-top"><span class="chip chip-grey">Any time</span></div>
+                    <h3 class="step-title">Talk it through with a person</h3>
+                    <p class="step-why">Free, and you don't need to have it all figured out first. You can do this alongside any step.</p>
+                    <div class="step-foot">
+                      <a class="link" href="#free-help" data-jump>See free help
+                        <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </section>
+
+            <!-- ===== 3. Snapshot + wins (scope = the header's April–September, so no chip: CS-07) ===== -->
+            <section class="card snap rise" style="--i:4" id="snapshot" aria-labelledby="snap-h" data-spy="snapshot">
+              <h2 id="snap-h" tabindex="-1">Snapshot</h2>
+              <!-- SCORECARD ROUND 2026-12-01 · A19: the intro names the window for all four tiles; A28: "Average monthly gap" -->
+              <p class="intro" data-v="snap-intro">Four numbers from April–September 2026 that explain the main issue. The ranges are rules of thumb, not official standards.</p>
+
+              <ul class="inds" role="list">
+                <!-- 1 -->
+                <li class="ind" data-ind="gap">
+                  <div class="ind-top">
+                    <h3 class="ind-name">Average monthly gap</h3>
+                    <span class="tt-wrap">
+                      <button class="info-btn" type="button" aria-label="What is the average monthly gap?" aria-expanded="false" aria-controls="tt-1" data-tt>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                      </button>
+                      <span class="tt" id="tt-1">
+                        <b class="tt-title">Average monthly gap</b>
+                        Money in minus money out, averaged over the last 6 months. A negative number means months ended short on average, and the overdraft covered it.
+                        <span class="sheet-calc" data-v="tt1-calc">Average of April–September 2026. Money into your bank account, minus everything that left it: bank debits, card charges, cash and overdraft interest. Each payment is counted once.</span>
+                        <span class="sheet-ranges"><span><b>Comfortable:</b> Not short on average</span><span><b>Stretched:</b> Short by up to 10% of your average take-home pay</span><span><b>Heavy:</b> Short by more than 10% of it</span></span>
+                        <button class="icon-btn tt-close" type="button" aria-label="Close" data-tt-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                      </span>
+                    </span>
+                  </div>
+                  <span class="chip chip-amber ind-band" aria-hidden="true"><i class="dia"></i>Stretched</span>
+                  <p class="ind-val num"><b data-v="gap-val">−₪1,500</b><span>a month on average</span></p>
+                  <div class="ind-subs"><p class="num" data-v="gap-sub">That's 6.3% of your average take-home pay · September: −₪2,100</p></div>
+                  <div class="ind-scale" aria-hidden="true">
+                    <div class="scale"><i></i><i class="on"></i><i></i><span class="bubble-mk" style="--at:54%"></span></div>
+                    <div class="scale-ends"><span>Comfortable</span><span>Heavy</span></div>
+                  </div>
+                  <p class="sr-only">Average monthly gap: Stretched, step 2 of 3. Rules of thumb: Comfortable, not short on average. Stretched, short by up to 10% of average take-home pay. Heavy, short by more than 10%.</p>
+                </li>
+                <!-- 2 -->
+                <li class="ind" data-ind="dsr">
+                  <div class="ind-top">
+                    <h3 class="ind-name">Pay going to debt</h3>
+                    <span class="tt-wrap">
+                      <button class="info-btn" type="button" aria-label="What does &quot;Pay going to debt&quot; mean?" aria-expanded="false" aria-controls="tt-2" data-tt>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                      </button>
+                      <span class="tt" id="tt-2">
+                        <b class="tt-title">Pay going to debt</b>
+                        How much of your average take-home pay goes to all debt payments, mortgage included. Israeli lenders measure this against net income; some countries use gross income, which gives lower percentages.
+                        <span class="sheet-calc" data-v="tt2-calc">Monthly mortgage payments (₪6,291) + short-term debt payments (₪2,673), divided by your average take-home pay (₪23,692, Apr–Sep). Income uses the average for variable sources. Interest-free installments aren't debt, so they aren't included. Uses today's overdraft interest, about ₪167 a month (₪145 was charged in September).</span>
+                        <span class="sheet-ranges"><span><b>Comfortable:</b> Under 30%</span><span><b>Stretched:</b> 30% to under 40%</span><span><b>Heavy:</b> 40% or more</span></span>
+                        <button class="icon-btn tt-close" type="button" aria-label="Close" data-tt-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                      </span>
+                    </span>
+                  </div>
+                  <span class="chip chip-amber ind-band" aria-hidden="true"><i class="dia"></i>Stretched</span>
+                  <p class="ind-val num"><b data-v="dsr-val">37.8%</b><span>of average take-home pay</span></p>
+                  <div class="ind-subs">
+                    <!-- NOA ROUND 2026-11-22 · A15 (NF-5 settled wording) -->
+                    <p class="band-note">A range, not a grade. Worth working on.</p>
+                    <p class="num" data-v="dsr-sub">Debt payments, including the mortgage · ₪8,964 a month</p>
+                    <p class="base num" data-v="dsr-base">Based on your average take-home pay of ₪23,692 (Apr–Sep).</p>
+                  </div>
+                  <div class="ind-scale" aria-hidden="true">
+                    <div class="scale"><i></i><i class="on"></i><i></i><span class="bubble-mk" style="--at:59%"></span></div>
+                    <div class="scale-ends"><span>Comfortable</span><span>Heavy</span></div>
+                  </div>
+                  <p class="sr-only">Pay going to debt: Stretched, step 2 of 3. Rules of thumb: Comfortable, under 30%. Stretched, 30% to under 40%. Heavy, 40% or more.</p>
+                </li>
+                <!-- 3 -->
+                <li class="ind" data-ind="st">
+                  <div class="ind-top">
+                    <h3 class="ind-name"><span class="nw">Short-term</span> debt payments</h3>
+                    <span class="tt-wrap">
+                      <button class="info-btn" type="button" aria-label="What are short-term debt payments?" aria-expanded="false" aria-controls="tt-3" data-tt>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                      </button>
+                      <span class="tt" id="tt-3">
+                        <b class="tt-title">Short-term debt payments</b>
+                        The same, without the mortgage: overdraft interest, card credit and loans. A common rule of thumb is 20% at most, 10% for comfort.
+                        <span class="sheet-calc" data-v="tt3-calc">Short-term debt payments (₪2,673: car loan, personal loan, revolving credit, credit installments and the overdraft's monthly interest), divided by your average take-home pay (₪23,692, Apr–Sep). Uses today's overdraft interest, about ₪167 a month (₪145 was charged in September).</span>
+                        <span class="sheet-ranges"><span><b>Comfortable:</b> Under 10%</span><span><b>Stretched:</b> 10% to under 20%</span><span><b>Heavy:</b> 20% or more</span></span>
+                        <button class="icon-btn tt-close" type="button" aria-label="Close" data-tt-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                      </span>
+                    </span>
+                  </div>
+                  <span class="chip chip-amber ind-band" aria-hidden="true"><i class="dia"></i>Stretched</span>
+                  <p class="ind-val num"><b data-v="st-val">11.3%</b><span>of average take-home pay</span></p>
+                  <!-- NOA ROUND 2026-11-22 · B19: short-term explained at first sight (visible on mobile too) -->
+                  <div class="ind-subs"><p class="base">Short-term debt: all debt except the mortgage.</p><p class="num" data-v="st-sub">₪2,673 a month. The part you can change fastest.</p></div>
+                  <div class="ind-scale" aria-hidden="true">
+                    <div class="scale"><i></i><i class="on"></i><i></i><span class="bubble-mk" style="--at:38%"></span></div>
+                    <div class="scale-ends"><span>Comfortable</span><span>Heavy</span></div>
+                  </div>
+                  <p class="sr-only">Short-term debt payments: Stretched, step 2 of 3. Rules of thumb: Comfortable, under 10%. Stretched, 10% to under 20%. Heavy, 20% or more.</p>
+                </li>
+                <!-- 4 -->
+                <li class="ind" data-ind="od">
+                  <div class="ind-top">
+                    <h3 class="ind-name">Overdraft</h3>
+                    <span class="tt-wrap">
+                      <button class="info-btn" type="button" aria-label="What does the overdraft number show?" aria-expanded="false" aria-controls="tt-4" data-tt>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                      </button>
+                      <span class="tt" id="tt-4">
+                        <b class="tt-title">Overdraft</b>
+                        How many of the last 6 months ended in overdraft, and how much of the limit you used on average.
+                        <span class="sheet-calc" data-v="tt4-calc">Months ending in overdraft out of the last 6, and the average month-end overdraft (₪10,783, Apr–Sep) compared with your ₪20,000 limit.</span>
+                        <span class="sheet-ranges"><span><b>Comfortable:</b> In overdraft 1 month or less</span><span><b>Stretched:</b> In overdraft more often, below the limit, under 75% used on average</span><span><b>Heavy:</b> At or over the limit in any month, or 75%+ used on average</span></span>
+                        <button class="icon-btn tt-close" type="button" aria-label="Close" data-tt-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                      </span>
+                    </span>
+                  </div>
+                  <span class="chip chip-amber ind-band" aria-hidden="true"><i class="dia"></i>Stretched</span>
+                  <p class="ind-val num"><b data-v="od-val">6 of 6</b><span>months in overdraft</span></p>
+                  <!-- SCORECARD ROUND 2026-12-01 · A19: base (the limit) + window -->
+                  <div class="ind-subs"><p class="num" data-v="od-sub">53.9% of the limit used on average (Apr–Sep)</p></div>
+                  <div class="ind-scale" aria-hidden="true">
+                    <div class="scale"><i></i><i class="on"></i><i></i><span class="bubble-mk" style="--at:57%"></span></div>
+                    <div class="scale-ends"><span>Comfortable</span><span>Heavy</span></div>
+                  </div>
+                  <p class="sr-only">Overdraft: Stretched, step 2 of 3. Rules of thumb: Comfortable, in overdraft 1 month or less. Stretched, in overdraft more often, below the limit, under 75% used on average. Heavy, at or over the limit in any month, or 75% or more used on average.</p>
+                </li>
+              </ul>
+
+              <div class="wins">
+                <h3>What's going well</h3>
+                <!-- PO REVIEW 2026-12-17 · round 2: at most 2 wins. The laptop line went (its dates are
+                     in both payoff orders below); the two short, plain wins stay. -->
+                <ul role="list" data-v="wins">
+                  <li class="win">
+                    <span class="win-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16" stroke-dasharray="2 3"/><path d="M5 19c3-1 4-8 7-8s4 5 7 4"/></svg></span>
+                    <span>Your overdraft stayed below its limit in all 6 months.</span>
+                  </li>
+                  <li class="win">
+                    <span class="win-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg></span>
+                    <span>No missed payments.</span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- ===== 4. Payoff methods ===== -->
+            <section class="card rise" style="--i:5" id="payoff" aria-labelledby="pay-h" data-spy="payoff">
+              <h2 id="pay-h" tabindex="-1">Two ways to pay off short-term debt</h2>
+              <p class="scope-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                <span data-v="asof">As of the end of September 2026</span></p>
+
+              <div class="assume">
+                <div class="assume-text">
+                  <p data-assume data-v="assume">Both put the same <b class="num">₪3,173</b> a month toward short-term debt: today's <span class="num">₪2,673</span>, plus <span class="num">₪500</span> extra once step 1 frees it up. Each paid-off payment moves to the next debt, with rates held constant and the extra starting now.</p>
+                </div>
+                <div class="whatif">
+                  <label class="wi-label" id="wi-lbl" for="wi-num">Extra toward debt each month</label>
+                  <p class="wi-help" id="wi-help">On top of your minimum payments. Change it to see the dates move.</p>
+                  <div class="wi-row">
+                    <input type="range" id="wi-range" min="0" max="2000" step="100" value="500" aria-labelledby="wi-lbl" aria-describedby="wi-help wi-rng" aria-valuetext="₪500" data-wi-range>
+                    <span class="wi-field"><span aria-hidden="true">₪</span><input id="wi-num" type="number" inputmode="numeric" min="0" max="2000" step="100" value="500" aria-describedby="wi-help wi-rng" data-wi-num></span>
+                  </div>
+                  <p class="sr-only" id="wi-rng">From ₪0 to ₪2,000, in steps of ₪100.</p>
+                  <p class="wi-zero" data-wi-zero hidden>Minimum payments only</p>
+                  <p class="wi-warn" data-wi-warn hidden>At this amount, these debts wouldn't be paid off within 50 years. Try a higher amount, or talk it through with a person (free help below).</p>
+                </div>
+              </div>
+
+              <!-- Mobile: compact summary table first (D5) -->
+              <table class="mtable mob-only">
+                <caption class="sr-only">Snowball and avalanche compared</caption>
+                <!-- NOA ROUND 2026-11-22 · B18: on mobile this table is the first mention, so plain words first -->
+                <thead><tr><td></td><th scope="col">Smallest first <span>(snowball)</span></th><th scope="col">Highest rate first <span>(avalanche)</span></th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Total interest, all short-term debt</th><td data-k="snow-int">₪8,570</td><td data-k="aval-int">₪8,484</td></tr>
+                  <tr><th scope="row">Free of short-term debt (est.)</th>
+                    <td><span data-k="snow-date-s">Around Dec 2028</span><span class="sr-only" data-k="snow-date-sr">, assuming ₪3,173 a month toward debt and rates held constant.</span></td>
+                    <td><span data-k="aval-date-s">Around Dec 2028</span><span class="sr-only" data-k="aval-date-sr">, assuming ₪3,173 a month toward debt and rates held constant.</span></td></tr>
+                </tbody>
+              </table>
+
+              <div class="methods">
+                <!-- Snowball -->
+                <article class="method" aria-labelledby="m-snow">
+                  <div class="m-head">
+                    <span class="m-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17.5" r="2"/><circle cx="10.5" cy="15.5" r="3.5"/><circle cx="17.5" cy="12" r="5"/></svg></span>
+                    <!-- NOA ROUND 2026-11-22 · B18: plain meaning in the heading + one line under it
+                         (content's trailing "Quick wins keep you going" already lives in the suits line) -->
+                    <div><h3 id="m-snow">Snowball: smallest balance first</h3><p class="m-what">Clear the smallest debt, then roll its payment into the next.</p></div>
+                  </div>
+                  <p class="m-suits">Suits you if quick wins keep you going.</p>
+                  <h4 class="m-oh">Order debts finish</h4>
+                  <!-- NOA ROUND 2026-11-22 · B20: .o-meta-d (desktop, inline) / .o-figs line 2 (mobile) -->
+                  <div data-order="snow" data-v="order-snow">
+                    <ol class="order">
+                      <li><span class="o-n" aria-hidden="true">1</span><span class="o-name">Laptop credit installments<span class="o-meta o-meta-d"> · ₪1,369</span></span><span class="o-figs"><span class="o-meta o-meta-m">₪1,369 ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> Nov 2026</span></span></li>
+                      <li><span class="o-n" aria-hidden="true">2</span><span class="o-name">Revolving credit<span class="o-meta o-meta-d"> · ₪7,200</span></span><span class="o-figs"><span class="o-meta o-meta-m">₪7,200 ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> May 2027</span></span></li>
+                      <li><span class="o-n" aria-hidden="true">3</span><span class="o-name">Personal loan<span class="o-meta o-meta-d"> · ₪10,500</span></span><span class="o-figs"><span class="o-meta o-meta-m">₪10,500 ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> Oct 2027</span></span></li>
+                      <li><span class="o-n" aria-hidden="true">4</span><span class="o-name">Overdraft<span class="o-meta o-meta-d"> · ₪16,000</span></span><span class="o-figs"><span class="o-meta o-meta-m">₪16,000 ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> Jul 2028</span></span></li>
+                      <li><span class="o-n" aria-hidden="true">5</span><span class="o-name">Car loan<span class="o-meta o-meta-d"> · ₪40,000</span></span><span class="o-figs"><span class="o-meta o-meta-m">₪40,000 ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> Dec 2028</span></span></li>
+                    </ol>
+                  </div>
+                  <dl class="m-nums desk-only">
+                    <div><dt>Total interest, all short-term debt</dt><dd class="big num" data-k="snow-int">₪8,570</dd></div>
+                    <div><dt>Debts cleared by Oct 2027</dt><dd class="cleared" data-k="snow-cleared"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><b class="num">3 of 5</b></dd></div>
+                  </dl>
+                  <dl class="m-nums mob-only">
+                    <div><dt>Debts cleared by Oct 2027</dt><dd class="cleared" data-k="snow-cleared"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><b class="num">3 of 5</b></dd></div>
+                  </dl>
+                  <!-- per-column date: only when the two dates differ (PL-07) -->
+                  <p class="m-date desk-only" data-col-date="snow" hidden></p>
+                </article>
+
+                <!-- Avalanche -->
+                <article class="method" aria-labelledby="m-aval">
+                  <div class="m-head">
+                    <span class="m-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h11M4 18h6"/><path d="M19 15v5M17 18l2 2 2-2"/></svg></span>
+                    <div><h3 id="m-aval">Avalanche: highest rate first</h3><p class="m-what">Clear the highest-interest debt, then roll its payment into the next.</p></div>
+                  </div>
+                  <p class="m-suits">Suits you if paying the least interest matters most.</p>
+                  <h4 class="m-oh">Order debts finish</h4>
+                  <div data-order="aval" data-v="order-aval">
+                    <ol class="order">
+                      <li><span class="o-n" aria-hidden="true">1</span><span class="o-name">Revolving credit<span class="o-meta o-meta-d"> · 14.5%</span></span><span class="o-figs"><span class="o-meta o-meta-m">14.5% ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> May 2027</span></span></li>
+                      <li><span class="o-n" aria-hidden="true">2</span><span class="o-name">Overdraft<span class="o-meta o-meta-d"> · 12.5%</span></span><span class="o-figs"><span class="o-meta o-meta-m">12.5% ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> May 2028</span></span></li>
+                      <li><span class="o-n" aria-hidden="true">3</span><span class="o-name">Personal loan<span class="o-meta o-meta-d"> · 11.0%</span></span><span class="o-figs"><span class="o-meta o-meta-m">11.0% ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> Jul 2028</span></span></li>
+                      <li><span class="o-n" aria-hidden="true">4</span><span class="o-name">Car loan<span class="o-meta o-meta-d"> · 8.0%</span></span><span class="o-figs"><span class="o-meta o-meta-m">8.0% ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> Dec 2028</span></span></li>
+                    </ol>
+                    <p class="o-own-row">
+                      <span class="o-dash" aria-hidden="true"></span>
+                      <span class="o-name">Laptop credit installments<span class="o-meta o-meta-d"> · 10.9%</span></span>
+                      <span class="o-figs"><span class="o-meta o-meta-m">10.9% ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> Jan 2027</span></span>
+                        <span class="o-own">ends on its own schedule
+                          <span class="tt-wrap">
+                            <button class="info-btn" type="button" aria-label="What does &quot;ends on its own schedule&quot; mean?" aria-expanded="false" aria-controls="tt-own" data-tt>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                            </button>
+                            <span class="tt" id="tt-own">This debt finishes from its regular payments before it becomes the focus.
+                              <button class="icon-btn tt-close" type="button" aria-label="Close" data-tt-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+                          </span></span>
+                    </p>
+                  </div>
+                  <dl class="m-nums desk-only">
+                    <div><dt>Total interest, all short-term debt</dt><dd class="big num" data-k="aval-int">₪8,484</dd></div>
+                    <div><dt>Debts cleared by Oct 2027</dt><dd class="cleared" data-k="aval-cleared"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><b class="num">2 of 5</b></dd></div>
+                  </dl>
+                  <dl class="m-nums mob-only">
+                    <div><dt>Debts cleared by Oct 2027</dt><dd class="cleared" data-k="aval-cleared"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><b class="num">2 of 5</b></dd></div>
+                  </dl>
+                  <p class="m-date desk-only" data-col-date="aval" hidden></p>
+                </article>
+              </div>
+
+              <!-- PO REVIEW 2026-12-17 · round 2: the separate .both row is folded into the .compare
+                   line (its assumption tail already sits in the box above), and the mortgage line is
+                   gone ("Short-term debt" and "(not the mortgage)" already say it). The shared date
+                   (desktop only; mobile has it in the table) stays first, because it's the one
+                   thing the two columns don't show. -->
+              <p class="compare">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></svg>
+                <span><span class="desk-only" data-both-wrap><span data-both data-v="both"><b>Both:</b> free of short-term debt (not the mortgage) around <b>Dec 2028</b>.</span> </span><span data-compare data-v="compare">Here the difference is small: avalanche costs ₪86 less in interest, and snowball clears debts sooner. Either works. The better one is the one you're more likely to stick with.</span></span>
+              </p>
+            </section>
+
+            <!-- ===== 5. Consolidation summary (car loan excluded: finance item 6) ===== -->
+            <section class="card rise" style="--i:6" id="consolidation" aria-labelledby="con-h" data-spy="consolidation">
+              <h2 id="con-h" tabindex="-1">Combining loans into one</h2>
+              <!-- PO REVIEW 2026-12-17 · round 2: scope-note, .ba-scope, verdict and fine print removed
+                   (the detail page covers them); one intro line keeps what's being compared (PL-09) -->
+              <p class="intro" data-v="con-intro">Your personal loan and revolving credit today, compared with one new loan.</p>
+              <!-- STAGE 4 (decision #8, content stage4-states §4.1): fewer than 2 debts qualify -->
+              <div class="con-empty" data-con-empty data-s4 hidden>
+                <h3>Nothing to combine right now</h3>
+                <p data-v="con-empty-body"></p>
+                <!-- FIX ROUND 1 · NOA-15: the rule goes behind a "Why?" toggle -->
+                <details class="explain" data-con-rule>
+                  <summary>Why?</summary>
+                  <p>This comparison needs at least two debts with a rate above 8.5% and more than 6 months left.</p>
+                </details>
+                <p data-v="con-empty-od"></p>
+                <a class="link" href="consolidation.html">See which debts we checked
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              </div>
+              <div class="ba" data-v="ba">
+                <div class="ba-row">
+                  <p class="ba-label">Monthly payment<span class="sr-only">: ₪802 to ₪489, ₪313 less a month.</span></p>
+                  <div class="ba-val before" aria-hidden="true"><span>₪802</span><i class="ba-bar" style="--w:100%"></i></div>
+                  <svg class="ba-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  <div class="ba-val after" aria-hidden="true"><span>₪489</span><i class="ba-bar" style="--w:60.9%"></i></div>
+                  <p class="ba-diff num" aria-hidden="true">₪313 less a month</p>
+                </div>
+                <div class="ba-row">
+                  <p class="ba-label">Total cost (interest + fees)<span class="sr-only">: ₪2,526 to ₪3,475, ₪949 more in total.</span></p>
+                  <div class="ba-val before" aria-hidden="true"><span>₪2,526</span><i class="ba-bar" style="--w:72.7%"></i></div>
+                  <svg class="ba-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  <div class="ba-val after" aria-hidden="true"><span>₪3,475</span><i class="ba-bar" style="--w:100%"></i></div>
+                  <p class="ba-diff num" aria-hidden="true">₪949 more in total</p>
+                </div>
+              </div>
+
+              <div class="consol-foot" data-con-foot>
+                <a class="btn btn-soft" href="consolidation.html">Explore consolidation
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              </div>
+            </section>
+
+            <!-- ===== STAGE 4: severe route (finance §3.6 rule 1, content plan.md "Severe route"): replaces blocks 1–5 ===== -->
+            <div data-severe data-s4 hidden></div>
+
+            <!-- ===== 6. Free human help (PL-19) ===== -->
+            <!-- NOA ROUND 2026-11-22 · B12: the one destination for every "Talk to a person (free)" link -->
+            <section class="card help rise" style="--i:7" id="free-help" aria-labelledby="help-h" data-spy="free-help">
+              <svg class="help-art" viewBox="0 0 132 112" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <defs>
+                  <radialGradient id="hb" cx="36%" cy="30%" r="75%">
+                    <stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F2F7FF"/><stop offset="1" stop-color="#C9DCF8"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="18" cy="92" r="6" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+                <circle cx="30" cy="74" r="3.5" fill="#fff" stroke="#8DB8F2" stroke-width="2"/>
+                <path d="M72 10C46 10 26 26 26 47c0 10.5 5.2 20 13.8 26.6L36 92l20.4-9.8c4.9 1.3 10.1 2 15.6 2 26 0 46-16 46-37S98 10 72 10Z" fill="url(#hb)" stroke="#0064E0" stroke-width="2.5" stroke-opacity=".8"/>
+                <path d="M40 34a30 30 0 0 1 14-14" stroke="#fff" stroke-width="5"/>
+                <circle cx="58" cy="48" r="4" fill="#1E2A55"/><circle cx="72" cy="48" r="4" fill="#1E2A55"/><circle cx="86" cy="48" r="4" fill="#0064E0"/>
+                <g class="bub-float b2"><circle cx="118" cy="92" r="7" fill="#fff" stroke="#8DB8F2" stroke-width="2"/></g>
+              </svg>
+              <div>
+                <h2 id="help-h" tabindex="-1">You don't have to do this alone</h2>
+                <p class="intro">Want a person to look at it with you?</p>
+                <div class="org">
+                  <div>
+                    <h3>Paamonim</h3>
+                    <p>A nonprofit that helps Israeli households get their finances back on track, for free.</p>
+                    <!-- NOA ROUND 2026-11-22 · B12 what's involved. NF-6: verify against paamonim.org before publishing -->
+                    <p class="org-how">You fill in a short request on their website, and a volunteer gets back to you to go through your household budget together. It's free.</p>
+                  </div>
+                  <a class="link" href="https://www.paamonim.org/" target="_blank" rel="noopener">Paamonim homepage
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>
+                    <span class="sr-only">(opens in a new tab)</span></a>
+                </div>
+              </div>
+            </section>
+
+            <!-- ===== 7. How this plan works (PL-11, PL-12: no chip) ===== -->
+            <!-- PO REVIEW 2026-12-17 · round 2: one short paragraph + the assumptions in a closed
+                 accordion (same details.explain pattern as the steps). Still the target of the
+                 header's "Read more" link (#how → focuses the h2). -->
+            <section class="card how rise" style="--i:8" id="how" aria-labelledby="how-h">
+              <div class="how-body">
+                <h2 id="how-h" tabindex="-1">How this plan works</h2>
+                <p>Your plan comes from your own numbers and fixed rules, the same for everyone. It isn't AI and it isn't a licensed advisor: it's guidance to help you see your options, not financial advice. Dates assume today's rates, so treat them as a guide, not a promise.</p>
+              </div>
+              <details class="explain how-assume" data-how-assume>
+                <summary>Assumptions used on this page</summary>
+                <ul class="dots-list">
+                  <!-- SCORECARD ROUND 2026-12-01 · A19: window named -->
+                  <li data-v="assume-income">Income is take-home (net), with variable income averaged over April–September 2026.</li>
+                  <li>Months are counted by when money leaves or enters your bank account.</li>
+                  <li>Interest rates stay as they are today.</li>
+                  <!-- NOA ROUND 2026-11-22 · B18: plain meaning first -->
+                  <li>Inflation held at 0% for debt that grows with inflation (CPI-linked).</li>
+                  <li>Prime (the base rate banks use) assumed at 6.0%.</li>
+                  <li data-assume-extra>₪500 a month extra toward debt, on top of minimum payments, starting now.</li>
+                  <li>The overdraft's minimum payment is its monthly interest.</li>
+                  <li>The mortgage and interest-free installments aren't part of the payoff comparison.</li>
+                  <li>Bands are rules of thumb, not official standards.</li>
+                  <!-- SCORECARD ROUND 2026-12-01 · D22 "Not sure": listed here only when the address has unsure= (filled by JS) -->
+                  <li data-unsure-line hidden></li>
+                  <!-- STAGE 4 (decision #7, content stage4-states §6.3): purchases answered "With interest" -->
+                  <li data-credit-line data-s4 hidden></li>
+                </ul>
+              </details>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- PO REVIEW 2026-12-17 · round 2: footer removed (its only link, "Talk to a person (free)",
+             is gone; the rail, menu sheet, step 5 and the Free help card keep the route) -->
+
+        <!-- =================================================================
+             DESIGN REFERENCE – other states (PL-03). Not part of the shipped
+             screen; hidden by default behind the fixed "Show other states" toggle.
+             ================================================================= -->
+        <section class="ref" id="ref" tabindex="-1" aria-labelledby="ref-h" hidden>
+          <p class="ref-eb">Design reference, not part of the screen</p>
+          <h2 id="ref-h">Other states of this screen</h2>
+          <div class="ref-grid">
+
+            <div class="ref-item wide">
+              <h3>Severe route: replaces blocks 1–5 (no indicators, roadmap, payoff or consolidation; no "Jump to" chips). Header and "How this plan works" stay, the latter with "see the organisations above".</h3>
+              <div class="card sev">
+                <h2>Let's bring in some support</h2>
+                <p class="intro">Right now, talking to someone could help more than a plan on a screen. That's not a failure. It's often the fastest way forward, and it's free.</p>
+
+                <h3>Why we're suggesting this</h3>
+                <p class="ref-note" style="margin-top:4px">Based on what you've told us: <span class="ex">(example values)</span></p>
+                <ul class="dots-list">
+                  <li>Debt payments, including the mortgage, take 52.1% of your average take-home pay. That's half or more.</li>
+                  <li>Your overdraft reached or went over its limit in 3 of the last 6 months.</li>
+                </ul>
+                <p class="fixline">If something here isn't right, check your details. <a class="link" href="household.html">Check your details
+                  <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+
+                <h3>Free support</h3>
+                <p class="ref-note" style="margin-top:4px">These organisations help people in exactly this situation. You can contact any of them.</p>
+                <ul class="org-list">
+                  <li><div><h4>Paamonim</h4><p>A nonprofit that helps Israeli households get their finances back on track, for free.</p></div>
+                    <a class="link" href="https://www.paamonim.org/" target="_blank" rel="noopener">Paamonim homepage<span class="sr-only"> (opens in a new tab)</span></a></li>
+                  <li><div><h4>Yedid – The Association for Community Empowerment</h4><p>A nonprofit that helps people understand and use their rights, including around debt and collection.</p></div>
+                    <a class="link" href="#yedid">Yedid homepage</a></li>
+                  <li><div><h4>Ministry of Justice – Legal Aid</h4><p>Free legal help for people who are eligible, including in some debt cases.</p></div>
+                    <a class="link" href="#legal-aid">Legal Aid homepage</a></li>
+                  <li><div><h4>Bank of Israel – Banking Supervision, Public Enquiries</h4><p>Where you can raise a question or complaint about how a bank treated you.</p></div>
+                    <a class="link" href="#boi">Public Enquiries homepage</a></li>
+                </ul>
+                <p class="ref-note" style="margin-top:10px">You can still look at your numbers on the Overview any time.</p>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <!-- SCORECARD ROUND 2026-12-01 · A29: promoted to a real state -->
+              <h3>Updated with October: now a real state of this screen</h3>
+              <div class="card">
+                <p class="ref-note">Open <a class="link" href="plan.html?added=oct" style="min-height:0">plan.html?added=oct</a>: every block uses the after-October set (May–October 2026), with the marker on the basis line. Add <b>&amp;unsure=cookware</b> to see the "not confirmed" assumption.</p>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Loading: skeleton of blocks 0–2 first (brief, computed from session data)</h3>
+              <div class="card" aria-busy="true">
+                <span class="sr-only">Loading</span>
+                <div aria-hidden="true">
+                  <span class="sk" style="height:14px;width:40%"></span>
+                  <span class="sk" style="height:24px;width:60%;margin-top:10px"></span>
+                  <div class="sk-grid">
+                    <div class="sk-card"><span class="sk" style="height:12px;width:40%"></span><span class="sk" style="height:18px;width:90%"></span><span class="sk" style="height:18px;width:70%"></span></div>
+                    <div class="sk-card" style="background:#EEF4FD"><span class="sk" style="height:12px;width:50%"></span><span class="sk" style="height:18px;width:85%"></span><span class="sk" style="height:36px;width:50%;border-radius:99px"></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Empty: no income yet (free help block still shown below it)</h3>
+              <div class="card">
+                <h2 style="font-size:18px">Your plan needs your income first</h2>
+                <p class="intro">Add what comes in each month, and we'll build your plan from there.</p>
+                <a class="btn btn-primary" href="household-step.html?mode=edit#step-2" style="margin-top:14px">Add income</a>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Partial: no loans entered (payoff block); main issue still shown if it can be computed</h3>
+              <div class="card">
+                <div class="calm-empty"><span>Add your loans to compare ways to pay them off.</span>
+                  <a class="link" href="household-step.html?mode=edit#step-6" style="padding:0 12px">Add loans</a></div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>Error: one block fails (neutral, no amber or red); free help always renders</h3>
+              <div class="card">
+                <div class="errblock">
+                  <p>We couldn't calculate this right now.</p>
+                  <button class="btn btn-soft" type="button">Try again</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-item">
+              <h3>No wins: "What's going well" is omitted, not shown empty</h3>
+              <div class="card"><p class="ref-note">The Snapshot ends after the four indicators. No heading, no placeholder.</p></div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom tabs ("Your plan" current) -->
+<nav class="tabbar" aria-label="Main navigation (mobile)">
+  <a href="overview.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg></span>Overview</a>
+  <a href="plan.html" aria-current="page"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg></span>Your plan</a>
+  <a href="household.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>Household details</a>
+</nav>
+
+<!-- Fixed design-reference toggle (DB-15 pattern).
+     NOA ROUND 2026-11-22 · B06: rendered only when the address has ?states / &states (removed by JS otherwise) -->
+<button class="ref-toggle" type="button" aria-expanded="false" aria-controls="ref" data-ref-toggle hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/></svg>
+  <span data-ref-label>Show other states</span></button>
+
+<!-- Mobile menu sheet (X-02) -->
+<div class="msheet-scrim" data-menu-scrim hidden></div>
+<div class="msheet" id="app-menu" role="dialog" aria-modal="true" aria-labelledby="menu-h" hidden>
+  <div class="msheet-grab" aria-hidden="true"></div>
+  <div class="msheet-head">
+    <h2 id="menu-h">Menu</h2>
+    <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <!-- SCORECARD ROUND 2026-12-01 · One shell (D22): same order as the rail – free help first, "Signed in as" last (non-link) -->
+  <ul>
+    <li><a href="plan.html#free-help"><span class="hi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>Talk to a person (free)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#about-demo">About this demo<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#case-study">Case study<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html">Back to the homepage<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <!-- NOA-13 (fix round 1) --><li data-s4><a href="overview.html?reset" data-start-over>Start over (back to the example household)<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li class="msheet-signed"><p class="signed"><span class="av" aria-hidden="true" data-user-initial>N</span><span>Signed in as <b data-user-name>Noa</b></span></p></li>
+  </ul>
+</div>
+
+<div class="sr-only" aria-live="polite" data-live></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var motion = root.classList.contains('motion');
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+  function money(n) { return '₪' + Math.round(Math.abs(n)).toLocaleString('en-US'); }
+
+  /* =====================================================================
+     STAGE 4: every number and number-dependent sentence comes from the shared state
+     (assets/js/state.js + calc.js; docs/finance/stage4-derived-numbers.md §3.5–3.9, §5;
+     copy for the new states: docs/content/microcopy/stage4-states.md). October (decision #1)
+     comes from the state; ?added=oct still turns it on, and &unsure= still works (state.js).
+     Runs BEFORE anything reads the DOM. The payoff is always calculated (finance §3.8).
+     ===================================================================== */
+  var UI = BR.ui, F = BR.fmt, CALC = BR.calc;
+  var V = BR.state.derive(), OCT = V.oct;
+  function setV(k, html) { $$('[data-v="' + k + '"]').forEach(function (el) { el.innerHTML = html; }); }
+  function spanNum(n) { return '<span class="num">' + money(n) + '</span>'; }
+  function bNum(n) { return '<b class="num">' + money(n) + '</b>'; }
+  function lower(n) { return n.charAt(0).toLowerCase() + n.slice(1); }
+  function list(a, comma) { return a.length < 2 ? a.join('') : a.length === 2 ? a[0] + (comma ? ', and ' : ' and ') + a[1] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  var MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function winNoYear() { return MONL[+V.W.from.slice(5) - 1] + '–' + MONL[+V.W.to.slice(5) - 1]; }
+  var ICO = {
+    ok: '<span class="win-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg></span>',
+    cal: '<span class="win-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></span>',
+    od: '<span class="win-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16" stroke-dasharray="2 3"/><path d="M5 19c3-1 4-8 7-8s4 5 7 4"/></svg></span>'
+  };
+  var OWN_N = 0;
+  function ownTip() {
+    var id = 'tt-own' + (OWN_N++ ? '-' + OWN_N : '');
+    return '<span class="o-own">ends on its own schedule <span class="tt-wrap"><button class="info-btn" type="button" aria-label="What does &quot;ends on its own schedule&quot; mean?" aria-expanded="false" aria-controls="' + id + '" data-tt>' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>' +
+      '<span class="tt" id="' + id + '">This debt finishes from its regular payments before it becomes the focus. <button class="icon-btn tt-close" type="button" aria-label="Close" data-tt-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></span></span>';
+  }
+
+  if (OCT) {
+    $$('[data-oct-only]').forEach(function (el) { el.hidden = false; });
+    document.title = 'Your plan (updated with October) – Breathing Room';
+  }
+  var gR = CALC.round0(V.gap), short = gR < 0, lab = V.changes.labels;
+  var income = BR.state.get('income') || {}, members = BR.state.get('members') || {};
+  var variesAny = Object.keys(income).some(function (mid) {
+    if (mid !== 'household' && members[mid] && members[mid].earns === false) return false;
+    return Object.keys(income[mid] || {}).some(function (k) { return income[mid][k] && income[mid][k].varies; });
+  });
+  var mi = V.mainIssue, rule = mi.rule === 4 ? (variesAny ? '4a' : '4b') : String(mi.rule);
+  var S = V.steps, step4 = S.step4, cur = V.current, monthName = F.monthName(V.asOfMonth);
+
+  /* ---- header ---- */
+  /* NOA-08: marker + one line on what moved (content to review the line) */
+  if (V.changes.any) {
+    $('[data-upd-you]').hidden = false;
+    var gNow = CALC.round0(V.gap), gRec = CALC.round0(V.recordedAvgGap), ml = $('[data-moved]');
+    function nw(g) { return '<span class="nw">' + (g < 0 ? '−' + money(g) : 'none') + '</span>' + (g > 0 && g === gNow ? ' · ' + money(g) + ' left a month on average' : ''); }
+    ml.innerHTML = gNow !== gRec
+      ? 'With your changes, the expected monthly gap is ' + nw(gNow) + ' (as recorded: ' + nw(gRec) + ').'
+      : 'Your changes are included in the numbers below.';
+    ml.hidden = false;
+  }
+  setV('basis-d', 'Based on ' + V.windowLong);
+  setV('basis-m', V.window + ' ' + V.W.to.slice(0, 4));
+
+  /* ---- 1. main issue (finance §3.6, content stage4-states §1) ---- */
+  setV('statement',
+    rule === '2' ? "Short-term, expensive debt is taking " + spanNum(V.consumerDebtPayments) + " a month. That's what leaves your months short." :
+    rule === '3' ? 'More goes out than comes in: about ' + spanNum(-V.gap) + ' a month on average (' + V.window + ').' :
+    rule === '4a' ? "Income arrives unevenly, and there's no buffer yet for the lean months." :
+    rule === '4b' ? 'The overdraft was in use in ' + V.odMonths + " of the last 6 months, and there's no buffer yet." :
+    rule === '5' ? bNum(V.committedMonthly) + ' of every month is already committed to interest-free installments.' :
+    'Your money is in a stable shape right now.');
+  var sup = $('[data-v="support"]');
+  sup.hidden = rule !== '2';
+  if (rule === '2') sup.innerHTML = 'Without those payments, an average month (' + V.window + ') would end about ' + bNum(V.withoutDebt) + ' up instead of ' + bNum(-V.gap) + ' short.';
+  setV('reassure', '<span class="mk" aria-hidden="true"></span>' + (short ? "This is common, and it's fixable." :
+    rule === '5' ? 'Each one ends on its own. The next step is not adding new ones.' :
+    rule === '6' ? "Here's what's going well, and what to keep an eye on." :
+    "Your months now cover themselves on average. A buffer is the piece that's missing."));
+
+  /* ---- first step card (content stage4-states §2) ---- */
+  /* FIN-S8: the overdraft only comes down if there's a surplus to leave in the account */
+  var mode = short ? 'gap' : rule === '4a' && step4.shown ? 'buffer' : rule === '4b' && V.overdraft.balance > 0 && gR > 0 ? 'overdraft' : 'steady';
+  var firstTitle = $('#first-h .first-title'), why = $('[data-v="first-why"]'), fbtn = $('[data-first-btn]');
+  function btn(text, href) { fbtn.setAttribute('href', href); fbtn.firstChild.textContent = text + '\n                  '; }
+  if (mode === 'gap') {
+    firstTitle.innerHTML = S.step1.mode === 'phoneSubs'
+      ? 'This week: review your ' + spanNum(S.step1.amount) + ' a month of phone, internet and subscriptions'
+      : 'This week: review your ' + spanNum(S.step1.amount) + ' a month of fixed costs';
+    if (!(V.short.balance > 0)) why.innerHTML = '<b>Why first:</b> everything else gets easier once your months stop ending short, and these bills are quick to change.';
+  } else if (mode === 'buffer') {
+    firstTitle.innerHTML = 'Build a ' + spanNum(step4.buffer) + ' buffer for lean months';
+    why.innerHTML = "<b>Why first:</b> your months now cover themselves on average, so the next thing to protect against is a lean month.";
+    btn('How is this calculated', '#step-4');
+  } else if (mode === 'overdraft') {
+    firstTitle.textContent = 'Let the overdraft come down';
+    /* FIN-S8: say how, with numbers; a pace only if it's within 5 years */
+    var pace = Math.ceil(V.overdraft.balance / gR);
+    why.innerHTML = '<b>Why first:</b> your months now end about ' + spanNum(gR) + " up on average. Leave that in the account: while you're below zero, it brings the " + spanNum(V.overdraft.balance) + ' overdraft down first, and the ' + spanNum(V.odInterest) + ' a month in interest with it.' +
+      (pace <= 60 ? " At that pace, it's gone in about " + UI.plural(pace, 'month') + '.' : '');
+    btn('See your overdraft', 'debts.html#debts-short');
+  } else {
+    firstTitle.textContent = 'Keep it steady';
+    /* CON-R3 (rule 5), CON-R2 (4b with the overdraft at ₪0) */
+    why.textContent = rule === '5' ? 'Hold off on new interest-free installments for now. As each one ends, that money comes back to your month.'
+      : rule === '4b' && !(V.overdraft.balance > 0) ? "Your overdraft is clear now. Leave what's left each month in the account, so the next short month doesn't need it."
+      : 'Your months cover themselves on average. Add each new statement to see if that holds.';
+    /* decision #16; FIN-S8: at break-even with an overdraft, step 3 (ask the bank) is the action */
+    btn('See your steps', rule === '4b' && V.overdraft.balance > 0 ? '#step-3' : '#steps');
+  }
+
+  /* ---- 2. steps ---- */
+  function renderStep2() {
+    var st2 = V.steps.step2, clause = short ? ' once step 1 frees it up' : '';
+    $('[data-step2]').innerHTML = st2.extra > 0
+      ? bNum(st2.budget) + " a month: today's " + spanNum(st2.minimums) + ', plus ' + spanNum(st2.extra) + ' extra' + clause + '. Both ways are below.'
+      : bNum(st2.minimums) + " a month: just today's payments, no extra. Both ways are below.";   /* CON N2 */
+    var w = V.steps.whereFrom, ex = money(st2.extra);
+    var NAMES = { appliances: 'the fridge and washer', cookware: 'the cookware', hotel: 'the hotel', carInsurance: 'the car insurance' };
+    var items = V.endingItems.slice().sort(function (a, b) { return CALC.mIndex(a.ends) - CALC.mIndex(b.ends); }).map(function (i) { return NAMES[i.key] || lower(i.name); });
+    setV('where-sum', 'Where the ' + ex + ' comes from');
+    $('[data-v="where-sum"]').parentNode.hidden = !(st2.extra > 0);
+    /* FIN-S7: with the gap closed, the monthly surplus is the first source */
+    var gNow = CALC.round0(V.gap), X = st2.extra, E = w.endingSoon, src;
+    if (gNow >= X && gNow > 0) src = 'Your months already end about ' + money(gNow) + ' up on average, so the ' + ex + ' can come from that, without trimming.';
+    else if (gNow > 0) src = 'About ' + money(gNow) + " comes from what's left each month on average" +
+      (E > 0 ? '; ' + money(Math.min(E, X - gNow)) + ' a month of interest-free installments end by Feb 2027 (' + list(items, true) + ')' : '') +
+      (w.trim > 0 ? '; the rest comes from trimming spending.' : '.');
+    else src = w.mode === 'trimOnly' ? 'It comes from trimming spending.'
+      : money(w.endingSoon) + ' a month of interest-free installments end by Feb 2027 (' + list(items, true) + ')' + (w.mode === 'rest' ? '; the rest comes from trimming spending.' : '; that covers it without trimming.');
+    setV('where500', src + ' Dates assume the ' + ex + ' starts now. A later start moves them later.');
+    $('#step-2').hidden = st2.hidden;
+  }
+  renderStep2();
+  var C = V.consolidation;
+  setV('step3', 'Your ' + spanNum(V.overdraft.balance) + ' overdraft costs about ' + bNum(V.odInterest) + " a month in interest, and with no fixed repayment it doesn't go down on its own. Ask your bank whether turning part of it into a loan with a fixed end date would cost less." +
+    (C.nothingToCombine ? '' : ' Combining loans is another option to explore, with trade-offs.'));
+  $('[data-step3-foot]').hidden = !!C.nothingToCombine;
+  $('#step-3').hidden = S.step3.hidden;
+  setV('buffer', money(step4.buffer));
+  setV('buffer-why', "Daniel's income dipped to " + bNum(step4.lean) + ' in ' + F.monthName(step4.leanMonth) + '. A buffer this size covers two months like that. Leave the extra from stronger months in the account: while you\'re in overdraft, it lowers the overdraft first.');
+  /* NOA-08: once the usual month is edited, say the buffer uses the RECORDED average (finance spec keeps the number) */
+  setV('buffer-calc', "Twice the gap between Daniel's " + (step4.usual ? 'recorded ' : '') + 'average for ' + winNoYear() + ' (' + money(step4.avg) + ') and his leanest month (' + money(step4.lean) + '), rounded up to the nearest ₪500.');
+  $('#step-4').hidden = !step4.shown || mode === 'buffer';
+  if (mode === 'buffer') {   /* the buffer moved up: its explanation goes with it */
+    var exp = $('#step-4 details.explain');
+    if (exp) { fbtn.insertAdjacentElement('beforebegin', exp); exp.classList.add('first-explain'); fbtn.hidden = true; }
+  }
+  (function renumber() {
+    var n = 2;
+    $$('#steps .step').forEach(function (li) { if (!li.hidden) $('.step-node', li).textContent = n++; });
+  })();
+
+  /* ---- 3. snapshot (bands: finance §3.5) ---- */
+  setV('snap-intro', 'Four numbers from ' + V.windowLong + ' that explain the main issue. The ranges are rules of thumb, not official standards.');
+  function tile(k, band) {
+    var li = $('[data-ind="' + k + '"]'), b = V.bands[band], B = UI.band(b.band);
+    UI.chip($('.ind-band', li), b.band);
+    UI.scale($('.scale', li), b.band, b.at);
+    var sr = $$('.sr-only', li); sr = sr[sr.length - 1];
+    sr.textContent = sr.textContent.replace(/: (Comfortable|Stretched|Heavy), step \d of 3\./, ': ' + B.label + ', step ' + B.step + ' of 3.');
+    return li;
+  }
+  tile('gap', 'gap');
+  setV('gap-val', short ? '−' + money(gR) : 'None');
+  setV('gap-sub', (short ? "That's " + F.pct(V.gapPct, 'gap') + ' of your average take-home pay' : money(gR) + ' left a month on average') + ' · ' + monthName + ': ' + F.signed(cur.cashFlow));
+  setV('tt1-calc', lab ? 'Your take-home pay today, minus your average spending for ' + V.windowLong + ', adjusted for the bills and payments you changed.'
+    : 'Average of ' + V.windowLong + '. Money into your bank account, minus everything that left it: bank debits, card charges, cash and overdraft interest. Each payment is counted once.');
+  var dsrLi = tile('dsr', 'dsrTotal');
+  /* CON-R5: Heavy gets its own note on indicator 2 */
+  var bn = $('.band-note', dsrLi), db = V.bands.dsrTotal.band;
+  bn.hidden = db !== 'stretched' && db !== 'heavy';
+  if (db === 'heavy') bn.textContent = 'A range, not a grade. The steps above show where to start.';
+  setV('dsr-val', F.pct(V.dsrTotal, 'dsrTotal'));
+  setV('dsr-sub', 'Debt payments, including the mortgage · ' + money(V.totalDebtPayments) + ' a month');
+  /* FIN-S1: after an income edit the base is today's take-home pay */
+  var incEd = V.changes.income, payBase = incEd ? 'your take-home pay (' + money(V.planningIncome) + ', with your changes)' : 'your average take-home pay (' + money(V.planningIncome) + ', ' + V.window + ')';
+  setV('dsr-base', incEd ? 'Based on your take-home pay of ' + money(V.planningIncome) + ' a month, with your changes.' : 'Based on your average take-home pay of ' + money(V.planningIncome) + ' (' + V.window + ').');
+  var odTail = 'Uses today\'s overdraft interest, about ' + money(V.odInterest) + ' a month (' + money(V.W.month.odCharged) + ' was charged in ' + monthName + ').';
+  setV('tt2-calc', 'Monthly mortgage payments (' + money(V.mortgagePayment) + ') + short-term debt payments (' + money(V.consumerDebtPayments) + '), divided by ' + payBase + '. Income uses the average for variable sources. Interest-free installments aren\'t debt, so they aren\'t included. ' + odTail);
+  tile('st', 'dsrConsumer');
+  setV('st-val', F.pct(V.dsrConsumer, 'dsrConsumer'));
+  setV('st-sub', money(V.consumerDebtPayments) + ' a month. The part you can change fastest.');
+  var stNames = V.debts.filter(function (d) { return !d.od && d.balance > 0; }).map(function (d) { return d.kind === 'kredit' ? 'credit installments' : lower(d.short); });
+  if (V.overdraft.balance > 0) stNames.push("the overdraft's monthly interest");
+  setV('tt3-calc', 'Short-term debt payments (' + money(V.consumerDebtPayments) + (stNames.length ? ': ' + list(stNames) : '') + '), divided by ' + payBase + '. ' + odTail);
+  tile('od', 'overdraft');
+  setV('od-val', V.odMonths + ' of 6');
+  setV('od-sub', V.pct.odAvgUse + '% of the limit used on average (' + V.window + ')');
+  setV('tt4-calc', 'Months ending in overdraft out of the last 6, and the average month-end overdraft (' + money(V.odAvg) + ', ' + V.window + ') compared with your ' + money(V.overdraft.limit) + ' limit.');
+
+  /* wins: top 2 in finance order (§3.7); copy: plan.md "What's going well" */
+  var prev = V.W.prevMonth, WINS = {
+    betterMonth: ICO.ok + '<span>' + F.monthName(V.asOfMonth) + ' ended <b class="num">' + money(V.W.month.cashFlow) + '</b> short, less than ' + F.monthName(prev.month) + '\'s <span class="num">' + money(prev.cashFlow) + '</span>.</span>',
+    overdraftBelowLimit: ICO.od + '<span>Your overdraft stayed below its limit in all 6 months.</span>',
+    noMissed: ICO.ok + '<span>No missed payments.</span>',
+    fixedRate: ICO.ok + '<span>' + V.pct.fixedShare + '% of your mortgage is at a fixed rate.</span>',
+    steadyIncome: ICO.ok + "<span>Noa's salary arrived every month.</span>"
+  };
+  setV('wins', V.wins.map(function (w) { return '<li class="win">' + WINS[w] + '</li>'; }).join(''));
+  $('.wins').hidden = !V.wins.length;   /* plan.md: no wins → sub-block omitted */
+
+  /* ---- 4. payoff: always calculated (finance §3.8) ---- */
+  setV('asof', 'As of the end of ' + F.monthLong(V.asOfMonth));
+
+  /* ---- 5. consolidation summary (finance §3.9, content §4.1) ---- */
+  (function consol() {
+    var empty = $('[data-con-empty]');
+    empty.hidden = !C.nothingToCombine;
+    $('[data-v="con-intro"]').hidden = !!C.nothingToCombine;
+    $('[data-v="ba"]').hidden = !!C.nothingToCombine;
+    $('[data-con-foot]').hidden = !!C.nothingToCombine;
+    if (C.nothingToCombine) {
+      var one = C.included[0];
+      /* FIN-S9 + NOA-15: the plain sentence first, the rule behind "Why?" */
+      setV('con-empty-body', !V.payoff ? 'You have no short-term debt left to combine.'
+        : (one ? 'Right now, only your ' + UI.esc(lower(one.name)) + ' fits.' : 'Right now, none of yours do.') + ' Your payoff plan above still covers all of them.');
+      $('[data-con-rule]').hidden = !V.payoff;
+      var od = $('[data-v="con-empty-od"]'); od.hidden = !(V.overdraft.balance > 0);
+      od.textContent = 'For the overdraft, ask your bank whether turning part of it into a loan with a fixed end date would cost less.';
+      return;
+    }
+    var names = C.included.slice().sort(function (a, b) { return a.rate - b.rate; }).map(function (d) { return lower(d.name); });
+    setV('con-intro', 'Your ' + list(names) + ' today, compared with one new loan.');
+    var D = C.displayed, ARR = $('[data-v="ba"] .ba-arrow').outerHTML;
+    function w(a, b) { return a >= b ? [100, CALC.round1(b / a * 100)] : [CALC.round1(a / b * 100), 100]; }
+    var mw = w(C.before.monthly, C.after.monthly), cw = w(C.before.cost, C.after.cost);
+    var md = C.monthlyDiff, cd = C.costDiff;
+    function row(label, b, a, bw, aw, diff) {
+      return '<div class="ba-row"><p class="ba-label">' + label + '<span class="sr-only">: ' + money(b) + ' to ' + money(a) + ', ' + diff + '.</span></p>' +
+        '<div class="ba-val before" aria-hidden="true"><span>' + money(b) + '</span><i class="ba-bar" style="--w:' + bw + '%"></i></div>' + ARR +
+        '<div class="ba-val after" aria-hidden="true"><span>' + money(a) + '</span><i class="ba-bar" style="--w:' + aw + '%"></i></div>' +
+        '<p class="ba-diff num" aria-hidden="true">' + diff + '</p></div>';
+    }
+    setV('ba', row('Monthly payment', D.bMonthly, D.aMonthly, mw[0], mw[1], money(md) + (md >= 0 ? ' less a month' : ' more a month')) +
+      row('Total cost (interest + fees)', D.bCost, D.aCost, cw[0], cw[1], money(cd) + (cd >= 0 ? ' more in total' : ' less in total')));
+  })();
+
+  /* ---- assumptions ---- */
+  setV('assume-income', 'Income is take-home (net), with variable income averaged over ' + V.windowLong + '.');
+  /* D22 "Not sure" + decision #7 "With interest": October review answers, from the state */
+  var REV = { cookware: { name: 'Kitchen &amp; Co', cat: 'home' }, hotel: { name: 'Galilee Hills Family Hotel', cat: 'leisure' } };
+  var ifiBy = {}; V.ifi.items.forEach(function (i) { ifiBy[i.key] = i; });
+  var unsure = [], credit = [];
+  if (OCT) Object.keys(V.review).forEach(function (k) {
+    if (!REV[k] || !ifiBy[k]) return;
+    if (V.review[k] === 'unsure') unsure.push(k); else if (V.review[k] === 'credit' && !V.creditMatched[k]) credit.push(k);   /* FIN-B2: added as a debt = done */
+  });
+  var howAssume = $('[data-how-assume]');
+  if (unsure.length) {
+    var ul = $('[data-unsure-line]'), first = REV[unsure[0]];
+    var names = unsure.map(function (k) { return REV[k].name + ' (' + money(ifiBy[k].monthly) + ' a month, paid in parts)'; }).join(' and ');
+    ul.innerHTML = names + ': interest not confirmed, so ' + (unsure.length > 1 ? 'they\'re' : 'it\'s') + ' counted as interest-free for now. ' +
+      '<a class="link" style="min-height:0;font-size:inherit" href="spending.html?month=' + V.asOfMonth + '&amp;category=' + first.cat + '&amp;tx=' + unsure[0] + '">Check ' + (unsure.length > 1 ? 'them' : 'it') + ' in Spending</a>';
+    ul.hidden = false;
+  }
+  if (credit.length) {
+    var cl = $('[data-credit-line]');
+    cl.innerHTML = (credit.length > 1
+      ? REV[credit[0]].name + ' and ' + REV[credit[1]].name + " have interest but aren't in your debts yet, so they're counted as interest-free for now. "
+      : REV[credit[0]].name + ' (' + money(ifiBy[credit[0]].monthly) + " a month) has interest but isn't in your debts yet, so it's counted as interest-free for now. ") +
+      '<a class="link" style="min-height:0;font-size:inherit" href="' + (credit.length > 1 ? UI.editHref(7, 'plan') : UI.addDebtHref(credit[0], 'plan')) + '">' + (credit.length > 1 ? 'Add them as debts' : 'Add it as a debt') + '</a>';
+    cl.hidden = false;
+  }
+  /* PO REVIEW 2026-12-17 · round 2: an unconfirmed purchase is news, so the accordion opens */
+  if ((unsure.length || credit.length) && howAssume) howAssume.open = true;
+
+  /* ---- severe route: replaces blocks 1–5 (content plan.md "Severe route"; decision #11: placeholder links stay hidden) ---- */
+  if (V.severe) {
+    var host = $('[data-severe]'), tpl = $('#ref .card.sev');
+    host.innerHTML = tpl.outerHTML;
+    var sev = $('.card.sev', host);
+    sev.classList.add('rise');
+    var ex = $('.ex', sev); if (ex) ex.remove();
+    var reasons = [];
+    if (V.dsrTotal != null && V.dsrTotal >= 50) reasons.push('Debt payments, including the mortgage, take ' + F.pct(V.dsrTotal, 'dsrTotal') + " of your take-home pay. That's half or more.");
+    if (V.gapPct != null && V.gapPct < -15) reasons.push('On average, your months ended ' + money(gR) + " short. That's more than 15% of your income.");
+    if (V.odAtOrOverLimit >= 3) reasons.push('Your overdraft reached or went over its limit in ' + V.odAtOrOverLimit + ' of the last 6 months.');
+    if (V.missed === 'yes') reasons.push("You mentioned you're behind on a payment, or have had letters about a debt.");
+    if (V.severeReasons.indexOf('noIncome') >= 0) reasons.push('No income is listed right now, but ' + money(V.totalDebtPayments) + ' a month in debt payments is still due.');   /* FIN-S5, content N1 */
+    $('.dots-list', sev).innerHTML = reasons.map(function (r) { return '<li>' + r + '</li>'; }).join('');
+    $$('.org-list a[href^="#"]', sev).forEach(function (a) { a.closest('li').remove(); });
+    host.hidden = false;
+    ['#issue', '#steps', '#snapshot', '#payoff', '#consolidation', '.jump'].forEach(function (sel) { var el = $(sel); if (el) el.hidden = true; });
+    $$('.toc li').forEach(function (li) { if (!/#free-help$/.test($('a', li).getAttribute('href'))) li.hidden = true; });
+  }
+
+  /* ---------------- in-page jumps: scroll + move focus (spec: key interactions) ---------------- */
+  $$('a[data-jump]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href').slice(1), t = document.getElementById(id);
+      if (!t) return;
+      e.preventDefault();
+      var focusEl = t.matches('li, h2') ? t : (t.querySelector('h2') || t);
+      t.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' });
+      focusEl.focus({ preventScroll: true });
+      if (history.replaceState) history.replaceState(null, '', '#' + id);
+    });
+  });
+
+  /* ---------------- NOA ROUND 2026-11-22 · B12: arriving at #free-help (from any
+     "Talk to a person (free)" link) scrolls to the block and focuses its h2 ---------------- */
+  function goFreeHelp(smooth) {
+    var sec = document.getElementById('free-help'), h = document.getElementById('help-h');
+    if (!sec || !h) return;
+    sec.scrollIntoView({ behavior: smooth && motion ? 'smooth' : 'auto', block: 'start' });
+    h.focus({ preventScroll: true });
+  }
+  $$('a[href="plan.html#free-help"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (history.replaceState) history.replaceState(null, '', '#free-help');
+      setTimeout(function () { goFreeHelp(true); }, 0);   /* after the menu sheet has closed */
+    });
+  });
+  if (location.hash === '#free-help') {
+    window.addEventListener('load', function () { setTimeout(function () { goFreeHelp(false); }, 50); });
+  }
+
+  /* ---------------- "On this page" scroll-spy ---------------- */
+  var tocLinks = $$('.toc a');
+  if ('IntersectionObserver' in window && tocLinks.length) {
+    var spied = $$('[data-spy]'), visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { visible[en.target.dataset.spy] = en.isIntersecting; });
+      var cur = null;
+      spied.some(function (s) { if (visible[s.dataset.spy]) { cur = s.dataset.spy; return true; } return false; });
+      if (!cur) return;
+      tocLinks.forEach(function (l) {
+        if (l.getAttribute('href') === '#' + cur) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-20% 0px -60% 0px' });
+    spied.forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------------- toggletips (desktop popover, edge-clamped / mobile bottom sheet) ---------------- */
+  function place(tt) {
+    if (window.innerWidth <= 860) return;
+    tt.style.setProperty('--dx', '0px');
+    var r = tt.getBoundingClientRect(), vw = document.documentElement.clientWidth, dx = 0;
+    if (r.right > vw - 12) dx = vw - 12 - r.right;
+    if (r.left + dx < 12) dx = 12 - r.left;
+    tt.style.setProperty('--dx', Math.round(dx) + 'px');
+  }
+  var tips = [];
+  function closeAll(except) {
+    tips.forEach(function (b) {
+      if (b === except) return;
+      var tt = document.getElementById(b.getAttribute('aria-controls'));
+      if (tt) tt.classList.remove('open');
+      b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function bindTip(b) {
+    var tt = document.getElementById(b.getAttribute('aria-controls'));
+    tips.push(b);
+    b.closest('.tt-wrap').addEventListener('mouseenter', function () { place(tt); });
+    b.addEventListener('focus', function () { place(tt); });
+    b.addEventListener('click', function () {
+      var open = !tt.classList.contains('open');
+      closeAll(b);
+      if (open) place(tt);
+      tt.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    var x = $('[data-tt-close]', tt);
+    if (x) x.addEventListener('click', function (e) { e.stopPropagation(); tt.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); b.focus(); });
+  }
+  $$('[data-tt]').forEach(bindTip);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var openBtn = tips.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
+    closeAll(); if (openBtn) openBtn.focus();
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.tt-wrap')) closeAll(); });
+
+  /* ---------------- what-if: payoff (finance §3.8, formulas §13.3) ----------------
+     STAGE 4: the engine is BR.calc (one copy for every page); it always calculates – the old
+     "₪500 = cached reference values" shortcut is gone (finance §3.8). The amount is kept in the
+     shared state (plan.extra), so Plan and Consolidation quote the same extra. */
+  var range = $('[data-wi-range]'), num = $('[data-wi-num]'), live = $('[data-live]');
+  var bothWrap = $('[data-both-wrap]'), colSnow = $('[data-col-date="snow"]'), colAval = $('[data-col-date="aval"]');
+
+  function dots(n, of) { var h = ''; for (var i = 0; i < of; i++) h += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return '<span class="dots" aria-hidden="true">' + h + '</span><b class="num">' + n + ' of ' + of + '</b>'; }
+  /* PL-08: numbered "order debts finish" for the debts the method focuses on; a debt that
+     finishes from its own payments before it's the focus becomes a muted row outside the order */
+  function orderHTML(r, method) {
+    var n = 0, rows = '', muted = '';
+    r.payoff.forEach(function (d) {
+      /* NOA ROUND 2026-11-22 · B20: same two-line markup as the static lists */
+      var fig = method === 'snow' ? money(d.bal0) : d.rate.toFixed(1) + '%';
+      var meta = '<span class="o-meta o-meta-d"> · ' + fig + '</span>';
+      var figs = '<span class="o-figs"><span class="o-meta o-meta-m">' + fig + ' ·</span><span class="o-date"><span class="sr-only">, </span><small>around</small> ' + F.month(d.doneMonth) + '</span></span>';
+      if (!d.targeted) {
+        muted += '<p class="o-own-row"><span class="o-dash" aria-hidden="true"></span><span class="o-name">' + UI.esc(d.name) + meta + '</span>' + figs + ownTip() + '</p>';
+        return;
+      }
+      n++;
+      rows += '<li><span class="o-n" aria-hidden="true">' + n + '</span><span class="o-name">' + UI.esc(d.name) + meta + '</span>' + figs + '</li>';
+    });
+    return '<ol class="order">' + rows + '</ol>' + muted;
+  }
+  function setAll(key, html) { $$('[data-k="' + key + '"]').forEach(function (el) { el.innerHTML = html; }); }
+  function showBoth(on) { bothWrap.hidden = !on; colSnow.hidden = on; colAval.hidden = on; }
+
+  function renderPayoff(say) {
+    var P = V.payoff, extra = V.extra;
+    range.value = extra; num.value = extra;
+    range.setAttribute('aria-valuetext', money(extra));
+    range.style.setProperty('--fill', (extra / 2000 * 100) + '%');
+    $('[data-wi-zero]').hidden = extra !== 0;
+    $('#payoff').hidden = !P || V.severe;   /* no short-term debt left: nothing to compare */
+    var ax = $('[data-assume-extra]');
+    ax.textContent = money(extra) + ' a month extra toward debt, on top of minimum payments, starting now.';
+    ax.hidden = !P;   /* FIN-S9 */
+    if (!P) return;
+    var clause = short ? ' once step 1 frees it up' : '';
+    $('[data-assume]').innerHTML = extra > 0
+      ? 'Both put the same ' + bNum(P.budget) + " a month toward short-term debt: today's " + spanNum(P.minimums) + ', plus ' + spanNum(extra) + ' extra' + clause + '. Each paid-off payment moves to the next debt, with rates held constant and the extra starting now.'
+      : 'Both put the same ' + bNum(P.minimums) + " a month toward short-term debt: just today's payments, no extra. Each paid-off payment moves to the next debt, with rates held constant.";   /* CON N2 */
+    $('[data-wi-warn]').hidden = P.ok;
+    if (!P.ok) {
+      /* finance P3: never leave the previous amount's results on screen */
+      $$('[data-k]').forEach(function (el) { el.innerHTML = '–'; });
+      $('[data-order="snow"]').innerHTML = '<ol class="order"><li>–</li></ol>';
+      $('[data-order="aval"]').innerHTML = '<ol class="order"><li>–</li></ol>';
+      $('[data-compare]').textContent = '–';
+      $('[data-both]').textContent = '–';
+      showBoth(true);
+      return;
+    }
+    var s = P.snow, a = P.aval;
+    OWN_N = 0;
+    $('[data-order="snow"]').innerHTML = orderHTML(s, 'snow');
+    $('[data-order="aval"]').innerHTML = orderHTML(a, 'aval');
+    tips = tips.filter(function (x) { return document.body.contains(x); });
+    $$('[data-order] [data-tt]').forEach(bindTip);
+    var tail = ', assuming ' + money(P.budget) + ' a month toward debt and rates held constant.';
+    setAll('snow-int', money(s.interest)); setAll('aval-int', money(a.interest));
+    setAll('snow-date-s', 'Around ' + F.month(s.freeMonth)); setAll('aval-date-s', 'Around ' + F.month(a.freeMonth));
+    setAll('snow-date-sr', tail); setAll('aval-date-sr', tail);
+    setAll('snow-cleared', dots(s.cleared, P.count)); setAll('aval-cleared', dots(a.cleared, P.count));
+    if (P.both) {
+      $('[data-both]').innerHTML = '<b>Both:</b> free of short-term debt (not the mortgage) around <b>' + F.month(P.freeMonth) + '</b>.';   /* PO REVIEW 2026-12-17 · round 2 */
+      showBoth(true);
+    } else {
+      colSnow.innerHTML = 'Free of short-term debt (not the mortgage): around <b>' + F.month(s.freeMonth) + '</b>' + tail;
+      colAval.innerHTML = 'Free of short-term debt (not the mortgage): around <b>' + F.month(a.freeMonth) + '</b>' + tail;
+      showBoth(false);
+    }
+    /* compare line (finance §3.8): the cheaper method named; "clears debts sooner" only when true */
+    var c = P.compare, stick = " The better one is the one you're more likely to stick with.";
+    var cheap = c.kind === 'snowballCheaper' ? 'snowball' : 'avalanche', other = c.kind === 'snowballCheaper' ? 'avalanche' : 'snowball';
+    var otherFirst = c.kind === 'snowballCheaper' ? a.firstMonth : s.firstMonth;
+    function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+    $('[data-compare]').textContent = c.kind === 'same'
+      ? 'Both cost about the same in interest' + (c.soonerMethod ? ', and ' + c.soonerMethod + ' clears debts sooner' : '') + '. Either works.' + stick   /* CON-R4 */
+      : c.diff < 500
+      ? 'Here the difference is small: ' + cheap + ' costs ' + money(c.diff) + ' less in interest' + (c.otherSooner ? ', and ' + other + ' clears debts sooner' : '') + '. Either works.' + stick
+      : cap(cheap) + ' costs ' + money(c.diff) + ' less in interest.' + (c.firstSooner ? ' ' + cap(other) + ' clears your first debt sooner, around ' + F.month(otherFirst) + '.' : '');   /* CON-F9/R4: the date only for the first payoff */
+    if (say) announce('With ' + money(extra) + ' extra a month: free of short-term debt around ' + F.month(s.freeMonth) + ' (snowball) and ' + F.month(a.freeMonth) + ' (avalanche).');
+  }
+
+  var timer;
+  function update(extra) {
+    extra = Math.max(0, Math.min(2000, Math.round((+extra || 0) / 100) * 100));
+    BR.state.set('plan.extra', extra);
+    V = BR.state.derive(); C = V.consolidation;
+    renderStep2();
+    renderPayoff(true);
+  }
+  function announce(t) { clearTimeout(timer); timer = setTimeout(function () { live.textContent = t; }, 450); }
+  range.addEventListener('input', function () { update(range.value); });
+  num.addEventListener('change', function () { update(num.value); });
+  num.addEventListener('keydown', function (e) { if (e.key === 'Enter') update(num.value); });
+  renderPayoff(false);
+
+  /* ---------------- mobile menu sheet (X-02): focus trap, Esc/scrim close, focus return ---------------- */
+  var mOpen = $('[data-menu-open]'), sheet = $('#app-menu'), scrim = $('[data-menu-scrim]');
+  function mFocusables() { return $$('a[href], button:not([disabled])', sheet); }
+  function mShow() {
+    sheet.hidden = false; scrim.hidden = false; mOpen.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden'; mFocusables()[0].focus();
+  }
+  function mHide(returnFocus) {
+    if (sheet.hidden) return;
+    sheet.hidden = true; scrim.hidden = true; mOpen.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = ''; if (returnFocus !== false) mOpen.focus();
+  }
+  mOpen.addEventListener('click', mShow);
+  scrim.addEventListener('click', function () { mHide(); });
+  $('[data-menu-close]', sheet).addEventListener('click', function () { mHide(); });
+  $$('a', sheet).forEach(function (a) { a.addEventListener('click', function () { mHide(false); }); });
+  sheet.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); mHide(); return; }
+    if (e.key !== 'Tab') return;
+    var f = mFocusables(), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  window.addEventListener('resize', function () { if (window.innerWidth > 860) mHide(false); });
+
+  /* ---------------- "Show other states" toggle ---------------- */
+  /* NOA ROUND 2026-11-22 · B06: the toggle exists only with ?states / &states */
+  var rt = $('[data-ref-toggle]'), ref = $('#ref');
+  if (rt && /(^|[?&])states(=|&|$)/.test(location.search)) {
+    rt.hidden = false;
+    root.classList.add('states-on');   /* PO REVIEW 2026-12-17 · mobile QA #5: room at the page end for the pill */
+    rt.addEventListener('click', function () {
+      var show = ref.hidden;
+      ref.hidden = !show;
+      rt.setAttribute('aria-expanded', show ? 'true' : 'false');
+      $('[data-ref-label]', rt).textContent = show ? 'Hide other states' : 'Show other states';
+      if (show) { ref.scrollIntoView({ block: 'start' }); ref.focus({ preventScroll: true }); }
+    });
+  } else if (rt) {
+    rt.parentNode.removeChild(rt);
+  }
+
+  /* NOA ROUND 2026-11-22 · A03/B21: "Signed in as {name}", from sign-up, default Noa */
+  var userName = 'Noa';
+  try { var stored = sessionStorage.getItem('br-name'); if (stored && stored.trim()) userName = stored.trim(); } catch (e) {}
+  $$('[data-user-name]').forEach(function (el) { el.textContent = userName; });
+  $$('[data-user-initial]').forEach(function (el) { el.textContent = userName.charAt(0).toUpperCase(); });
+
+  /* STAGE 4 (decision #1): October lives in the shared state; the old added=oct link carry is gone. */
+
+  /* ---------------- motion failsafe ---------------- */
+  if (motion) setTimeout(function () { root.classList.add('settled'); }, 3200);
+})();
+</script>
+</body>
+</html>

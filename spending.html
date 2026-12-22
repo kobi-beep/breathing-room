@@ -1,0 +1,2492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending – Breathing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- FX-04: Heebo for the shekel sign only (U+20AA), after Figtree in --font -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&text=%E2%82%AA&display=swap" rel="stylesheet">
+<script>
+  /* Motion is opt-in: only when JS runs and the user hasn't asked for
+     reduced motion. Without this class everything renders in its final state. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+  }
+</script>
+<!--
+  SCORECARD ROUND 2026-12-01 (D22): review states open like on every other screen –
+    ?states  adds the "Show other states" panel (Empty month · Loading · Save error).
+  The old hashes stay as live aliases:
+    #empty       Empty month
+    #loading     Skeletons (held, so they can be inspected)
+    #save-error  The first "Add expense" save fails, the second succeeds
+  Address: ?month=2026-09&category=groceries, or ?month=2026-09&view=fixed (Fixed & committed view, A20).
+  ?added=oct (+ unsure=…) is kept in the address and on every in-app link (A29).
+-->
+<style>
+/* =====================================================================
+   TOKENS – copied from overview.html (approved). Additions at the end are
+   already defined in design-system.html (disabled, critical, control radius).
+   ===================================================================== */
+:root {
+  --background:        #F6F8FB;
+  --card:              #FFFFFF;
+  --border:            #E4E9F2;
+  --border-strong:     #CED7E6;
+  --muted:             #F1F5FB;
+
+  --foreground:        #0B1230;
+  --text:              #2B3550;
+  --muted-foreground:  #5B6785;
+  --disabled-foreground:#8792AB;
+
+  --primary:           #0064E0;
+  --primary-hover:     #0457CB;
+  --primary-deep:      #0049B0;
+  --primary-foreground:#FFFFFF;
+  --primary-tint:      #EBF3FE;
+  --primary-tint-2:    #D4E5FC;
+  --primary-mid:       #8DB8F2;
+  --ring:              #1876F2;
+
+  --attention:         #F2A918;
+  --attention-soft:    #F7D58A;
+  --attention-ink:     #8A5A00;
+  --attention-tint:    #FDF1D6;
+
+  /* system / input errors only, always with an icon. Never for money. */
+  --critical-ink:      #B0122E;
+  --critical-tint:     #FDE8EC;
+
+  --chart-in:          var(--primary);
+  --chart-out:         #1E2A55;
+  --chart-grid:        #EBEFF6;
+  --chart-limit:       #5B6785;
+
+  --font: "Figtree", "Heebo", system-ui, sans-serif;   /* Heebo = ₪ only (FX-04) */
+  --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px;
+  --text-xl: 20px; --text-2xl: 28px; --text-kpi: 40px;
+
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-control: 12px;
+  --radius-tag: 6px;
+  --radius-pill: 100px;
+  --shadow-card: 0 1px 2px rgba(11,18,48,.04);
+  --shadow-pop: 0 2px 4px rgba(11,18,48,.06), 0 16px 32px -12px rgba(11,18,48,.22);
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  --sidebar-w: 248px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 10px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 80;
+  background: var(--foreground); color: #fff; padding: 12px 18px;
+  border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+/* =====================================================================
+   SHELL – identical to overview.html
+   ===================================================================== */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: var(--s-6);
+  padding: var(--s-6) var(--s-4);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 var(--s-3);
+  color: var(--foreground); text-decoration: none;
+  font-weight: 700; font-size: 18px; letter-spacing: -0.01em;
+}
+.logo-mark { position: relative; flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary); }
+.logo-mark::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); top: 3px; right: 3px; }
+.nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px;
+  color: var(--text); text-decoration: none;
+  font-size: 15px; font-weight: 600;
+  transition: background-color .15s;
+}
+.nav a svg { flex: 0 0 22px; color: var(--muted-foreground); }
+.nav a:hover { background: var(--muted); }
+/* Spending lives under Overview (IA), so Overview stays highlighted.
+   It's a link back, not the current page, so no aria-current="page". */
+.nav a.is-section { background: var(--primary-tint); color: var(--primary-deep); }
+.nav a.is-section svg { color: var(--primary); }
+.rail-action { padding: 0 var(--s-1); }
+.rail-action .btn { width: 100%; }
+.signed {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 var(--s-3);
+  font-size: 13px; font-weight: 600; color: var(--muted-foreground);
+}
+.signed .av {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary-tint); color: var(--primary-deep); font-size: 12px; font-weight: 800;
+}
+.signed b { color: var(--foreground); font-weight: 700; }
+.side-foot { margin-top: auto; display: grid; gap: 2px; padding-top: var(--s-4); border-top: 1px solid var(--border); }
+.side-foot a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-3);
+  border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-decoration: none;
+}
+.side-foot a:hover { background: var(--muted); color: var(--foreground); }
+.topbar, .monthbar, .tabbar { display: none; }
+
+/* =====================================================================
+   PAGE
+   ===================================================================== */
+main { padding: var(--s-8) var(--s-10) var(--s-12); }
+main:focus { outline: none; }
+.page { max-width: 1160px; margin: 0 auto; }
+/* Page header (DB-13/PL-20): breadcrumb above, then the h1 row; actions sit on the h1 line */
+.page-head { margin-bottom: var(--s-6); }
+.head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-6); flex-wrap: wrap; }
+h1 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1.2; }
+.head-actions { display: flex; align-items: center; gap: var(--s-3); }
+
+/* Breadcrumb – 14/700, above the h1 */
+.crumbs { margin-bottom: 4px; }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; }
+.crumbs li { display: inline-flex; align-items: center; gap: 4px; }
+.crumbs a {
+  display: inline-flex; align-items: center; padding: 12px 6px; margin: -12px -6px;
+  color: var(--primary); text-decoration: none; border-radius: 8px;
+}
+.crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.crumbs svg { color: #A9B3C8; }
+.crumbs [aria-current="page"] { color: var(--muted-foreground); }
+
+/* Month selector (shared) */
+.month-sel {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: var(--radius-pill);
+  background: var(--card); border: 1px solid var(--border-strong);
+}
+.ms-arrow {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; cursor: pointer; color: var(--foreground);
+}
+.ms-arrow:hover { background: var(--muted); }
+.ms-arrow[aria-disabled="true"] { color: #A9B3C8; cursor: default; }
+.ms-arrow[aria-disabled="true"]:hover { background: transparent; }
+.ms-name {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 var(--s-3);
+  border: 0; background: transparent; border-radius: var(--radius-pill); cursor: pointer;
+  font-size: 15px; font-weight: 700; color: var(--foreground); white-space: nowrap;
+}
+.ms-name:hover { background: var(--muted); }
+.ms-list {
+  position: absolute; z-index: 20; top: calc(100% + 8px); right: 0;
+  width: 240px; padding: var(--s-2);
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-pop);
+}
+.ms-list[hidden] { display: none; }
+.ms-list h3 { padding: 8px 12px 6px; font-size: 13px; font-weight: 700; color: var(--muted-foreground); letter-spacing: .02em; }
+.ms-list ul { list-style: none; margin: 0; padding: 0; }
+.ms-list button {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  min-height: 44px; padding: 0 12px; border: 0; background: transparent; border-radius: 10px;
+  font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; text-align: left;
+}
+.ms-list button:hover { background: var(--muted); }
+.ms-list button[aria-current="true"] { background: var(--primary-tint); color: var(--primary-deep); font-weight: 700; }
+
+/* Buttons (shared) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius-pill); border: 0; cursor: pointer;
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, transform .15s var(--ease), box-shadow .15s;
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-soft { background: var(--primary-tint); color: var(--primary-deep); }
+.btn-soft:hover { background: var(--primary-tint-2); }
+.btn-outline { background: #fff; color: var(--foreground); border: 1px solid var(--border-strong); font-size: 14px; }
+.btn-outline:hover { background: var(--muted); }
+.btn[aria-disabled="true"] { background: var(--border); color: var(--disabled-foreground); box-shadow: none; cursor: default; transform: none; }
+.btn .spin { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.icon-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; flex: 0 0 auto;
+}
+.icon-btn:hover { background: var(--muted); color: var(--foreground); }
+
+/* Grid + card (shared) */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-6); }
+.span-12 { grid-column: span 12; } .span-4 { grid-column: span 4; } .span-8 { grid-column: span 8; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--s-7);
+  min-width: 0;
+}
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+h2 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); line-height: 1.3; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.chip-grey { background: var(--muted); color: var(--muted-foreground); }
+.updated { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; border-radius: 6px; background: var(--primary-tint); color: var(--primary-deep); font-size: 12px; font-weight: 700; line-height: 18px; }
+.updated::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+
+/* Info toggletip (shared, from Share to debt) */
+.tt-wrap { position: relative; display: inline-flex; }
+.info-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -8px -12px -6px;
+  border: 0; background: transparent; border-radius: 50%; color: var(--muted-foreground); cursor: pointer;
+}
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--primary); }
+.tt {
+  position: absolute; z-index: 15; left: 50%; bottom: calc(100% + 10px); transform: translateX(-30%);
+  width: 280px; padding: 12px 14px; border-radius: 12px;
+  background: var(--foreground); color: #fff;
+  font-size: 13px; font-weight: 500; line-height: 1.45;
+  box-shadow: var(--shadow-pop);
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+}
+.tt::after { content: ""; position: absolute; top: 100%; left: 30%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--foreground); }
+.tt-wrap:hover .tt, .tt-wrap:focus-within .tt, .tt.open { opacity: 1; visibility: visible; }
+
+/* ---------- 1. Month total + split ---------- */
+.total {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-8);
+  padding: var(--s-6) var(--s-7);
+}
+.kpi-label { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: var(--muted-foreground); }
+.kpi-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: #E9ECF4; color: var(--chart-out); }
+.kpi-val {
+  display: block; margin-top: 8px;
+  font-size: var(--text-kpi); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05;
+  color: var(--foreground);
+}
+.total-split { padding-left: var(--s-8); border-left: 1px solid var(--border); min-width: 0; }
+.split-labels { display: flex; justify-content: space-between; gap: var(--s-4); }
+.split-labels div { display: grid; gap: 2px; }
+.split-labels div:last-child { text-align: right; justify-items: end; }
+.sl-name { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+.sl-name i { width: 12px; height: 12px; border-radius: 4px; }
+.sl-val { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); }
+.sl-val small { font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+.split { display: flex; gap: 4px; height: 14px; margin-top: 10px; }
+.split b { display: block; height: 100%; border-radius: 99px; }
+.split .fx { background: repeating-linear-gradient(135deg, #C9D3E6 0 4px, #BCC7DD 4px 7px); }
+.split .fl { background: var(--primary); }
+
+/* ---------- 2. Category list (master) ---------- */
+.work { align-items: start; }
+.cats { padding: var(--s-6) var(--s-4) var(--s-4); }
+.cats .card-head { padding: 0 var(--s-3); align-items: center; justify-content: flex-start; gap: 6px; }
+.cat-cap {
+  display: grid; grid-template-columns: minmax(0,1fr) auto 40px; gap: 12px;
+  margin-top: var(--s-3); padding: 0 var(--s-3) 0 var(--s-4);
+  font-size: 13px; font-weight: 700; color: var(--muted-foreground); letter-spacing: .01em;
+}
+.cat-cap span:last-child { grid-column: 2 / 4; text-align: right; }
+/* OV-06/SP-03/X-04 list-row divider: border-top on the li, inside the card
+   padding, no radius. The radius belongs to the hover/selected background only. */
+.cl { list-style: none; margin: 4px var(--s-3) 0; padding: 0; }
+.cl li + li { border-top: 1px solid var(--border); }
+
+/* Category selector row: button, aria-current on the selected one */
+.cbtn {
+  position: relative; width: calc(100% + 2 * var(--s-3)); margin: 2px calc(-1 * var(--s-3));
+  display: grid; gap: 6px;
+  padding: 10px var(--s-3) 11px var(--s-4);
+  border: 0; background: transparent; border-radius: var(--radius-control);
+  text-align: left; cursor: pointer; color: var(--foreground);
+  transition: background-color .15s;
+}
+/* SP-03: 8px share bar, same as Overview, relative to the largest category */
+.c-bar { display: block; height: 8px; border-radius: 99px; background: var(--muted); overflow: hidden; }
+.cbtn[aria-current="true"] .c-bar { background: #fff; }
+.c-bar b { display: block; height: 100%; width: var(--w); border-radius: 99px; background: var(--primary); }
+.c-note { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+/* SP-01: Debt payments is pinned last, with a way to its real home */
+.c-more {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -6px 0 2px var(--s-1);
+  font-size: 14px; font-weight: 700; color: var(--primary); text-decoration: none;
+}
+.c-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* SP-05: quiet white bridge to the plan (no cobalt on Spending, C-4) */
+.col { display: grid; gap: var(--s-6); align-content: start; min-width: 0; }
+.quiet-bridge { display: grid; gap: 6px; padding: var(--s-5) var(--s-6); }
+.quiet-bridge p { font-size: 15px; font-weight: 600; color: var(--foreground); }
+.quiet-bridge .link { justify-self: start; }
+.link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; font-weight: 700; color: var(--primary); text-decoration: none;
+}
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cbtn:hover { background: var(--muted); }
+.cbtn:focus-visible { outline-offset: 0; border-radius: var(--radius-control); }
+.cbtn[aria-current="true"] { background: var(--primary-tint); }
+.cbtn[aria-current="true"]::before {
+  content: ""; position: absolute; left: 4px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--primary);
+}
+.cbtn[aria-current="true"] .c-name { color: var(--primary-deep); }
+.c-l1 { display: grid; grid-template-columns: minmax(0,1fr) auto 40px; gap: 12px; align-items: baseline; }
+.c-name { font-size: 15px; font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-amt { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.c-share { font-size: 14px; font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums; text-align: right; }
+.c-l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; line-height: 1.35; }
+.c-chev { display: none; }
+
+/* NEW · Text tag (Fixed, Flexible, Payment n of N, Manual…). Text, never colour alone. */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 7px; border-radius: var(--radius-tag);
+  border: 1px solid var(--border-strong); background: #fff;
+  font-size: 12px; font-weight: 700; line-height: 18px; color: var(--muted-foreground); white-space: nowrap;
+}
+.tag.blue { border-color: #B8D2F7; background: var(--primary-tint); color: var(--primary-deep); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+/* NOA ROUND 2026-11-22 (A10): an installment's full price is meta next to its payment tag,
+   never a second price in the amount column */
+.tag-meta { align-self: center; font-size: 13px; font-weight: 600; color: var(--muted-foreground); white-space: nowrap; }
+/* B18: plain meaning of the split, at its first mention */
+.split-note { margin-top: 10px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+
+/* NEW · Comparison line ("vs your usual") – neutral by design, glyph + words */
+.vs { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text); }
+.vs svg { flex: 0 0 auto; color: var(--muted-foreground); }
+.vs.about { color: var(--muted-foreground); }
+
+/* ---------- 3. Transactions (detail) ---------- */
+.tx {
+  position: sticky; top: var(--s-6);
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - 48px);
+  padding: 0; overflow: hidden;
+}
+.tx-head { padding: var(--s-6) var(--s-7) 0; }
+.tx-back { display: none; }
+.tx-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+.tx-title h2:focus { outline: none; }
+.tx-sum { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.tx-sum small { margin-left: 6px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); letter-spacing: 0; }
+.tx-body { overflow: auto; padding: 0 var(--s-7) var(--s-5); scrollbar-width: thin; }
+
+/* Explainer strip (charge-date rule). SP-09: plain, no spot illustration in a data card. */
+.strip {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: var(--s-4) 0 var(--s-2); padding: 12px var(--s-4);
+  border-radius: var(--radius-inner); background: var(--muted);
+}
+.strip svg { flex: 0 0 auto; margin-top: 2px; color: var(--muted-foreground); }
+.strip p { font-size: 14px; font-weight: 500; color: var(--text); }
+
+/* NEW · Transactions table (desktop) */
+.ttable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ttable thead th {
+  position: sticky; top: 0; z-index: 1; background: #fff;
+  text-align: left; font-size: 13px; font-weight: 700; color: var(--muted-foreground);
+  padding: 12px 10px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.ttable th.r, .ttable td.r { text-align: right; }
+.ttable td { padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); }
+.ttable th:first-child, .ttable td:first-child { padding-left: 4px; }
+.ttable th:last-child, .ttable td:last-child { padding-right: 4px; }
+.ttable tbody tr { transition: background-color .15s; }
+.ttable tbody tr.clickable { cursor: pointer; }
+.ttable tbody tr.clickable:hover { background: #FAFBFD; }
+.ttable tbody tr.open { background: var(--primary-tint); }
+.ttable .amt { font-size: 15px; font-weight: 700; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ttable .amt.neg { color: var(--muted-foreground); }
+.ttable .date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ttable .pay { font-size: 14px; white-space: nowrap; }   /* SP-09: card names never wrap */
+.m-btn {
+  display: flex; align-items: center; min-height: 44px; padding: 0; margin: 0;
+  border: 0; background: none; cursor: pointer; text-align: left;
+  font-size: 15px; font-weight: 700; color: var(--foreground); line-height: 1.3;
+}
+.m-btn:hover { color: var(--primary-deep); text-decoration: underline; text-underline-offset: 3px; }
+.m-btn:focus-visible { outline-offset: 2px; border-radius: 6px; }
+.m-static { display: block; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--foreground); line-height: 1.3; }
+.m-help { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+tr.summary td { background: #FBFCFE; }
+tr.is-new td { animation: newrow 2.4s ease-out 1; background: #F2F7FF; }
+@keyframes newrow { 0% { background: var(--primary-tint-2); } 100% { background: #F2F7FF; } }
+
+/* Transactions list (mobile) */
+.tlist { display: none; list-style: none; margin: 0; padding: 0; }
+
+/* ---------- Empty month ---------- */
+.empty {
+  display: grid; justify-items: center; gap: 10px; padding: var(--s-12) var(--s-6);
+  text-align: center; border: 2px dashed #C9D6EC; border-radius: var(--radius-card); background: #FAFBFD;
+}
+.empty h2 { font-size: 20px; }
+.empty .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+
+/* ---------- Skeletons ---------- */
+.sk { display: block; border-radius: 10px; background: linear-gradient(90deg, #EEF2F8 0%, #F6F8FC 50%, #EEF2F8 100%); background-size: 200% 100%; animation: sh 1.4s linear infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+
+/* ---------- Footer ---------- */
+.foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px;
+  margin-top: var(--s-10); padding-top: var(--s-5); border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--muted-foreground);
+}
+.foot p + p { margin-top: 2px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--primary); text-decoration: none; }
+.foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* =====================================================================
+   FIX ROUND 2026-11-22 – shared shell pieces (identical on every app screen)
+   ===================================================================== */
+/* Mobile menu sheet (X-02) */
+.sheet-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(11,18,48,.32); }
+.sheet {
+  position: fixed; z-index: 91; left: 0; right: 0; bottom: 0;
+  max-height: calc(100vh - 40px); overflow: auto;
+  padding: var(--s-2) var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom));
+  background: #fff; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: 0 -16px 40px -16px rgba(11,18,48,.35);
+}
+.sheet[hidden], .sheet-scrim[hidden] { display: none; }
+.sheet-grab { display: block; width: 40px; height: 4px; margin: 0 auto var(--s-2); border-radius: 99px; background: var(--border-strong); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.sheet-head h2 { font-size: 18px; }
+.sheet-head .icon-btn { margin-right: -10px; }
+.sheet .signed { padding: 0; margin-top: var(--s-2); font-size: 15px; }
+.sheet-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; border-top: 1px solid var(--border); }
+.sheet-list li { border-bottom: 1px solid var(--border); }
+.sheet-list a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; font-size: 16px; font-weight: 600; color: var(--foreground); text-decoration: none;
+}
+.sheet-list a svg { flex: 0 0 auto; color: #A9B3C8; }
+.sheet-list a:hover { color: var(--primary-deep); }
+.sheet-list a:hover svg { color: var(--primary); }
+.motion .sheet.enter { animation: sheetup .25s var(--ease); }
+@keyframes sheetup { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+body.sheet-open { overflow: hidden; }
+
+/* NOA ROUND 2026-11-22 – shared shell: B12 free help, B21 name (identical to overview.html) */
+.signed > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.side-foot a.help-item { gap: 10px; color: var(--foreground); }
+.side-foot a.help-item svg { flex: 0 0 auto; color: var(--primary); }
+.sheet-list .sheet-signed .signed { min-height: 52px; margin: 0; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+/* =====================================================================
+   SCORECARD ROUND 2026-12-01 – Spending
+   ===================================================================== */
+/* D22 shell: free help in the menu sheet carries the rail's chat icon */
+.sheet-list a .sh-l { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.sheet-list a .sh-l svg { color: var(--primary); }
+/* A29: one "Updated with October" marker per screen, next to the h1 */
+.h1-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
+.updated[hidden] { display: none; }
+/* A20: "Fixed & committed" in block 1 is a control that opens its own view */
+.sl-btn {
+  display: grid; gap: 2px; justify-items: start; min-height: 44px; min-width: 0;
+  margin: -6px -10px; padding: 6px 10px; border: 0; border-radius: var(--radius-control);
+  background: transparent; text-align: left; cursor: pointer; color: inherit;
+  transition: background-color .15s;
+}
+.sl-btn:hover { background: var(--muted); }
+.sl-btn[aria-current="true"] { background: var(--primary-tint); }
+.sl-btn:focus-visible { outline-offset: 0; border-radius: var(--radius-control); }
+.sl-cue { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--primary); }
+.sl-btn:hover .sl-cue { text-decoration: underline; text-underline-offset: 3px; }
+/* Fixed & committed view: groups by category, each with its subtotal */
+.ttable tbody.grp + tbody.grp tr.grp-h > * { border-top: 12px solid #fff; }
+.ttable tr.grp-h th, .ttable tr.grp-h td { padding-top: 12px; padding-bottom: 8px; background: var(--muted); }
+.ttable tr.grp-h th { font-size: 14px; font-weight: 700; color: var(--foreground); text-align: left; }
+.ttable tr.grp-h .grp-n { font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+.ttable tfoot th, .ttable tfoot td { padding: 12px 10px; border-top: 2px solid var(--border-strong); font-weight: 700; color: var(--foreground); }
+.ttable tfoot th { text-align: left; font-size: 15px; padding-left: 4px; }
+.reset-row { display: flex; justify-content: flex-start; margin: 0 0 var(--s-2); }
+.reset-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px;
+  border: 0; background: transparent; cursor: pointer;
+  font-size: 14px; font-weight: 700; color: var(--primary);
+}
+.reset-btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tlist .grp-li { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px 8px; font-size: 14px; font-weight: 700; color: var(--foreground); }
+.tlist .grp-li .num { font-variant-numeric: tabular-nums; }
+.tlist .grp-total { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px; border-top: 2px solid var(--border-strong) !important; font-size: 15px; font-weight: 700; color: var(--foreground); }
+/* D22: design-reference states, only with ?states (same pattern as the other screens) */
+.ref-toggle {
+  position: fixed; z-index: 80; right: 16px; bottom: 16px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1px dashed #A9B6CE; border-radius: var(--radius-pill); background: rgba(255,255,255,.96);
+  box-shadow: var(--shadow-pop); cursor: pointer;
+  font-size: 13px; font-weight: 700; color: var(--muted-foreground);
+}
+.ref-toggle:hover { color: var(--foreground); border-color: var(--muted-foreground); }
+.ref[hidden], .ref-toggle[hidden] { display: none; }
+.ref { margin-top: var(--s-12); padding: var(--s-7); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); background: #FBFCFE; }
+.ref-eb { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
+.ref > h2 { margin-top: 4px; }
+.ref > h2:focus { outline: none; }
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s-6); margin-top: var(--s-5); }
+.ref-item { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+.ref-item > h3 { font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.ref-item .card { padding: var(--s-5); }
+.ref-item .empty { padding: var(--s-8) var(--s-5); }
+.ref-item .errblock { margin-top: 0; }
+.ref-live { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.ref-live a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--primary); }
+
+/* =====================================================================
+   Side panel (transaction detail) + Dialog (Add an expense)
+   ===================================================================== */
+.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(11,18,48,.28); }
+.scrim[hidden], .drawer[hidden], .modal[hidden] { display: none; }
+.drawer {
+  position: fixed; z-index: 61; top: 0; right: 0; bottom: 0;
+  width: min(460px, 100%);
+  display: flex; flex-direction: column;
+  background: #fff; border-left: 1px solid var(--border);
+  box-shadow: -24px 0 48px -24px rgba(11,18,48,.35);
+}
+.dr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: var(--s-4) var(--s-4) 0 var(--s-7); }
+.dr-top .eyebrow { font-size: 14px; font-weight: 700; color: var(--primary); }
+.dr-body { flex: 1; overflow: auto; padding: var(--s-2) var(--s-7) var(--s-7); }
+.dr-body h2 { font-size: 22px; letter-spacing: -0.02em; }
+.dr-body h2:focus { outline: none; }
+.dr-amt { margin-top: 6px; font-size: 36px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.dr-tags { margin-top: 12px; }
+.facts { margin: var(--s-5) 0 0; display: grid; border-top: 1px solid var(--border); }
+.facts > div { display: grid; grid-template-columns: 130px minmax(0,1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.facts dt { font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+.facts dd { margin: 0; font-size: 15px; font-weight: 600; color: var(--foreground); }
+.facts dd small { display: block; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.dr-cat { margin-top: var(--s-5); }
+/* FIX ROUND 1 · QA-S1: "Is this installment interest-free or with interest?" in the detail panel */
+.dr-int { margin-top: var(--s-5); padding: var(--s-4); border-radius: var(--radius-inner); background: var(--muted); }
+.dr-int[hidden] { display: none; }
+.dr-int h3 { font-size: 16px; font-weight: 700; color: var(--foreground); }
+.dr-int .hint { margin-top: 6px; font-size: 14px; color: var(--text); }
+.dr-int fieldset { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin: var(--s-3) 0 0; border: 0; padding: 0; }
+.dr-int fieldset label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: #fff; font-size: 15px; font-weight: 600; color: var(--foreground); cursor: pointer; }
+.dr-int fieldset input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.dr-int fieldset label:focus-within { outline: 3px solid var(--ring); outline-offset: 2px; }
+.dr-int-st { margin-top: var(--s-3); font-size: 14px; font-weight: 600; color: var(--foreground); }
+.dr-int-st:empty { display: none; }
+.dr-int-st a { color: var(--primary); font-weight: 700; }
+.dr-remove { margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--border); }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: var(--s-4); border-radius: var(--radius-inner); background: var(--muted); }
+.confirm p { flex: 1 1 100%; font-size: 15px; font-weight: 700; color: var(--foreground); }
+.confirm[hidden] { display: none; }
+
+.modal {
+  position: fixed; z-index: 61; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 48px); overflow: auto;
+  background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-pop);
+  padding: var(--s-7);
+}
+.mo-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mo-top h2 { font-size: 22px; letter-spacing: -0.02em; }
+.mo-top p { margin-top: 4px; font-size: 15px; color: var(--text); }
+.mo-top .icon-btn { margin: -8px -10px 0 0; }
+.mo-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: var(--s-6); }
+
+/* NEW · Form fields (input with ₪ prefix, select, radio, helper, error) */
+.field { display: grid; gap: 6px; margin-top: var(--s-5); }
+.field > label, .field legend { font-size: 14px; font-weight: 700; color: var(--foreground); padding: 0; }
+.field .opt { font-weight: 600; color: var(--muted-foreground); }
+fieldset.field { border: 0; margin-inline: 0; padding: 0; min-width: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+.row2 .field { align-content: start; }
+.input {
+  width: 100%; min-height: 48px; padding: 0 14px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-control);
+  background: #fff; color: var(--foreground); font-size: 16px; font-weight: 600;
+  transition: border-color .15s, box-shadow .15s;
+}
+.input:hover { border-color: #A9B6CE; }
+.input:focus-visible { outline: 3px solid var(--ring); outline-offset: 1px; border-color: var(--primary); border-radius: var(--radius-control); }
+.input[aria-invalid="true"] { border-color: var(--critical-ink); box-shadow: inset 0 0 0 1px var(--critical-ink); }
+.input:disabled { background: var(--muted); color: var(--disabled-foreground); cursor: not-allowed; }
+select.input {
+  appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230B1230' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;
+}
+.prefix { position: relative; }
+.prefix span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 700; color: var(--muted-foreground); pointer-events: none; }
+.prefix .input { padding-left: 32px; }
+.help { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.ferr { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; font-weight: 700; color: var(--critical-ink); }
+.ferr svg { flex: 0 0 auto; margin-top: 1px; }
+.ferr[hidden] { display: none; }
+.radio {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px;
+  border: 1px solid #B8D2F7; border-radius: var(--radius-control); background: #F7FAFF;
+  font-size: 15px; font-weight: 600; color: var(--foreground); cursor: pointer;
+}
+.radio input { appearance: none; -webkit-appearance: none; margin: 0; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--primary); display: grid; place-items: center; flex: 0 0 auto; }
+.radio input::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); transform: scale(0); transition: transform .15s var(--ease); }
+.radio input:checked::after { transform: scale(1); }
+.radio input:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 50%; }
+.errblock { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-top: var(--s-5); border-radius: var(--radius-inner); background: var(--muted); }
+.errblock[hidden] { display: none; }
+.errblock p { font-size: 15px; font-weight: 600; color: var(--foreground); }
+.errblock svg { flex: 0 0 auto; color: var(--foreground); }
+
+/* NEW · Toast with Undo (navy, like the info toggletip) */
+.toast {
+  position: fixed; z-index: 70; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 4px 6px 4px 14px; max-width: calc(100% - 32px);
+  background: var(--foreground); color: #fff; border-radius: 16px; box-shadow: var(--shadow-pop);
+  font-size: 15px; font-weight: 600;
+}
+.toast[hidden] { display: none; }
+.toast svg { flex: 0 0 auto; }
+.toast button {
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+  font-weight: 800; color: #9CC3FF;
+}
+.toast button:hover { background: rgba(255,255,255,.08); }
+.toast button[hidden] { display: none; }
+.toast :focus-visible { outline-color: #fff; }
+
+/* =====================================================================
+   MOTION – same system as Overview. Off under reduced motion; .settled failsafe.
+   ===================================================================== */
+.motion .rise { opacity: 0; transform: translateY(10px); animation: rise .5s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.motion .split b { transform: scaleX(0); transform-origin: left; animation: grow .9s var(--ease) .45s forwards; }
+.motion .cl.first li { opacity: 0; transform: translateY(6px); animation: rise .45s var(--ease) forwards; animation-delay: calc(200ms + var(--i, 0) * 35ms); }
+.motion .drawer.enter { animation: slidein .28s var(--ease); }
+.motion .modal.enter { animation: popin .22s var(--ease); }
+.motion .toast.enter { animation: toastin .25s var(--ease); }
+.motion .bub-float { animation: floaty 6s ease-in-out infinite alternate; }
+.motion .toast .pop-bub { animation: bubpop .6s var(--ease); transform-origin: center; }
+.settled .rise, .settled .split b, .settled .cl.first li {
+  animation: none !important; opacity: 1 !important; transform: none !important;
+}
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes grow { to { transform: scaleX(1); } }
+@keyframes slidein { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes popin { from { transform: translate(-50%, -46%); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+@keyframes toastin { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+@keyframes floaty { from { transform: translateY(2px); } to { transform: translateY(-3px); } }
+@keyframes bubpop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width: 1240px) {
+  :root { --sidebar-w: 220px; }
+  main { padding: var(--s-6) var(--s-6) var(--s-12); }
+  .kpi-val { font-size: 32px; }
+  .total { gap: var(--s-6); }
+  .total-split { padding-left: var(--s-6); }
+}
+/* Under 1100 the 4/8 master-detail gets too narrow for the table:
+   categories go full width (2 columns), transactions follow below. */
+@media (max-width: 1100px) {
+  .span-4, .span-8 { grid-column: span 12; }
+  .tx { position: static; max-height: none; }
+  .tx-body { overflow: visible; }
+  .cl { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--s-4) + 2 * var(--s-3)); }
+  .cl li:nth-child(2) { border-top: 0; }
+  .cat-cap { display: none; }
+  .total { grid-template-columns: minmax(0,1fr) auto; }
+  .total-split { grid-column: 1 / -1; grid-row: 2; padding-left: 0; border-left: 0; padding-top: var(--s-5); border-top: 1px solid var(--border); }
+}
+
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .sidebar { display: none; }
+  body { padding-bottom: 76px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 60px; padding: 0 var(--s-4);
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .topbar .logo { padding: 0; font-size: 16px; }
+  .topbar .right { display: flex; align-items: center; gap: 4px; }
+  .topbar .btn { padding: 0 14px; font-size: 14px; }
+  /* X-03: the month bar scrolls away on scroll-down, returns on scroll-up */
+  .monthbar {
+    position: sticky; top: 60px; z-index: 25;
+    display: flex; justify-content: center;
+    padding: 6px var(--s-4);
+    background: rgba(246,248,251,.94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    transition: transform .25s var(--ease);
+  }
+  .monthbar.is-away { transform: translateY(calc(-100% - 1px)); }
+  .monthbar .month-sel { border-color: var(--border); }
+  .head-actions { display: none; }
+
+  .tabbar {
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    height: 68px; padding-bottom: env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--border);
+  }
+  .tabbar a {
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    font-size: 13px; font-weight: 700; color: var(--muted-foreground); text-decoration: none;
+  }
+  .tabbar a.is-section { color: var(--primary-deep); }
+  .tabbar a.is-section svg { color: var(--primary); }
+  .tabbar .pillbg { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 99px; }
+  .tabbar a.is-section .pillbg { background: var(--primary-tint); }
+
+  main { padding: var(--s-4) var(--s-4) var(--s-8); }
+  .page-head { margin-bottom: var(--s-3); }
+  h1 { font-size: 22px; }
+  .col { gap: var(--s-4); }
+  .quiet-bridge { padding: var(--s-4) var(--s-5); }
+  .grid { gap: var(--s-4); }
+  .card { padding: var(--s-5); border-radius: 18px; }
+
+  .total { grid-template-columns: 1fr; gap: var(--s-4); padding: var(--s-5); }
+  .kpi-val { font-size: 32px; }
+  .total-split { grid-row: auto; padding-top: var(--s-4); }
+  .sl-val { font-size: 18px; }
+  .total .btn { width: 100%; }
+
+  /* List → drill-in */
+  .cats { padding: var(--s-5) var(--s-2) var(--s-2); }
+  .cl { display: block; margin: 4px var(--s-2) 0; }
+  .cl li:nth-child(2) { border-top: 1px solid var(--border); }
+  .cbtn { width: calc(100% + 2 * var(--s-2)); margin: 2px calc(-1 * var(--s-2)); grid-template-columns: minmax(0,1fr) 18px; column-gap: 8px; padding-left: var(--s-3); padding-right: var(--s-2); }
+  .cbtn[aria-current="true"] { background: transparent; }
+  .cbtn[aria-current="true"]:hover { background: var(--muted); }
+  .cbtn[aria-current="true"] .c-bar { background: var(--muted); }
+  .cbtn[aria-current="true"]::before { display: none; }
+  .cbtn[aria-current="true"] .c-name { color: var(--foreground); }
+  .c-l1, .c-l2, .c-bar { grid-column: 1; }
+  .c-chev { display: block; grid-column: 2; grid-row: 1 / span 3; align-self: center; color: #A9B3C8; }
+
+  .tx { display: none; }
+  body.drill { overflow: hidden; }
+  body.drill .tx {
+    display: flex; position: fixed; inset: 0; z-index: 40;
+    max-height: none; border: 0; border-radius: 0; overflow: auto; background: #fff;
+  }
+  .tx-head { padding: 0 var(--s-4); }
+  .tx-back {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; align-items: center; height: 60px; margin: 0 calc(-1 * var(--s-4)); padding: 0 var(--s-2);
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .tx-back button {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px;
+    border: 0; background: transparent; border-radius: 12px; cursor: pointer;
+    font-size: 15px; font-weight: 700; color: var(--primary);
+  }
+  .tx-title { margin-top: var(--s-4); }
+  .tx-body { overflow: visible; padding: 0 var(--s-4) var(--s-8); }
+
+  .ttable { display: none; }
+  .tlist { display: block; margin-top: var(--s-2); }
+  .tlist li + li { border-top: 1px solid var(--border); }
+  .trow {
+    width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px;
+    padding: 14px 4px; border: 0; background: transparent; text-align: left; cursor: pointer; color: var(--text);
+    border-radius: 12px;
+  }
+  .trow:focus-visible { outline-offset: -3px; }
+  div.trow { cursor: default; }
+  .trow.is-new { background: #F2F7FF; }
+  .t-m { font-size: 15px; font-weight: 700; color: var(--foreground); line-height: 1.3; }
+  .t-a { font-size: 15px; font-weight: 700; color: var(--foreground); font-variant-numeric: tabular-nums; text-align: right; }
+  .t-meta { grid-column: 1 / -1; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+  .t-tags { grid-column: 1 / -1; }
+
+  .drawer { width: 100%; border-left: 0; }
+  .dr-top { padding: var(--s-2) var(--s-2) 0 var(--s-5); }
+  .dr-body { padding: var(--s-2) var(--s-5) var(--s-8); }
+  .facts > div { grid-template-columns: 1fr; gap: 2px; }
+
+  .modal { inset: 0; left: 0; top: 0; transform: none; width: 100%; max-height: none; height: 100%; border-radius: 0; padding: var(--s-5); }
+  .motion .modal.enter { animation: slidein .25s var(--ease); }
+  .row2 { grid-template-columns: 1fr; gap: 0; }
+  .mo-acts { flex-direction: column-reverse; }
+  .mo-acts .btn { width: 100%; }
+
+  .toast { bottom: 84px; }
+  .foot { display: block; }
+  .foot > * + * { margin-top: 10px; }
+}
+@media (max-width: 360px) {
+  /* 320: logo mark only (name stays in the accessibility tree), so the top bar fits */
+  .topbar .logo { font-size: 0; gap: 0; }
+}
+@media (max-width: 400px) {
+  .topbar .btn svg { display: none; }
+  .topbar .btn { padding: 0 12px; font-size: 13px; }
+}
+/* SCORECARD ROUND 2026-12-01 – Spending, narrow */
+@media (max-width: 1100px) { .ref-grid { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .sl-btn[aria-current="true"] { background: transparent; }
+  .sl-btn[aria-current="true"]:hover { background: var(--muted); }
+  .ref { padding: var(--s-4); margin-top: var(--s-10); }
+  .ref-toggle { bottom: 84px; right: 12px; }
+  .reset-row { margin-top: var(--s-2); }
+}
+/* PO REVIEW 2026-12-17 · S2 Demo note bar – identical on every in-product screen.
+   First child of the main column (.page), above the page header. Not sticky, not dismissible. */
+.demo-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 var(--s-6); padding: 8px 14px; border-radius: var(--radius-control, 12px); background: var(--primary-tint); color: var(--text); font-size: 13px; line-height: 1.45; }
+.demo-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; color: var(--primary); }
+.demo-note span { min-width: 0; overflow-wrap: anywhere; }
+.demo-note b { font-weight: 600; color: inherit; }
+
+/* =====================================================================
+   PO REVIEW 2026-12-17 – Spending (page-scoped; no shared CSS touched)
+   ===================================================================== */
+/* #6 "Paid with" filter: a segmented control under the h1 row, scoping the whole page.
+   Selected = tint + blue hairline + 700 weight + a check glyph (state is never colour alone).
+   At 375 the four options don't fit: the control scrolls sideways inside itself; the page never does. */
+.pay-row { display: flex; align-items: center; gap: 8px 12px; margin-top: var(--s-4); min-width: 0; }
+.pay-label { flex: 0 0 auto; font-size: 14px; font-weight: 700; color: var(--muted-foreground); }
+.seg {
+  flex: 0 1 auto; min-width: 0; max-width: 100%;
+  display: inline-flex; gap: 2px; padding: 3px;
+  border-radius: var(--radius-pill); background: var(--card); border: 1px solid var(--border-strong);
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.seg::-webkit-scrollbar { display: none; }
+.seg button {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 16px;
+  border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap;
+  transition: background-color .15s, color .15s;
+}
+.seg button svg { display: none; flex: 0 0 auto; }
+.seg button:hover { background: var(--muted); color: var(--foreground); }
+.seg button[aria-checked="true"] { background: var(--primary-tint); color: var(--primary-deep); font-weight: 700; box-shadow: inset 0 0 0 1px #B8D2F7; }
+.seg button[aria-checked="true"] svg { display: block; color: var(--primary); }
+/* the control scrolls, so its focus ring is drawn inside the segment (never clipped) */
+.seg button:focus-visible { outline-offset: -3px; border-radius: var(--radius-pill); }
+.pay-cap { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+.pay-cap[hidden] { display: none; }
+.split-note[hidden] { display: none; }
+.pay-cap::before { content: ""; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+
+/* #7 Master–detail: the selected row is unmistakable and points at the panel it drives.
+   Full-height 3px primary bar on the left edge, tint background, blue name + amount, and a → chevron.
+   Hover on any other row previews the chevron in grey. Desktop + tablet only (≥861px). */
+@media (min-width: 861px) {
+  .cbtn { padding-right: 36px; }
+  .cbtn .c-chev {
+    display: block; position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    visibility: hidden; color: #A9B3C8; transition: transform .15s var(--ease);
+  }
+  .cbtn:hover .c-chev { visibility: visible; }
+  .cbtn[aria-current="true"] .c-chev { visibility: visible; color: var(--primary); transform: translate(2px, -50%); }
+  .cbtn[aria-current="true"]::before { left: 0; top: 6px; bottom: 6px; width: 3px; }
+  .cbtn[aria-current="true"] .c-amt { color: var(--primary-deep); }
+}
+/* "Showing: Groceries · pick another category on the left" – top of the transactions panel */
+.tx-showing { margin-bottom: 6px; font-size: 13px; font-weight: 500; line-height: 1.45; color: var(--muted-foreground); }
+.tx-showing[hidden] { display: none; }
+.tx-showing b { font-weight: 700; color: var(--foreground); }
+@media (max-width: 860px) {
+  .pay-row { margin-top: var(--s-3); }
+  .seg button { padding: 0 14px; }
+  .tx-showing { margin: var(--s-4) 0 0; }
+  .tx-showing:not([hidden]) + .tx-title { margin-top: 4px; }
+}
+
+/* =====================================================================
+   PO REVIEW 2026-12-17 · mobile/states QA pass (spending.html only)
+   ===================================================================== */
+/* #9: side-by-side desktop. The Fixed & committed view is a full list → the panel grows to its
+   content (no sticky height cap, nothing sliced). A category panel keeps the sticky cap, with a
+   visible scrollbar and a bottom fade while more rows sit below (JS toggles .has-more). */
+@media (min-width: 1101px) {
+  .tx.is-fixed { position: static; max-height: none; }
+  .tx.is-fixed .tx-body { overflow: visible; }
+  .tx-body { scrollbar-color: #B7C2D6 transparent; }
+  .tx.has-more::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 85%);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+}
+/* #10: the cue's chevron follows its text; on phones the cue is the short "See these items ›" */
+.sl-cue .cue-s { display: none; }
+@media (max-width: 860px) {
+  .sl-cue { justify-self: start; }
+  .sl-cue .cue-l { display: none; }
+  .sl-cue .cue-s { display: inline; white-space: nowrap; }
+
+  /* #11: the "% of money out" header, right-aligned over the share column
+     (row's share column ends 34px in: 8px row padding + 18px chevron + 8px gap) */
+  .cat-cap { display: flex; justify-content: flex-end; padding: 0 34px 0 var(--s-3); }
+
+  /* #12: one back control in the Fixed & committed drill-in – the top bar's
+     "‹ Show all categories"; the duplicate link under the strip is hidden on phones */
+  .tx .reset-row { display: none; }
+}
+
+/* #13: "Show other states" (?states only). Desktop: bottom-right 24px. Mobile: above the bottom
+   nav (68px) + 12px + safe area. While ?states is on, the page gets extra bottom room so the
+   end of the page is never under the pill. */
+.ref-toggle { right: 24px; bottom: 24px; }
+body.has-states { padding-bottom: 92px; }
+@media (max-width: 860px) {
+  .ref-toggle { right: 12px; bottom: calc(68px + 12px + env(safe-area-inset-bottom)); }
+  body.has-states { padding-bottom: calc(68px + 12px + 44px + 24px + env(safe-area-inset-bottom)); }
+}
+</style>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/state.js"></script>
+<script src="assets/js/bind.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- ===== Mobile top bar ===== -->
+<header class="topbar">
+  <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+  <div class="right">
+    <a class="btn btn-soft" href="statement-upload.html?from=spending">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add a statement</a>
+    <button class="icon-btn" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-sheet" data-menu-btn>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ===== Desktop left rail ===== -->
+  <aside class="sidebar" aria-label="Main">
+    <a class="logo" href="landing-v2.html"><span class="logo-mark" aria-hidden="true"></span>Breathing Room</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav">
+        <li><a href="overview.html" class="is-section">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>
+          Overview</a></li>
+        <li><a href="plan.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg>
+          Your plan</a></li>
+        <li><a href="household.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+          Household details</a></li>
+      </ul>
+    </nav>
+    <div class="rail-action">
+      <a class="btn btn-primary" href="statement-upload.html?from=spending">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add a statement</a>
+    </div>
+    <!-- NOA ROUND 2026-11-22: B12 free help first; B21 name from sign-up (default Noa), last -->
+    <div class="side-foot">
+      <a class="help-item" href="plan.html#free-help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>
+        Talk to a person (free)</a>
+      <a href="landing-v2.html#about-demo">About this demo</a><!-- SCORECARD ROUND 2026-12-01 (D22): → the fictional-data line -->
+      <a href="landing-v2.html#case-study">Case study</a>
+      <a href="landing-v2.html">Back to the homepage</a>
+      <p class="signed"><span class="av" aria-hidden="true" data-user-av>N</span><span>Signed in as <b data-user-name>Noa</b></span></p>
+    </div>
+  </aside>
+
+  <div>
+    <!-- Mobile month bar: scrolls away, returns on scroll-up (X-03) -->
+    <div class="monthbar" data-monthbar>
+      <div class="month-sel" data-ms>
+        <button class="ms-arrow" type="button" data-prev aria-label="Previous month: August 2026">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <span class="ms-name" data-name-short>Sep 2026</span>
+        <button class="ms-arrow" type="button" data-next aria-disabled="true" aria-label="No later month yet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <div class="page">
+        <!-- PO REVIEW 2026-12-17 · S2 Demo note bar: the one place that says "demo" in the product -->
+        <div class="demo-note" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg>
+          <span><b>Demo</b> · Sample data is already filled in. Change anything – it all resets when you close the tab. <a href="overview.html?reset" data-start-over aria-label="Start over: clear your changes">Start over</a></span>
+        </div>
+
+        <!-- ===== 0. Breadcrumb + month selector ===== -->
+        <header class="page-head rise" style="--i:0">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="overview.html">Overview</a></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                <span aria-current="page">Spending</span></li>
+            </ol>
+          </nav>
+          <div class="head-row">
+          <!-- SCORECARD ROUND 2026-12-01 (A29): one October marker for the screen, only with ?added=oct -->
+          <div class="h1-row"><h1>Spending</h1><span class="updated" hidden data-oct-marker>Updated with October</span></div>
+          <div class="head-actions">
+            <div class="month-sel" data-ms>
+              <button class="ms-arrow" type="button" data-prev aria-label="Previous month: August 2026">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <button class="ms-name" type="button" data-list-btn aria-haspopup="true" aria-expanded="false" aria-label="Choose a month, September 2026 selected">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--primary)"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                <span data-name>September 2026</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <button class="ms-arrow" type="button" data-next aria-disabled="true" aria-label="No later month yet">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+              <div class="ms-list" hidden data-list>
+                <h3>Months on file</h3>
+                <ul></ul>
+              </div>
+            </div>
+          </div>
+          </div>
+          <!-- PO REVIEW 2026-12-17 (#6): "Paid with" filter. Sits in the page header, above every block,
+               so it reads as the scope of the whole page (total, split, categories, transactions).
+               Radiogroup: one tab stop, arrow keys move the choice. ?paid=one|mer|bank keeps it in the address. -->
+          <div class="pay-row">
+            <span class="pay-label" id="pay-l">Paid with</span>
+            <div class="seg" role="radiogroup" aria-labelledby="pay-l" data-paid>
+              <button type="button" role="radio" aria-checked="true" tabindex="0" data-paid-opt="all"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>All</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paid-opt="one" aria-label="Card One ending 4821"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Card One ··4821</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paid-opt="mer" aria-label="Meridian ending 7390"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Meridian ··7390</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paid-opt="bank"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Bank &amp; cash</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="grid work" data-content>
+
+          <!-- ===== 1. Month total + split ===== -->
+          <section class="card total span-12 rise" style="--i:1" aria-labelledby="total-l" data-block="total">
+            <div>
+              <span class="kpi-label" id="total-l">
+                <span class="kpi-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3M7.5 7.5 12 3l4.5 4.5"/><path d="M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/></svg></span>
+                <span>Money out in <span data-month-full>September 2026</span></span></span>
+              <span class="kpi-val num" aria-hidden="true" data-total data-value="27292">₪27,292</span>
+              <span class="sr-only" data-total-sr>₪27,292</span>
+              <!-- PO REVIEW 2026-12-17 (#6): scope caption, only while a payment method is picked -->
+              <p class="pay-cap" hidden data-pay-cap></p>
+            </div>
+            <div class="total-split">
+              <div class="split-labels">
+                <!-- SCORECARD ROUND 2026-12-01 (A20, D22): Fixed & committed is a control → its own view (?view=fixed).
+                     Flexible stays plain text: the category list already is the flexible breakdown. -->
+                <button class="sl-btn" type="button" aria-current="false" aria-label="See fixed &amp; committed items: ₪13,272, 49% of money out" data-fixed-btn>
+                  <span class="sl-name" aria-hidden="true"><i style="background:repeating-linear-gradient(135deg,#C9D3E6 0 3px,#AEB9D1 3px 5px)"></i>Fixed &amp; committed</span>
+                  <span class="sl-val num" aria-hidden="true" data-fixed>₪13,272 <small>49%</small></span>
+                  <!-- PO REVIEW 2026-12-17 (#10): shorter cue on phones; the chevron follows the text inline -->
+                  <span class="sl-cue" aria-hidden="true"><span class="cue-l">See fixed &amp; committed items</span><span class="cue-s">See these items</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <div>
+                  <span class="sl-name"><i style="background:var(--primary)"></i>Flexible</span>
+                  <span class="sl-val num" data-flex>₪14,020 <small>51%</small></span>
+                </div>
+              </div>
+              <div class="split" aria-hidden="true" data-split><b class="fx" style="flex:13272 0 0"></b><b class="fl" style="flex:14020 0 0"></b></div>
+              <!-- NOA ROUND 2026-11-22 (B18) -->
+              <p class="split-note">Fixed &amp; committed: bills, debt payments and interest-free installments. Flexible: everything else.</p><!-- SCORECARD ROUND 2026-12-01 (A28) -->
+              <!-- STAGE 4 · content stage4-states C3: only once a fixed expense was edited in Household details -->
+              <p class="split-note" hidden data-c3>Shows what was charged. Changes you made in Household details count from now on.</p>
+            </div>
+            <button class="btn btn-soft" type="button" data-add>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Add a cash expense</button>
+          </section>
+
+          <!-- ===== 2. Category list + 5. quiet bridge (same column: under the list on
+               desktop, at the end of the list screen on mobile) ===== -->
+          <div class="col span-4">
+          <section class="card cats rise" style="--i:2" aria-labelledby="cats-h" data-block="cats">
+            <div class="card-head">
+              <h2 id="cats-h">By category</h2>
+              <span class="tt-wrap">
+                <button class="info-btn" type="button" aria-label="What does &quot;usual&quot; mean?" aria-expanded="false" aria-controls="tt-usual" aria-describedby="tt-usual" data-tt>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+                </button>
+                <span class="tt" id="tt-usual" role="tooltip" data-usual-tt>Your average for this category over the last 6 months (Apr–Sep).</span><!-- SCORECARD ROUND 2026-12-01 (A19): window named; JS sets May–Oct in the October state -->
+              </span>
+            </div>
+            <div class="cat-cap" aria-hidden="true"><span></span><span>% of money out</span></div>
+            <ul class="cl first" data-cats aria-labelledby="cats-h"></ul>
+          </section>
+          <!-- PO REVIEW 2026-12-17 (#8): the quiet "See your plan" bridge card is removed -->
+          </div>
+
+          <!-- ===== 3. Transactions of the selected category ===== -->
+          <section class="card tx span-8 rise" style="--i:3" aria-labelledby="tx-h" data-block="tx" id="tx">
+            <div class="tx-head">
+              <div class="tx-back">
+                <button type="button" data-back>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+                  <span data-back-l>Spending</span></button><!-- PO REVIEW 2026-12-17 (#12): reads "Show all categories" in the Fixed & committed view -->
+              </div>
+              <!-- PO REVIEW 2026-12-17 (#7): says which list row drives this panel; JS fills it -->
+              <p class="tx-showing" hidden data-showing></p>
+              <div class="tx-title">
+                <h2 id="tx-h" tabindex="-1" data-tx-h>Groceries in September 2026</h2>
+                <span class="tx-sum" data-tx-sum></span>
+              </div>
+              <div data-strip></div>
+            </div>
+            <div class="tx-body" data-tx-body></div>
+          </section>
+        </div>
+
+        <footer class="foot">
+          <div>
+            <p>Breathing Room is for education and guidance. It isn't financial advice.</p>
+          </div>
+          <!-- PO REVIEW 2026-12-17 (#1): footer "Talk to a person (free)" link removed (rail/menu keep it) -->
+        </footer>
+
+        <!-- =================================================================
+             SCORECARD ROUND 2026-12-01 (D22, scorecard 5.5-3): DESIGN REFERENCE – other
+             states, review-only, opened with ?states like every other screen.
+             The #empty / #loading / #save-error hashes stay as live aliases.
+             ================================================================= -->
+        <section class="ref" id="ref-states" aria-labelledby="ref-h" hidden>
+          <p class="ref-eb">Design reference, not part of the screen</p>
+          <h2 id="ref-h" tabindex="-1">Other states of this screen</h2>
+          <div class="ref-grid">
+
+            <div class="ref-item">
+              <h3>Empty month: no card spending yet</h3>
+              <div class="empty">
+                <svg width="96" height="78" viewBox="0 0 120 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="60" cy="50" r="34" fill="#fff" stroke="#8DB8F2" stroke-width="2.5"/><path d="M42 36a22 22 0 0 1 12-10" stroke="#C9DCF8" stroke-width="4"/><path d="M60 38v24M48 50h24" stroke="#0064E0" stroke-width="3"/><circle cx="20" cy="74" r="5" fill="#fff" stroke="#B9CCEA" stroke-width="2"/><circle cx="100" cy="24" r="4" fill="#fff" stroke="#B9CCEA" stroke-width="2"/></svg>
+                <h2>No card spending for this month yet.</h2>
+                <div class="acts"><a class="btn btn-primary" href="statement-upload.html?from=spending">Add a statement</a>
+                  <button class="btn btn-soft" type="button" data-add>Add a cash expense</button></div>
+              </div>
+              <p class="ref-live">Live version: <a href="spending.html?states#empty">open the empty month</a></p>
+            </div>
+
+            <div class="ref-item">
+              <h3>Loading: category list and transactions as skeletons</h3>
+              <div class="card" aria-busy="true">
+                <span class="sr-only">Loading</span>
+                <div aria-hidden="true" style="display:grid;gap:12px">
+                  <span class="sk" style="width:45%;height:14px"></span>
+                  <span class="sk" style="width:30%;height:30px"></span>
+                  <span class="sk" style="width:100%;height:12px;margin-top:6px"></span>
+                  <span class="sk" style="width:80%;height:12px"></span>
+                  <span class="sk" style="width:90%;height:12px"></span>
+                </div>
+              </div>
+              <p class="ref-live">Live version: <a href="spending.html?states#loading">open the loading state</a></p>
+            </div>
+
+            <div class="ref-item">
+              <h3>Save error: "Add a cash expense" fails, the details stay in the form</h3>
+              <div class="card">
+                <div class="errblock">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg>
+                  <p>That didn't save. Your details are still here. Try again.</p>
+                </div>
+              </div>
+              <p class="ref-live">Live version: <a href="spending.html?states#save-error">the first save fails, the second works</a></p>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom tabs -->
+<nav class="tabbar" aria-label="Main navigation (mobile)">
+  <a href="overview.html" class="is-section"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg></span>Overview</a>
+  <a href="plan.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="0.5 3.2"/></svg></span>Your plan</a>
+  <a href="household.html"><span class="pillbg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>Household details</a>
+</nav>
+
+<!-- SCORECARD ROUND 2026-12-01 (D22): review toggle for the design-reference states, only with ?states -->
+<button class="ref-toggle" type="button" aria-expanded="false" aria-controls="ref-states" data-ref-toggle hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+  <span>Show other states</span></button>
+
+<!-- ===== Mobile menu sheet (X-02) ===== -->
+<div class="sheet-scrim" hidden data-sheet-scrim></div>
+<div class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-h" hidden data-sheet>
+  <span class="sheet-grab" aria-hidden="true"></span>
+  <div class="sheet-head">
+    <h2 id="menu-h">Menu</h2>
+    <button class="icon-btn" type="button" aria-label="Close" data-sheet-close>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <!-- SCORECARD ROUND 2026-12-01 (D22 one shell, identical to overview.html): free help first (same chat icon),
+       About this demo, Case study, Back to the homepage, "Signed in as {name}" last (status, not a link) -->
+  <ul class="sheet-list">
+    <li><a href="plan.html#free-help"><span class="sh-l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>Talk to a person (free)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#about-demo">About this demo<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html#case-study">Case study<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li><a href="landing-v2.html">Back to the homepage<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <!-- NOA-13 (fix round 1) --><li data-s4><a href="overview.html?reset" data-start-over>Start over (back to the example household)<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></li>
+    <li class="sheet-signed"><p class="signed"><span class="av" aria-hidden="true" data-user-av>N</span><span>Signed in as <b data-user-name>Noa</b></span></p></li>
+  </ul>
+</div>
+
+<!-- ===== 4. Transaction detail panel ===== -->
+<div class="scrim" hidden data-scrim></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-h" hidden data-drawer>
+  <div class="dr-top">
+    <span class="eyebrow" data-dr-eyebrow>Groceries</span>
+    <button class="icon-btn" type="button" aria-label="Close" data-dr-close>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="dr-body">
+    <h2 id="dr-h" tabindex="-1" data-dr-h>Merchant</h2>
+    <p class="dr-amt" data-dr-amt>₪0</p>
+    <div class="tags dr-tags" data-dr-tags></div>
+    <dl class="facts" data-dr-facts></dl>
+    <!-- FIX ROUND 1 · QA-S1: copy = Household's "Check it" panel; after "With interest", content §6.3 -->
+    <section class="dr-int" data-dr-int hidden aria-labelledby="dr-int-h">
+      <h3 id="dr-int-h">Is this installment interest-free or with interest?</h3>
+      <p class="hint">On your card statement, find this purchase's line. With interest, there's usually an interest amount or rate next to it, and the payments add up to more than the price. Interest-free is just the price split into equal parts.</p>
+      <fieldset>
+        <legend class="sr-only" data-dr-int-lg>Installment type</legend>
+        <label><input type="radio" name="dr-int" value="interest_free" data-dr-int-r> Interest-free</label>
+        <label><input type="radio" name="dr-int" value="credit" data-dr-int-r> With interest (credit)</label>
+      </fieldset>
+      <p class="dr-int-st" role="status" data-dr-int-st></p>
+    </section>
+    <div class="field dr-cat">
+      <label for="dr-cat">Category <span data-dr-updated></span></label>
+      <select class="input" id="dr-cat" aria-describedby="dr-cat-help" data-dr-cat></select>
+      <span class="help" id="dr-cat-help">Changing this updates your totals right away.</span>
+    </div>
+    <div class="dr-remove" data-dr-remove hidden>
+      <button class="btn btn-outline" type="button" data-rm>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5"/></svg>
+        Remove this expense</button>
+      <div class="confirm" hidden data-confirm role="group" aria-labelledby="rm-q">
+        <p id="rm-q">Remove this expense?</p>
+        <button class="btn btn-outline" type="button" data-rm-yes>Remove</button>
+        <button class="btn btn-soft" type="button" data-rm-no>Keep</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== Add an expense (dialog) ===== -->
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mo-h" aria-describedby="mo-intro" hidden data-modal>
+  <form novalidate data-form>
+    <div class="mo-top">
+      <div>
+        <h2 id="mo-h">Add a cash expense</h2>
+        <p id="mo-intro">For anything not on your cards.</p>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Close" data-mo-close>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="errblock" role="alert" hidden data-save-err>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg>
+      <p>That didn't save. Your details are still here. Try again.</p>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="f-amt">Amount</label>
+        <div class="prefix"><span aria-hidden="true">₪</span>
+          <input class="input num" id="f-amt" name="amount" inputmode="decimal" autocomplete="off" aria-describedby="e-amt" data-f="amt"></div>
+        <span class="ferr" id="e-amt" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><span></span></span>
+      </div>
+      <div class="field">
+        <label for="f-date">Date</label>
+        <input class="input num" id="f-date" name="date" type="date" aria-describedby="e-date" data-f="date">
+        <span class="ferr" id="e-date" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><span></span></span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="f-cat">Category</label>
+      <select class="input" id="f-cat" name="category" aria-describedby="e-cat" data-f="cat"></select>
+      <span class="ferr" id="e-cat" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><span></span></span>
+    </div>
+
+    <div class="field">
+      <label for="f-note">Note <span class="opt">(optional)</span></label>
+      <input class="input" id="f-note" name="note" autocomplete="off" aria-describedby="h-note" data-f="note">
+      <span class="help" id="h-note">e.g. "Market, cash"</span>
+    </div>
+
+    <fieldset class="field">
+      <legend>Paid with</legend>
+      <label class="radio"><input type="radio" name="paid" value="cash" checked aria-describedby="h-paid"> Cash or other (not on a card)</label>
+      <span class="help" id="h-paid">We take this from the cash you withdrew that month, so it isn't counted twice.</span>
+    </fieldset>
+
+    <div class="mo-acts">
+      <button class="btn btn-outline" type="button" data-mo-cancel>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-save>Add expense</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" role="status" aria-live="polite" hidden data-toast>
+  <span data-toast-ico></span><span data-toast-t></span>
+  <button type="button" data-undo hidden>Undo</button>
+</div>
+<div class="sr-only" aria-live="polite" data-live></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var motion = root.classList.contains('motion');
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+  function money(n) { return '₪' + Math.round(Math.abs(n)).toLocaleString('en-US'); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fdate(d) { if (!d) return null; var p = d.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + p[0]; }
+
+  /* ---------------- data (mock-data.json, categories in file order = tie-break) ---------------- */
+  var LABELS = { housing:'Housing', groceries:'Groceries', transport:'Fuel & transport', utilities:'Utilities',
+    phone_internet:'Phone & internet', insurance:'Insurance', health:'Health', kids:'Kids & childcare',
+    subscriptions:'Subscriptions', dining:'Eating out', clothing:'Clothing & shoes', home:'Home & household',
+    leisure:'Leisure & trips', gifts:'Gifts & holidays', cash:'Cash', debt:'Debt payments' };
+  var ORDER = Object.keys(LABELS);
+  var PAY = { one:'Card One ··4821', mer:'Meridian Card ··7390', bank:'Bank debit', atm:'Bank debit', cash:'Cash / other', manual:'Cash / other', none:'–' };
+
+  /* bank: [mortgage, mortgage insurance, health fund, car loan, tzaharon|null, arnona]
+     n: [personal loan n/42, appliances n/12, car insurance n/12, kredit n/12] */
+  var CFG = [
+    { key:'2026-04', name:'April 2026', s:'Apr', c1:'2026-04-12', mc:'2026-04-15',
+      bank:['2026-04-01','2026-04-01','2026-04-05','2026-04-05','2026-04-05','2026-04-15'], cash:['2026-04-07','2026-04-21'], od:[73,'2026-04-30'],
+      fxd:'2026-03-02', chd:'2026-03-01', n:[7,4,1,3],
+      c1s:{groceries:5592,utilities:620,health:380,clothing:900,home:750,kids:250,gifts:700}, mcs:{transport:1050,dining:950,leisure:350} },
+    { key:'2026-05', name:'May 2026', s:'May', c1:'2026-05-10', mc:'2026-05-17',
+      bank:['2026-05-03','2026-05-03','2026-05-03','2026-05-05','2026-05-05','2026-05-17'], cash:['2026-05-07','2026-05-21'], od:[79,'2026-05-31'],
+      fxd:'2026-04-01', chd:'2026-04-01', n:[8,5,2,4],
+      c1s:{groceries:5376,utilities:560,health:300,clothing:450,home:500,kids:900,gifts:600}, mcs:{transport:1150,dining:1200,leisure:700} },
+    { key:'2026-06', name:'June 2026', s:'Jun', c1:'2026-06-10', mc:'2026-06-15',
+      bank:['2026-06-01','2026-06-01','2026-06-03','2026-06-07','2026-06-07','2026-06-15'], cash:['2026-06-07','2026-06-21'], od:[82,'2026-06-30'],
+      fxd:'2026-05-03', chd:'2026-05-03', n:[9,6,3,5],
+      c1s:{groceries:5523,utilities:540,health:420,clothing:500,home:450,kids:150,gifts:900}, mcs:{transport:1050,dining:1000,leisure:400} },
+    { key:'2026-07', name:'July 2026', s:'Jul', c1:'2026-07-12', mc:'2026-07-15',
+      bank:['2026-07-01','2026-07-01','2026-07-05','2026-07-05',null,'2026-07-15'], cash:['2026-07-07','2026-07-21'], od:[93,'2026-07-30'],
+      fxd:'2026-06-01', chd:'2026-06-01', n:[10,7,4,6],
+      c1s:{groceries:4922,utilities:700,health:350,clothing:600,home:400,kids:1600,gifts:500}, mcs:{transport:1100,dining:1050,leisure:450} },
+    { key:'2026-08', name:'August 2026', s:'Aug', c1:'2026-08-10', mc:'2026-08-16',
+      bank:['2026-08-02','2026-08-02','2026-08-03','2026-08-05',null,'2026-08-16'], cash:['2026-08-09','2026-08-23'], od:[108,'2026-08-31'],
+      fxd:'2026-07-01', chd:null, n:[11,8,5,7],
+      c1s:{groceries:5007,utilities:850,health:300,clothing:350,home:300,kids:2200,gifts:400}, mcs:{transport:1200,dining:1150,leisure:550} },
+    { key:'2026-09', name:'September 2026', s:'Sep', c1:'2026-09-10', mc:'2026-09-15',
+      bank:['2026-09-01','2026-09-01','2026-09-03','2026-09-06','2026-09-06','2026-09-15'], cash:['2026-09-07','2026-09-22'], od:[145,'2026-09-30'],
+      full:true }
+  ];
+
+  /* flags: fx = fixed expense (tag "Fixed"), loan = loan payment, inst = installment, com = committed (no tag) */
+  var SEP = [
+    ['housing',"Building committee (va'ad bayit)",'2026-08-02',250,'one',{fx:1}],
+    ['phone_internet','TeleNova Mobile','2026-08-02',160,'one',{fx:1}],
+    ['phone_internet','FiberLink Home Internet','2026-08-02',220,'one',{fx:1}],
+    ['subscriptions','StreamFlix','2026-08-03',60,'one',{fx:1}],
+    ['subscriptions','ViewMax','2026-08-03',50,'one',{fx:1}],
+    ['subscriptions','TuneBox Music','2026-08-04',25,'one',{fx:1}],
+    ['subscriptions','CloudVault Storage','2026-08-04',15,'one',{fx:1}],
+    ['subscriptions','Daily Herald Digital','2026-08-05',45,'one',{fx:1}],
+    ['subscriptions','KidsLearn App','2026-08-06',35,'one',{fx:1}],
+    ['kids','Sunny Days Summer Camp – August session','2026-08-02',1700,'one'],
+    ['kids','BookNook – school books','2026-08-24',520,'one'],
+    ['kids','Office & School Supplies','2026-08-28',380,'one'],
+    ['groceries','FreshCart Supermarket','2026-08-05',1120,'one'],
+    ['groceries','Corner Mini-Market','2026-08-07',220,'one'],
+    ['groceries','FreshCart Supermarket','2026-08-12',980,'one'],
+    ['groceries','FreshCart Supermarket','2026-08-23',1240,'one'],
+    ['groceries','Corner Mini-Market','2026-08-26',260,'one'],
+    ['groceries','FreshCart Supermarket','2026-08-30',1050,'one'],
+    ['utilities','PowerPlus Energy – electricity','2026-08-03',720,'one'],
+    ['utilities','City Water Co.','2026-08-14',180,'one'],
+    ['health','GreenCross Pharmacy','2026-08-07',140,'one'],
+    ['health','Smile Dental Clinic','2026-08-20',210,'one'],
+    ['clothing','StepUp Shoes','2026-08-25',420,'one'],
+    ['clothing','Urban Kids Wear','2026-08-27',680,'one'],
+    ['home','HomeBase Hardware','2026-08-10',350,'one'],
+    ['gifts','Party & Gift Corner','2026-08-14',300,'one'],
+    ['leisure','Galilee Hills Family Hotel','2026-08-16',600,'one',{inst:{n:1,of:6,t:'if',total:3600}}],
+    ['home','ElectroHome – fridge & washing machine','2025-12-18',300,'one',{inst:{n:9,of:12,t:'if',total:3600}}],
+    ['debt','Card One personal loan','2026-09-10',402,'one',{loan:1,ltag:1,inst:{n:12,of:42,t:'loan'}}],
+    ['debt','Revolving credit – monthly repayment','2026-09-10',400,'one',{loan:1}],
+    ['transport','QuickFuel','2026-08-03',380,'mer'],
+    ['transport','QuickFuel','2026-08-16',420,'mer'],
+    ['transport','Cross-Country Toll Road','2026-08-16',80,'mer'],
+    ['transport','City Parking','2026-08-21',60,'mer'],
+    ['transport','QuickFuel','2026-08-27',360,'mer'],
+    ['dining','Pizza Corner','2026-08-06',180,'mer'],
+    ['dining','Burger Lane','2026-08-13',240,'mer'],
+    ['dining','Galilee Grill','2026-08-17',380,'mer'],
+    ['dining','Cafe Lila','2026-08-21',120,'mer'],
+    ['dining','Sushi Wave (takeaway)','2026-08-28',330,'mer'],
+    ['leisure','Splash Valley Water Park','2026-08-18',360,'mer'],
+    ['leisure','StarScreen Cinema','2026-08-24',140,'mer'],
+    ['insurance','SafeRoad Insurance – car policy','2026-03-20',340,'mer',{inst:{n:6,of:12,t:'if',total:4080}}],
+    ['debt','TechZone – laptop','2026-01-20',350,'mer',{inst:{n:8,of:12,t:'cr'}}]
+  ];
+
+  /* NOA ROUND 2026-11-22 (A01 follow-through): October exists only after it was added
+     (Overview ?added=oct links here with month=2026-10). Then the window is May–October,
+     like the Overview, so no screen shows the Sep set next to the Oct set.
+     Lines = stmt-c1-2026-10 + stmt-mc-2026-10 (review suggestions accepted). */
+  var OCTL = [
+    ['housing',"Building committee (va'ad bayit)",'2026-09-01',250,'one',{fx:1}],
+    ['phone_internet','TeleNova Mobile','2026-09-01',160,'one',{fx:1}],
+    ['phone_internet','FiberLink Home Internet','2026-09-01',220,'one',{fx:1}],
+    ['subscriptions','StreamFlix','2026-09-03',60,'one',{fx:1}],
+    ['subscriptions','ViewMax','2026-09-03',50,'one',{fx:1}],
+    ['subscriptions','TuneBox Music','2026-09-04',25,'one',{fx:1}],
+    ['subscriptions','CloudVault Storage','2026-09-04',15,'one',{fx:1}],
+    ['subscriptions','Daily Herald Digital','2026-09-06',45,'one',{fx:1}],
+    ['subscriptions','KidsLearn App','2026-09-06',35,'one',{fx:1}],
+    ['kids',"Community Center – Maya's activities",'2026-09-01',650,'one',{fx:1}],
+    ['kids','School class fund & trip','2026-09-06',300,'one'],
+    ['groceries','FreshCart Supermarket','2026-09-02',1080,'one'],
+    ['groceries','FreshCart Supermarket','2026-09-09',1640,'one'],
+    ['groceries','Hadar Spice & Nut Market','2026-09-10',410,'one'],
+    ['groceries','FreshCart Supermarket','2026-09-18',1020,'one'],
+    ['groceries','FreshCart Supermarket','2026-09-24',1310,'one'],
+    ['groceries','Corner Mini-Market','2026-09-29',408,'one'],
+    ['utilities','PowerPlus Energy – electricity','2026-09-03',620,'one'],
+    ['utilities','City Water Co.','2026-09-15',160,'one'],
+    ['health','GreenCross Pharmacy','2026-09-04',165,'one'],
+    ['health','ClearView Optics','2026-09-17',235,'one'],
+    ['clothing','Urban Kids Wear','2026-09-08',380,'one'],
+    ['clothing','Fashion Outlet','2026-09-23',320,'one'],
+    /* SCORECARD ROUND 2026-12-01 (finance §2): the cookware is Fixed & committed like every interest-free
+       installment ("nofix" removed) → October Fixed & committed ₪14,184 · Flexible ₪12,808, same as the Overview.
+       key = statement-review's unsure= item key */
+    ['home','Kitchen & Co – cookware set','2026-09-07',240,'one',{inst:{n:1,of:3,t:'if',total:720},key:'cookware'}],
+    ['home','HomeBase Hardware','2026-09-25',210,'one'],
+    ['home','ElectroHome – fridge & washing machine','2025-12-18',300,'one',{inst:{n:10,of:12,t:'if',total:3600}}],
+    ['gifts','Sweet Basket – holiday gift baskets','2026-09-08',520,'one'],
+    ['gifts','ToyLand','2026-09-22',380,'one'],
+    ['gifts','GiftHub – gift card','2026-09-27',400,'one'],
+    ['leisure','Galilee Hills Family Hotel','2026-08-16',600,'one',{inst:{n:2,of:6,t:'if',total:3600},key:'hotel'}],
+    ['debt','Card One personal loan','2026-10-11',402,'one',{loan:1,ltag:1,inst:{n:13,of:42,t:'loan'}}],
+    ['debt','Revolving credit – monthly repayment','2026-10-11',400,'one',{loan:1}],
+    ['transport','QuickFuel','2026-09-02',360,'mer'],
+    ['transport','QuickFuel','2026-09-14',390,'mer'],
+    ['transport','City Parking','2026-09-17',60,'mer'],
+    ['transport','QuickFuel','2026-09-28',290,'mer'],
+    ['dining','Cafe Lila','2026-09-03',140,'mer'],
+    ['dining','Golden Crust Bakery','2026-09-11',140,'mer'],
+    ['dining','Falafel Stand','2026-09-11',90,'mer'],
+    ['dining','Olive Tree Restaurant','2026-09-24',520,'mer'],
+    ['dining','Pizza Corner','2026-09-27',160,'mer'],
+    ['leisure','StarScreen Cinema','2026-09-04',180,'mer'],
+    ['leisure','FunPark – Sukkot tickets','2026-09-29',420,'mer'],
+    ['insurance','SafeRoad Insurance – car policy','2026-03-20',340,'mer',{inst:{n:7,of:12,t:'if',total:4080}}],
+    ['debt','TechZone – laptop','2026-01-20',350,'mer',{inst:{n:9,of:12,t:'cr'}}]
+  ];
+  /* SCORECARD ROUND 2026-12-01 (A29, D22): state that lives in the address and is kept on every
+     address change (pushAddr) – added=oct, unsure, and the review flag states. */
+  var OCTSTATE = false, KEEP = '', UNSURE = [];
+  /* STAGE 4 · the shared state (BR.state): October sticks once added (decision #1); review answers and Spending edits live there */
+  var ST = window.BR && BR.state ? BR.state : null, S0 = ST ? ST.get() : null;
+  var REVIEW_ANS = S0 && S0.oct ? (S0.review || {}) : {};
+  (function () {
+    var s = location.search;
+    var u = s.match(/[?&]unsure=([^&#]*)/);
+    if (!ST) {   /* FIX ROUND 1 · QA nice-to-have 1: only without the shared state does the address carry October */
+      if (/[?&]added=oct(&|$)/.test(s)) KEEP += '&added=oct';
+      if (u) { KEEP += '&unsure=' + u[1]; try { UNSURE = decodeURIComponent(u[1]).split(/[\s,+]+/); } catch (e) { UNSURE = []; } }
+    } else if (/[?&](added|unsure)=/.test(s)) {
+      try { history.replaceState(history.state, '', location.pathname + (s.replace(/([?&])(added|unsure)=[^&#]*/g, '$1').replace(/[?&]+$/, '').replace(/\?&+/, '?').replace(/&&+/g, '&')) + location.hash); } catch (e) {}
+    }
+    Object.keys(REVIEW_ANS).forEach(function (k) { if (REVIEW_ANS[k] === 'unsure' && UNSURE.indexOf(k) < 0) UNSURE.push(k); });
+    var st = s.match(/[?&](states(=[^&#]*)?)(?=&|$)/);
+    if (st) KEEP += '&' + st[1];
+  })();
+  (function () {
+    var q = location.search;
+    if (/[?&]month=2026-10(&|$)/.test(q) || /[?&]added=oct(&|$)/.test(q) || (S0 && S0.oct)) {
+      OCTSTATE = true;
+      CFG.shift();
+      CFG.push({ key:'2026-10', name:'October 2026', s:'Oct',
+        bank:['2026-10-01','2026-10-01','2026-10-04','2026-10-05','2026-10-05','2026-10-15'], cash:['2026-10-07','2026-10-21'], od:[167,'2026-10-29'],
+        full:'oct' });
+    }
+  })();
+
+  var uid = 0;
+  function L(cat, m, date, amt, pay, x) {
+    var o = { id: 't' + (++uid), cat: cat, m: m, date: date, amt: amt, pay: pay };
+    if (x) for (var k in x) o[k] = x[k];
+    o.fixed = !!(o.fx || o.loan || o.inst || o.com) && !o.nofix;
+    return o;
+  }
+  function build(c) {
+    var a = [], b = c.bank;
+    a.push(L('debt', 'Summit Bank – mortgage', b[0], 6291, 'bank', { loan: 1 }));
+    a.push(L('insurance', 'Mortgage life & building insurance', b[1], 210, 'bank', { fx: 1 }));
+    a.push(L('health', 'Health-fund supplementary plans', b[2], 160, 'bank', { fx: 1 }));
+    a.push(L('debt', 'Lighthouse Auto Finance – car loan', b[3], 1354, 'bank', { loan: 1 }));
+    if (b[4]) a.push(L('kids', "Tzaharon (Itai's after-school programme)", b[4], 1250, 'bank', { fx: 1 }));
+    a.push(L('housing', 'Arnona (municipal property tax)', b[5], 610, 'bank', { fx: 1 }));
+    a.push(L('debt', 'Harbor Bank – overdraft interest', c.od[1], c.od[0], 'bank', { com: 1 }));
+    c.cash.forEach(function (d) { a.push(L('cash', 'Cash withdrawal (ATM)', d, 250, 'atm')); });
+    if (c.full) {
+      (c.full === 'oct' ? OCTL : SEP).forEach(function (r) { a.push(L(r[0], r[1], r[2], r[3], r[4], r[5])); });
+      return a;
+    }
+    a.push(L('housing', "Building committee (va'ad bayit)", c.fxd, 250, 'one', { fx: 1 }));
+    a.push(L('phone_internet', 'TeleNova Mobile', c.fxd, 160, 'one', { fx: 1 }));
+    a.push(L('phone_internet', 'FiberLink Home Internet', c.fxd, 220, 'one', { fx: 1 }));
+    a.push(L('subscriptions', 'Subscriptions (6 services)', null, 230, 'one', { fx: 1, sum: 1, named: 1 }));
+    if (c.chd) a.push(L('kids', "Community Center – Maya's activities", c.chd, 650, 'one', { fx: 1 }));
+    a.push(L('debt', 'Card One personal loan', c.c1, 402, 'one', { loan: 1, ltag: 1, inst: { n: c.n[0], of: 42, t: 'loan' } }));
+    a.push(L('debt', 'Revolving credit – monthly repayment', c.c1, 400, 'one', { loan: 1 }));
+    a.push(L('home', 'ElectroHome – fridge & washing machine', '2025-12-18', 300, 'one', { inst: { n: c.n[1], of: 12, t: 'if', total: 3600 } }));
+    Object.keys(c.c1s).forEach(function (k) { a.push(L(k, null, null, c.c1s[k], 'one', { sum: 1 })); });
+    a.push(L('insurance', 'SafeRoad Insurance – car policy', '2026-03-20', 340, 'mer', { inst: { n: c.n[2], of: 12, t: 'if', total: 4080 } }));
+    a.push(L('debt', 'TechZone – laptop', '2026-01-20', 350, 'mer', { inst: { n: c.n[3], of: 12, t: 'cr' } }));
+    Object.keys(c.mcs).forEach(function (k) { a.push(L(k, null, null, c.mcs[k], 'mer', { sum: 1 })); });
+    return a;
+  }
+  var MONTHS = CFG.map(function (c) { return { cfg: c, lines: build(c) }; });
+  /* STAGE 4 · stable line ids (lid) so edits, review answers and deep links survive reloads:
+     'YYYY-MM|date|merchant|amount' (summary lines: 'YYYY-MM|sum|category|amount'). statement-review writes the same id. */
+  MONTHS.forEach(function (m) {
+    var seen = {};
+    m.lines.forEach(function (l) {
+      var id = m.cfg.key + '|' + (l.sum && !l.named ? 'sum|' + l.cat : (l.date || '') + '|' + l.m) + '|' + l.amt;
+      if (seen[id]) id += '#' + (++seen[id]); else seen[id] = 1;
+      l.lid = id;
+    });
+  });
+  var SP = (S0 && S0.spending) || { added: [], moved: {}, removed: [] };
+  SP.added = SP.added || []; SP.moved = SP.moved || {}; SP.removed = SP.removed || [];
+  function saveSP() { if (ST) ST.set('spending', JSON.parse(JSON.stringify(SP))); }
+  (function applyState() {
+    var rc = (S0 && S0.reviewCats) || {};
+    MONTHS.forEach(function (m) {
+      m.lines.forEach(function (l) {
+        if (rc[l.lid]) l.cat = rc[l.lid];
+        l.cat0 = l.cat;                                        /* the category before any move in Spending */
+        if (SP.moved[l.lid] && SP.moved[l.lid] !== l.cat) { l.cat = SP.moved[l.lid]; l._upd = true; }
+      });
+      SP.added.forEach(function (a) {
+        if (a.month !== m.cfg.key || SP.removed.indexOf(a.id) >= 0) return;
+        var l = L(a.category, a.name, a.date, a.amount, 'manual', { manual: 1 });
+        l.lid = a.id; l.cat0 = a.category; m.lines.push(l);
+      });
+    });
+  })();
+
+  /* Manual expenses come out of that month's cash (formulas.md 3.8): a balancing
+     line in Cash; anything above the cash withdrawn adds to money out. */
+  function linesOf(mi) {
+    var m = MONTHS[mi], ls = m.lines.slice();
+    var man = 0, cash = 0;
+    ls.forEach(function (l) { if (l.manual) man += l.amt; if (l.pay === 'atm') cash += l.amt; });
+    if (man > 0) {
+      var used = Math.min(man, cash);
+      ls.push({ id: 'adj-' + mi, cat: 'cash', m: 'Logged as expenses, not counted twice', date: null, amt: -used, pay: 'none', adj: 1, fixed: false });
+    }
+    return ls;
+  }
+  /* PO REVIEW 2026-12-17 (#6): "Paid with" filter. Every line belongs to exactly one bucket, so
+     Card One + Meridian + Bank account always add up to All (Sep: ₪27,292). Money that isn't from a
+     card is "Bank account": standing orders (mortgage, car loan, bills), overdraft interest, ATM cash –
+     and the cash expenses you log (they're paid from that withdrawn cash), with their balancing line. */
+  var paid = 'all';
+  var PAID_L = { all: 'All', one: 'Card One ··4821', mer: 'Meridian ··7390', bank: 'Bank & cash' };
+  function bucketOf(l) { return l.pay === 'one' ? 'one' : l.pay === 'mer' ? 'mer' : 'bank'; }
+  function inPaid(l) { return paid === 'all' || bucketOf(l) === paid; }
+  function scoped(mi) { return linesOf(mi).filter(inPaid); }
+  function totals(mi) {
+    var t = {}, out = 0, fixed = 0;
+    scoped(mi).forEach(function (l) { t[l.cat] = (t[l.cat] || 0) + l.amt; out += l.amt; if (l.fixed) fixed += l.amt; });
+    return { cat: t, out: out, fixed: fixed, flex: out - fixed };
+  }
+  function usual(c) {
+    var s = 0; for (var i = 0; i < MONTHS.length; i++) s += (totals(i).cat[c] || 0);
+    return s / MONTHS.length;
+  }
+  function vsOf(c, amt) {
+    var u = usual(c), d = amt - u, thr = Math.max(0.05 * u, 50);
+    if (Math.abs(d) <= thr) return { k: 'about', t: 'About your usual' };
+    return d > 0 ? { k: 'above', t: money(d) + ' above your usual' } : { k: 'below', t: money(d) + ' below your usual' };
+  }
+  var GLYPH = {
+    above: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    below: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    about: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9.5h14M5 14.5h14"/></svg>'
+  };
+  /* SP-04: no per-row Fixed / Flexible tag in the category list any more */
+  function tagsOf(l) {
+    var a = [];
+    if (l.inst) {
+      a.push(['Payment ' + l.inst.n + ' of ' + l.inst.of, 'blue']);
+      /* SCORECARD ROUND 2026-12-01 (D22): a line answered "Not sure" in review (unsure=…) says so */
+      if (l.inst.t === 'if' && l.key && REVIEW_ANS[l.key] === 'credit') a.push(['Credit (with interest)']);   /* STAGE 4 · content C7 */
+      else if (l.inst.t === 'if') a.push([l.key && UNSURE.indexOf(l.key) >= 0 ? 'Type not confirmed' : 'Interest-free']);
+      if (l.inst.t === 'cr') a.push(['Credit (with interest)']);
+    }
+    if (l.ltag) a.push(['Loan payment']);   /* SP-08: card-collected loan lines only */
+    if (l.fx && view !== 'fixed') a.push(['Fixed']);   /* MAIN AGENT 2026-12-02: redundant inside the Fixed & committed view – every row there is fixed */
+    if (l.manual) a.push(['Manual', 'blue']);
+    return a;
+  }
+  function tagHtml(a) { return a.map(function (t) { return '<span class="tag' + (t[1] ? ' ' + t[1] : '') + '">' + esc(t[0]) + '</span>'; }).join(''); }
+  /* NOA ROUND 2026-11-22 (A10): the amount is this month's charge; the full price is meta */
+  function totalOf(l) { return l.inst && l.inst.total ? 'of ' + money(l.inst.total) + ' total' : ''; }
+  function nameOf(l) {
+    if (l.sum && !l.named) return 'Other purchases (monthly summary)';
+    return l.m;
+  }
+
+  /* ---------------- state ---------------- */
+  var sel = 5, cat = null, changed = {}, newId = null, openId = null;
+  var view = null;   /* SCORECARD ROUND 2026-12-01 (A20): 'fixed' = the Fixed & committed view (?view=fixed) */
+  var state = (location.hash || '').slice(1);  /* empty | loading | save-error */
+  var saveFailOnce = state === 'save-error';
+  var live = $('[data-live]');
+  var isMobile = function () { return window.matchMedia('(max-width: 860px)').matches; };
+  var narrow = function () { return window.matchMedia('(max-width: 1100px)').matches; };
+
+  function sortedCats(mi) {
+    var t = totals(mi).cat;
+    var keys = ORDER.filter(function (k) { return t[k] > 0; });
+    keys.sort(function (a, b) { return t[b] - t[a]; });   /* stable: equal amounts keep file order */
+    /* NOA ROUND 2026-11-22 (B11, supersedes SP-01's pin): pure amount order, so
+       Debt payments – the biggest – is on top, and the list agrees with the plan. */
+    return keys;
+  }
+  /* SP-01 default kept (D21): the month's largest NON-debt category (Groceries in the
+     sample). Debt payments' real detail lives in Debts; its row links there. */
+  function defaultCat(keys) {
+    for (var i = 0; i < keys.length; i++) if (keys[i] !== 'debt') return keys[i];
+    return keys[0];
+  }
+
+  /* ---------------- block 1 ---------------- */
+  function renderTotal(skipNum) {
+    var T = totals(sel), m = MONTHS[sel].cfg;
+    $$('[data-month-full]').forEach(function (e) { e.textContent = m.name; });
+    var el = $('[data-total]'); el.dataset.value = T.out;
+    if (!skipNum) el.textContent = money(T.out);
+    /* PO REVIEW 2026-12-17 (#6): caption under the total while a payment method is picked */
+    var cap = $('[data-pay-cap]');
+    if (cap) { cap.hidden = paid === 'all'; cap.textContent = paid === 'all' ? '' : PAID_L[paid] + ' only'; }
+    $('[data-total-sr]').textContent = money(T.out) + (paid === 'all' ? '' : ', ' + PAID_L[paid].replace(' ··', ' ending ') + ' only');
+    var fp = T.out ? Math.round(T.fixed / T.out * 100) : 0;
+    $('[data-fixed]').innerHTML = money(T.fixed) + ' <small>' + fp + '%</small>';
+    $('[data-flex]').innerHTML = money(T.flex) + ' <small>' + (100 - fp) + '%</small>';
+    /* SCORECARD ROUND 2026-12-01 (A20): the control's name carries the figure; aria-current while its view is open */
+    var fb = $('[data-fixed-btn]');
+    if (fb) {
+      fb.setAttribute('aria-label', 'See fixed & committed items: ' + money(T.fixed) + ', ' + fp + '% of money out');
+      fb.setAttribute('aria-current', view === 'fixed' ? 'true' : 'false');
+    }
+    var s = $$('[data-split] b'); s[0].style.flex = T.fixed + ' 0 0'; s[1].style.flex = T.flex + ' 0 0';
+  }
+
+  /* ---------------- block 2 ---------------- */
+  var CHEV = '<svg class="c-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+  function renderCats() {
+    var T = totals(sel), keys = sortedCats(sel), cfg = MONTHS[sel].cfg;
+    var max = Math.max.apply(null, keys.map(function (k) { return T.cat[k]; }));
+    $('[data-cats]').innerHTML = keys.map(function (k, i) {
+      var v = T.cat[k], sh = Math.round(v / T.out * 100), vs = vsOf(k, v);
+      /* SP-04: the comparison shows only when the category is above or below its usual */
+      var vsHtml = vs.k === 'about' ? '' : '<span class="vs ' + vs.k + '">' + GLYPH[vs.k] + vs.t + '</span>';
+      /* X-01: the ₪22 between ₪8,942 here and ₪8,964 on Debts is explained on the row */
+      /* PO REVIEW 2026-12-17 (#6): both notes describe bank-account lines, so they only show when those are in view */
+      var bankIn = paid === 'all' || paid === 'bank';
+      var note = k === 'debt' && bankIn ? '<span class="c-note">Includes ' + money(cfg.od[0]) + ' overdraft interest charged in ' + cfg.name.split(' ')[0] + '.</span>' : '';
+      /* NOA ROUND 2026-11-22 (B17): answers "where's the mortgage?" at the row that raises it */
+      if (k === 'housing' && bankIn) note = '<span class="c-note">Your mortgage payment is under Debt payments.</span>';
+      var l2 = vsHtml + note + (changed[k] ? '<span class="updated">Updated</span>' : '');
+      return '<li style="--i:' + i + '"><button class="cbtn" type="button" data-cat="' + k + '" aria-controls="tx" aria-current="' + (k === cat && view !== 'fixed') + '">' +
+        '<span class="c-l1"><span class="c-name">' + esc(LABELS[k]) + '</span><span class="c-amt">' + money(v) + '</span>' +
+        '<span class="c-share">' + sh + '%<span class="sr-only"> of money out' + (vs.k === 'about' ? '. About your usual' : '') + '</span></span></span>' +
+        '<span class="c-bar" aria-hidden="true"><b style="--w:' + (v / max * 100).toFixed(1) + '%"></b></span>' +
+        (l2 ? '<span class="c-l2">' + l2 + '</span>' : '') + CHEV +
+        '</button>' +
+        (k === 'debt' ? '<a class="c-more" href="debts.html' + (KEEP.indexOf('added=oct') >= 0 ? '?added=oct' : '') + '">Balances and rates are in Debts' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '') +
+        '</li>';
+    }).join('');
+  }
+
+  /* ---------------- block 3 ---------------- */
+  /* SP-09: plain strip, a small calendar glyph instead of a spot illustration */
+  var STRIP_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+
+  function catLines() {
+    return scoped(sel).filter(function (l) { return l.cat === cat; }).sort(function (a, b) {
+      if (a.adj !== b.adj) return a.adj ? 1 : -1;
+      if (!!a.sum !== !!b.sum) return a.sum ? 1 : -1;
+      if (!a.date || !b.date) return 0;
+      return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+    });
+  }
+
+  /* SCORECARD ROUND 2026-12-01: row builders shared by the category view and the Fixed & committed view.
+     D22 (H8): the Details column renders only when at least one row in the shown list has a tag. */
+  function hasDetails(ls) { return ls.some(function (l) { return tagsOf(l).length || totalOf(l); }); }
+  function rowHtml(l, det) {
+    var tags = tagHtml(tagsOf(l)), d = fdate(l.date);
+    var click = !l.sum && !l.adj;
+    var name = nameOf(l);
+    var nameCell = click
+      ? '<button class="m-btn" type="button" data-open="' + l.id + '">' + esc(name) + '</button>'
+      : '<span class="m-static">' + esc(name) + (l.sum ? '<span class="m-help">Line-by-line detail is available from September.</span>' : '') + '</span>';
+    var cls = (click ? 'clickable' : '') + (l.sum ? ' summary' : '') + (l.id === newId ? ' is-new' : '') + (l.id === openId ? ' open' : '');
+    return '<tr class="' + cls + '" data-row="' + l.id + '"><td>' + nameCell + '</td>' +
+      '<td class="date">' + (d || '<span aria-hidden="true">–</span><span class="sr-only">No single date</span>') + '</td>' +
+      '<td class="r amt' + (l.amt < 0 ? ' neg' : '') + '">' + (l.amt < 0 ? '−' : '') + money(l.amt) + '</td>' +
+      '<td class="pay">' + esc(PAY[l.pay]) + '</td>' +
+      (det ? '<td><span class="tags">' + tags + (totalOf(l) ? '<span class="tag-meta">' + totalOf(l) + '</span>' : '') + '</span></td>' : '') + '</tr>';
+  }
+  function itemHtml(l) {
+    var d = fdate(l.date), click = !l.sum && !l.adj, tag = 'div';
+    var inner = '<span class="t-m">' + esc(nameOf(l)) + '</span><span class="t-a">' + (l.amt < 0 ? '−' : '') + money(l.amt) + '</span>' +
+      '<span class="t-meta">' + (d ? d + ' · ' : '') + esc(PAY[l.pay]) + (totalOf(l) ? ' · ' + totalOf(l) : '') + (l.sum ? '<br>Line-by-line detail is available from September.' : '') + '</span>' +
+      (tagsOf(l).length ? '<span class="t-tags tags">' + tagHtml(tagsOf(l)) + '</span>' : '');
+    return '<li>' + (click
+      ? '<button class="trow' + (l.id === newId ? ' is-new' : '') + '" type="button" data-open="' + l.id + '">' + inner + '</button>'
+      : '<' + tag + ' class="trow">' + inner + '</' + tag + '>') + '</li>';
+  }
+  function theadHtml(det) {
+    return '<thead><tr><th scope="col">Merchant</th><th scope="col">Date</th><th scope="col" class="r">Amount</th><th scope="col">Paid with</th>' +
+      (det ? '<th scope="col">Details</th>' : '') + '</tr></thead>';
+  }
+  function lineSort(a, b) {
+    if (a.adj !== b.adj) return a.adj ? 1 : -1;
+    if (!!a.sum !== !!b.sum) return a.sum ? 1 : -1;
+    if (!a.date || !b.date) return 0;
+    return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+  }
+
+  /* PO REVIEW 2026-12-17 (#7): "Showing: {category} · pick another category on the left".
+     The hint follows the layout: left (side by side) · above (stacked, ≤1100) · go back (phone drill-in). */
+  function renderShowing() {
+    var el = $('[data-showing]'); if (!el) return;
+    var what = view === 'fixed' ? 'Fixed & committed' : LABELS[cat];
+    if (!what) { el.hidden = true; return; }
+    var scope = paid === 'all' ? '' : ' (' + PAID_L[paid] + ')';
+    var hint = isMobile() ? 'go back to pick another category' : narrow() ? 'pick another category above' : 'pick another category on the left';
+    el.innerHTML = 'Showing: <b>' + esc(what) + '</b>' + esc(scope) + ' · ' + hint;
+    el.hidden = false;
+  }
+  ['(max-width: 860px)', '(max-width: 1100px)'].forEach(function (q) {
+    var mq = window.matchMedia(q), f = function () { if (state !== 'loading' && state !== 'empty') renderShowing(); };
+    if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f);
+  });
+
+  /* PO REVIEW 2026-12-17 (#9): desktop – the Fixed & committed panel grows to its content (no sticky cap);
+     a category panel keeps its sticky cap but shows a bottom fade while more rows sit below. */
+  function syncMore() {
+    var tx = document.getElementById('tx'), body = $('[data-tx-body]'); if (!tx || !body) return;
+    var more = !tx.classList.contains('is-fixed') && body.scrollHeight - body.clientHeight - body.scrollTop > 4;
+    tx.classList.toggle('has-more', more);
+  }
+  $('[data-tx-body]').addEventListener('scroll', syncMore, { passive: true });
+  window.addEventListener('resize', syncMore);
+
+  function renderTx() {
+    renderShowing();
+    /* PO REVIEW 2026-12-17 (#9, #12) */
+    document.getElementById('tx').classList.toggle('is-fixed', view === 'fixed');
+    var backBtn = $('[data-back]'), backL = $('[data-back-l]');
+    if (backBtn && backL) {
+      backL.textContent = view === 'fixed' ? 'Show all categories' : 'Spending';
+      if (view === 'fixed') backBtn.setAttribute('data-show-all', ''); else backBtn.removeAttribute('data-show-all');
+    }
+    setTimeout(syncMore, 0);
+    if (view === 'fixed') { renderFixed(); return; }
+    var m = MONTHS[sel].cfg, T = totals(sel), ls = catLines(), v = T.cat[cat] || 0;
+    $('[data-tx-h]').textContent = LABELS[cat] + ' in ' + m.name;
+    $('[data-tx-sum]').innerHTML = money(v) + '<small>' + (T.out ? Math.round(v / T.out * 100) : 0) + '% of money out</small>';
+
+    /* SP-02: the charge-month line shows only when the category has card purchases */
+    var hasCard = ls.some(function (l) { return l.pay === 'one' || l.pay === 'mer'; });
+    var allBank = ls.length && ls.every(function (l) { return l.pay === 'bank' || l.pay === 'atm'; });
+    var strip = '';
+    /* SCORECARD ROUND 2026-12-01 (A28): "Purchases paid in parts", never a bare "Installments" */
+    if (hasCard) strip = '<div class="strip">' + STRIP_ICO + '<p>Card purchases count in the month the card was charged. Purchases paid in parts can go back further.</p></div>';
+    else if (allBank) strip = '<div class="strip"><p>Paid straight from your bank account.</p></div>';
+    /* NOA ROUND 2026-11-22 (B17): Housing's transactions are headed by the same line */
+    if (cat === 'housing') strip = '<div class="strip"><p>Your mortgage payment is under Debt payments.</p></div>' + strip;
+    $('[data-strip]').innerHTML = strip;
+
+    var det = hasDetails(ls);
+    $('[data-tx-body]').innerHTML =
+      '<table class="ttable"><caption class="sr-only">' + esc(LABELS[cat]) + ' in ' + m.name + '</caption>' +
+      theadHtml(det) + '<tbody>' + ls.map(function (l) { return rowHtml(l, det); }).join('') + '</tbody></table>' +
+      '<ul class="tlist" aria-label="' + esc(LABELS[cat]) + ' in ' + m.name + '">' + ls.map(itemHtml).join('') + '</ul>';
+  }
+
+  /* SCORECARD ROUND 2026-12-01 (A20, D22): Fixed & committed view. Every line in that bucket, from the same
+     transaction data, grouped by category (biggest subtotal first) with subtotals. The total is the block-1
+     figure by construction: Sep ₪13,272 · Oct ₪14,184 (finance). */
+  function renderFixed() {
+    var m = MONTHS[sel].cfg, T = totals(sel);
+    var ls = scoped(sel).filter(function (l) { return l.fixed; });   /* PO REVIEW 2026-12-17 (#6): follows "Paid with" */
+    var by = {}, sub = {};
+    ls.forEach(function (l) { (by[l.cat] = by[l.cat] || []).push(l); sub[l.cat] = (sub[l.cat] || 0) + l.amt; });
+    var keys = ORDER.filter(function (k) { return by[k]; });
+    keys.sort(function (a, b) { return sub[b] - sub[a]; });   /* stable: ties keep file order */
+    $('[data-tx-h]').textContent = 'Fixed & committed in ' + m.name;
+    $('[data-tx-sum]').innerHTML = money(T.fixed) + '<small>' + (T.out ? Math.round(T.fixed / T.out * 100) : 0) + '% of money out</small>';
+    $('[data-strip]').innerHTML =
+      '<div class="strip"><p>Fixed &amp; committed: bills, debt payments and interest-free installments.</p></div>' +
+      '<div class="reset-row"><button class="reset-btn" type="button" data-show-all>' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>' +
+      'Show all categories</button></div>';
+    if (!ls.length) {
+      $('[data-tx-body]').innerHTML = '<p class="strip" style="margin-top:0"><span>Nothing fixed or committed this month.</span></p>';
+      return;
+    }
+    var det = hasDetails(ls), cols = det ? 5 : 4;
+    var body = keys.map(function (k) {
+      var g = by[k].slice().sort(lineSort), n = g.length;
+      return '<tbody class="grp"><tr class="grp-h"><th scope="rowgroup" colspan="2">' + esc(LABELS[k]) + '</th>' +
+        '<td class="r amt">' + money(sub[k]) + '</td><td colspan="' + (cols - 3) + '"><span class="grp-n">' + n + (n === 1 ? ' item' : ' items') + '</span></td></tr>' +
+        g.map(function (l) { return rowHtml(l, det); }).join('') + '</tbody>';
+    }).join('');
+    var items = keys.map(function (k) {
+      return '<li class="grp-li"><span>' + esc(LABELS[k]) + '</span><span class="num">' + money(sub[k]) + '</span></li>' +
+        by[k].slice().sort(lineSort).map(itemHtml).join('');
+    }).join('') + '<li class="grp-total"><span>Total</span><span class="num">' + money(T.fixed) + '</span></li>';
+    $('[data-tx-body]').innerHTML =
+      '<table class="ttable"><caption class="sr-only">Fixed &amp; committed in ' + m.name + ', grouped by category</caption>' +
+      theadHtml(det) + body +
+      '<tfoot><tr><th scope="row" colspan="2">Total</th><td class="r amt">' + money(T.fixed) + '</td><td colspan="' + (cols - 3) + '"></td></tr></tfoot></table>' +
+      '<ul class="tlist" aria-label="Fixed &amp; committed in ' + m.name + '">' + items + '</ul>';
+  }
+  function openFixed(opts) {
+    opts = opts || {};
+    view = 'fixed';
+    $('[data-cats]').classList.remove('first');
+    renderTotal(); renderCats(); renderTx();
+    if (opts.push) pushAddr(false);
+    afterSelect(opts);
+  }
+  /* "Show all categories" leaves the view: back to the last category (or the default one) */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-show-all]')) return;
+    var keys = sortedCats(sel);
+    view = null;
+    if (keys.indexOf(cat) < 0) cat = defaultCat(keys);
+    renderTotal(); renderCats(); renderTx(); pushAddr(false);
+    if (isMobile() && document.body.classList.contains('drill')) closeDrill();
+    else { var nb = $('[data-cat="' + cat + '"]'); if (nb) nb.focus(); }
+  });
+
+  /* ---------------- selection + address ---------------- */
+  /* SCORECARD ROUND 2026-12-01: the address keeps view=fixed and the carried state (added=oct, unsure, states) */
+  function pushAddr(replace) {
+    /* PO REVIEW 2026-12-17 (#6): &paid=one|mer|bank when filtered */
+    var q = '?month=' + MONTHS[sel].cfg.key + (view === 'fixed' ? '&view=fixed' : '&category=' + cat) + (paid === 'all' ? '' : '&paid=' + paid) + KEEP + (location.hash || '');
+    try { history[replace ? 'replaceState' : 'pushState']({ sel: sel, cat: cat, view: view, paid: paid }, '', q); } catch (e) { /* file:// */ }
+  }
+  function selectCat(k, opts) {
+    opts = opts || {};
+    cat = k; view = null;
+    $('[data-cats]').classList.remove('first');
+    renderTotal(); renderCats(); renderTx();
+    if (opts.push) pushAddr(false);
+    afterSelect(opts);
+  }
+  function afterSelect(opts) {
+    if (isMobile() && opts.drill) {
+      document.body.classList.add('drill');
+      $('#tx').scrollTop = 0;
+      $('[data-tx-h]').focus();
+    } else if (opts.focusDetail && narrow()) {
+      $('#tx').scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' });
+      $('[data-tx-h]').focus({ preventScroll: true });
+    }
+  }
+  $('[data-cats]').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat]'); if (!b) return;
+    selectCat(b.dataset.cat, { push: true, drill: true, focusDetail: true });
+    if (!isMobile()) { var nb = $('[data-cat="' + cat + '"]'); if (nb) nb.focus(); }
+  });
+  /* SCORECARD ROUND 2026-12-01 (A20): the Fixed & committed control; on mobile it drills in like a category */
+  $('[data-fixed-btn]').addEventListener('click', function () {
+    openFixed({ push: true, drill: true, focusDetail: true });
+  });
+  function closeDrill() {
+    if (!document.body.classList.contains('drill')) return;
+    document.body.classList.remove('drill');
+    var b = view === 'fixed' ? $('[data-fixed-btn]') : $('[data-cat="' + cat + '"]'); if (b) b.focus();
+  }
+  /* PO REVIEW 2026-12-17 (#12): in the Fixed & committed view the top back control carries data-show-all,
+     so the document-level "Show all categories" handler leaves the view and closes the drill-in */
+  $('[data-back]').addEventListener('click', function () { if (view === 'fixed') return; closeDrill(); });
+
+  /* PO REVIEW 2026-12-17 (#6): "Paid with" radiogroup. Click or arrow keys (roving tabindex).
+     Re-scopes total, split, categories and transactions; keeps the category if it still has money
+     under the new scope, otherwise falls back to the largest non-debt one. */
+  var segBtns = $$('[data-paid-opt]');
+  function syncSeg() {
+    segBtns.forEach(function (b) {
+      var on = b.dataset.paidOpt === paid;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+  function setPaid(p, opts) {
+    opts = opts || {};
+    if (!PAID_L[p]) p = 'all';
+    paid = p; syncSeg();
+    if (state === 'empty' || state === 'loading') return;
+    var keys = sortedCats(sel);
+    if (keys.indexOf(cat) < 0) cat = defaultCat(keys);
+    $('[data-cats]').classList.remove('first');
+    renderTotal(); renderCats(); renderTx();
+    if (opts.push) pushAddr(false);
+    if (opts.announce) live.textContent = paid === 'all' ? 'Showing all payment methods' : 'Showing ' + PAID_L[paid].replace(' ··', ' ending ') + ' only';
+  }
+  segBtns.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      if (b.dataset.paidOpt !== paid) setPaid(b.dataset.paidOpt, { push: true, announce: true });
+      b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    b.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      var j = e.key === 'Home' ? 0 : e.key === 'End' ? segBtns.length - 1 : d ? (i + d + segBtns.length) % segBtns.length : -1;
+      if (j < 0) return;
+      e.preventDefault();
+      var n = segBtns[j];
+      setPaid(n.dataset.paidOpt, { push: true, announce: true });
+      n.focus(); n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  });
+
+  /* ---------------- month selector (same behaviour as Overview) ---------------- */
+  $$('[data-list] ul').forEach(function (ul) {
+    MONTHS.forEach(function (m, i) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.textContent = m.cfg.name;
+      b.addEventListener('click', function () { setMonth(i, true); closeList(); listBtn.focus(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  });
+  var listBtn = $('[data-list-btn]'), list = $('[data-list]');
+  function closeList() { list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); }
+  listBtn.addEventListener('click', function () {
+    var open = list.hidden; list.hidden = !open; listBtn.setAttribute('aria-expanded', open);
+    if (open) { var cur = $('button[aria-current="true"]', list); if (cur) cur.focus(); }
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('[data-ms]')) closeList(); });
+  $$('[data-prev]').forEach(function (b) { b.addEventListener('click', function () { if (sel > 0) setMonth(sel - 1, true); }); });
+  $$('[data-next]').forEach(function (b) { b.addEventListener('click', function () { if (sel < MONTHS.length - 1) setMonth(sel + 1, true); }); });
+
+  function setMonth(i, announce, keepCat) {
+    sel = i; var m = MONTHS[i].cfg;
+    changed = {}; newId = null;
+    $$('[data-name]').forEach(function (e) { e.textContent = m.name; });
+    $$('[data-name-short]').forEach(function (e) { e.textContent = m.s + ' 2026'; });
+    listBtn.setAttribute('aria-label', 'Choose a month, ' + m.name + ' selected');
+    $$('[data-prev]').forEach(function (b) {
+      if (i === 0) { b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-label', 'No earlier month on file'); }
+      else { b.removeAttribute('aria-disabled'); b.setAttribute('aria-label', 'Previous month: ' + MONTHS[i - 1].cfg.name); }
+    });
+    $$('[data-next]').forEach(function (b) {
+      if (i === MONTHS.length - 1) { b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-label', 'No later month yet'); }
+      else { b.removeAttribute('aria-disabled'); b.setAttribute('aria-label', 'Next month: ' + MONTHS[i + 1].cfg.name); }
+    });
+    $$('[data-list] button').forEach(function (b, k) { b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    if (state === 'empty' || state === 'loading') { $$('[data-month-full]').forEach(function (e) { e.textContent = m.name; }); if (announce) live.textContent = 'Showing ' + m.name; return; }
+    var keys = sortedCats(i);
+    if (!keepCat || keys.indexOf(cat) < 0) cat = keepCat && keys.indexOf(keepCat) >= 0 ? keepCat : (keys.indexOf(cat) >= 0 ? cat : defaultCat(keys));
+    renderTotal(); renderCats(); renderTx();
+    if (announce) { live.textContent = 'Showing ' + m.name; pushAddr(false); }
+  }
+
+  /* ---------------- info toggletip ---------------- */
+  $$('[data-tt]').forEach(function (b) {
+    var tt = document.getElementById(b.getAttribute('aria-controls'));
+    b.addEventListener('click', function () { var o = !tt.classList.contains('open'); tt.classList.toggle('open', o); b.setAttribute('aria-expanded', o); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.tt-wrap')) { tt.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } });
+  });
+
+  /* ---------------- toast ---------------- */
+  var toast = $('[data-toast]'), toastT, toastUndo = null, toastTimer;
+  var BUB = '<svg class="pop-bub" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#0064E0" stroke="#9CC3FF" stroke-width="2"/><path d="M6.5 10a7 7 0 0 1 3.5-3.5" stroke="#fff" stroke-width="2" opacity=".7"/><path d="m8.5 13.5 3 3 6-6.5" stroke="#fff" stroke-width="2.4"/></svg>';
+  function showToast(msg, undo, delight) {
+    clearTimeout(toastTimer);
+    $('[data-toast-t]').textContent = msg;
+    $('[data-toast-ico]').innerHTML = delight ? BUB : '';
+    toastUndo = undo || null; $('[data-undo]').hidden = !undo;
+    toast.hidden = false; toast.classList.remove('enter'); void toast.offsetWidth; toast.classList.add('enter');
+    arm();
+  }
+  function arm() { clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.hidden = true; }, 10000); }
+  toast.addEventListener('mouseenter', function () { clearTimeout(toastTimer); });
+  toast.addEventListener('focusin', function () { clearTimeout(toastTimer); });
+  toast.addEventListener('mouseleave', arm);
+  $('[data-undo]').addEventListener('click', function () {
+    var f = toastUndo; toastUndo = null;
+    if (f) f();
+    showToast('Change undone');
+  });
+
+  /* ---------------- modal helpers (focus trap, Esc, return focus) ---------------- */
+  var scrim = $('[data-scrim]'), layer = null, returnTo = null;
+  function focusables(el) { return $$('button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])', el).filter(function (x) { return x.offsetParent !== null; }); }
+  function openLayer(el, from) {
+    returnTo = from || document.activeElement; layer = el;
+    scrim.hidden = false; el.hidden = false;
+    el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+  }
+  function closeLayer() {
+    if (!layer) return;
+    layer.hidden = true; scrim.hidden = true;
+    var el = layer, rid = null; layer = null;
+    if (el === drawer) { rid = openId; openId = null; $$('tr.open').forEach(function (r) { r.classList.remove('open'); }); }
+    var target = returnTo && document.contains(returnTo) ? returnTo : null;
+    if (!target && rid) target = $$('[data-open="' + rid + '"]').filter(function (x) { return x.offsetParent !== null; })[0];
+    if (!target) target = $('[data-tx-h]') || $('[data-add]');
+    if (target) target.focus();
+  }
+  scrim.addEventListener('click', closeLayer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!list.hidden) { closeList(); listBtn.focus(); return; }
+      if (layer) { closeLayer(); return; }
+      $$('.tt.open').forEach(function (t) { t.classList.remove('open'); });
+      if (document.body.classList.contains('drill')) closeDrill();
+    }
+    if (e.key === 'Tab' && layer) {
+      var f = focusables(layer); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+      else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+      else if (!layer.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+    }
+  });
+
+  /* ---------------- 4. detail panel ---------------- */
+  var drawer = $('[data-drawer]'), drCat = $('[data-dr-cat]');
+  ORDER.forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = LABELS[k]; drCat.appendChild(o); });
+  function findLine(id) { var r = null; MONTHS[sel].lines.forEach(function (l) { if (l.id === id) r = l; }); return r; }
+  function fillDrawer(l) {
+    var m = MONTHS[sel].cfg, card = l.pay === 'one' || l.pay === 'mer';
+    $('[data-dr-eyebrow]').textContent = LABELS[l.cat];
+    $('[data-dr-h]').textContent = l.m;
+    $('[data-dr-amt]').textContent = money(l.amt);
+    $('[data-dr-tags]').innerHTML = tagHtml(tagsOf(l));
+    var bankLine = l.pay === 'bank' || l.pay === 'atm';
+    var f = [
+      ['Amount', money(l.amt)],
+      [card ? 'Purchase date' : bankLine ? 'Debit date' : 'Date', fdate(l.date) || '–'],
+      ['Counted in', m.name + (card ? '<small>the month the card was charged</small>' : '')],
+      ['Paid with', esc(PAY[l.pay])]
+    ];
+    /* SCORECARD ROUND 2026-12-01 (A28): label "Paid in parts", never a bare "Installment" */
+    if (l.inst) f.push(['Paid in parts', 'Payment ' + l.inst.n + ' of ' + l.inst.of + (l.inst.t === 'if' && l.key && UNSURE.indexOf(l.key) >= 0 && REVIEW_ANS[l.key] !== 'credit' && REVIEW_ANS[l.key] !== 'interest_free' ? ', type not confirmed' : l.inst.t === 'if' && !(l.key && REVIEW_ANS[l.key] === 'credit') ? ', interest-free' : l.inst.t === 'cr' || l.inst.t === 'if' ? ', with interest' : '') +
+      (l.inst.total ? '<small>Total ' + money(l.inst.total) + '</small>' : '')]);
+    $('[data-dr-facts]').innerHTML = f.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd class="num">' + r[1] + '</dd></div>'; }).join('');
+    drCat.value = l.cat;
+    $('[data-dr-updated]').innerHTML = l._upd ? '<span class="updated">Updated</span>' : '';
+    $('[data-dr-remove]').hidden = !l.manual;
+    fillInt(l);
+    $('[data-confirm]').hidden = true; $('[data-rm]').hidden = false;
+  }
+  /* FIX ROUND 1 · QA-S1: a purchase left on "Not sure" (or "With interest") in review is answered here. It writes
+     review.<key> to the shared state; Household's to-do and the tags follow. Numbers don't change (decision #7). */
+  var INT_ASKED = {};
+  function fillInt(l) {
+    var box = $('[data-dr-int]'), k = l.key, a = k && REVIEW_ANS[k];
+    var on = !!(ST && OCTSTATE && k && l.inst && l.inst.t === 'if' && (a === 'unsure' || a === 'credit' || UNSURE.indexOf(k) >= 0 || INT_ASKED[k]));
+    box.hidden = !on; if (!on) return;
+    if (!INT_ASKED[k]) INT_ASKED[k] = 1;
+    $('[data-dr-int-lg]').textContent = l.m + ' installment type';
+    $$('[data-dr-int-r]').forEach(function (r) { r.checked = r.value === a; });
+    intStatus(k, a);
+  }
+  function intStatus(k, a) {
+    var st = $('[data-dr-int-st]'), href = BR.ui && BR.ui.addDebtHref ? BR.ui.addDebtHref(k, 'spending') : 'household-step.html?mode=edit&from=spending&credit=' + k + '#step-7';
+    st.innerHTML = a === 'credit' ? 'Saved. Add it as a debt so its interest counts. <a href="' + href + '">Add it as a debt</a>'
+      : a === 'interest_free' && INT_ASKED[k] === 2 ? 'Saved.' : '';
+  }
+  document.addEventListener('change', function (e) {
+    var r = e.target.closest && e.target.closest('[data-dr-int-r]'); if (!r) return;
+    var l = findLine(openId); if (!l || !l.key || !ST) return;
+    ST.set('review.' + l.key, r.value);
+    REVIEW_ANS[l.key] = r.value; INT_ASKED[l.key] = 2;
+    UNSURE = UNSURE.filter(function (k) { return k !== l.key; });
+    renderTx();
+    $('[data-dr-tags]').innerHTML = tagHtml(tagsOf(l));
+    fillDrawer(l); r = $('[data-dr-int-r][value="' + r.value + '"]'); if (r) r.focus();
+  });
+  function openDetail(id, from) {
+    var l = findLine(id); if (!l) return;
+    openId = id; fillDrawer(l);
+    $$('tr[data-row]').forEach(function (r) { r.classList.toggle('open', r.dataset.row === id); });
+    openLayer(drawer, from);
+    $('[data-dr-h]').focus();
+  }
+  $('[data-tx-body]').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]');
+    if (b) { openDetail(b.dataset.open, b); return; }
+    var tr = e.target.closest('tr.clickable');
+    if (tr) { var btn = $('[data-open]', tr); openDetail(btn.dataset.open, btn); }
+  });
+  $('[data-dr-close]').addEventListener('click', closeLayer);
+
+  function moveLine(l, to) {
+    var from = l.cat; l.cat = to; l._upd = true;
+    /* STAGE 4 · saved: an added expense keeps its new category; a statement line goes to spending.moved */
+    if (l.manual) SP.added.forEach(function (a) { if (a.id === l.lid) a.category = to; });
+    else if (to === l.cat0) delete SP.moved[l.lid]; else SP.moved[l.lid] = to;
+    saveSP();
+    changed[from] = 1; changed[to] = 1;
+    var keys = sortedCats(sel);
+    if (keys.indexOf(cat) < 0) cat = defaultCat(keys);
+    renderTotal(); renderCats(); renderTx();
+    fillDrawer(l);
+    returnTo = $('[data-open="' + l.id + '"]') || $('[data-tx-h]');
+    return from;
+  }
+  drCat.addEventListener('change', function () {
+    var l = findLine(openId); if (!l || drCat.value === l.cat) return;
+    var from = moveLine(l, drCat.value);
+    showToast('Category updated', function () { moveLine(l, from); l._upd = false; fillDrawer(l); });
+  });
+  $('[data-rm]').addEventListener('click', function () { $('[data-rm]').hidden = true; $('[data-confirm]').hidden = false; $('[data-rm-no]').focus(); });
+  $('[data-rm-no]').addEventListener('click', function () { $('[data-confirm]').hidden = true; $('[data-rm]').hidden = false; $('[data-rm]').focus(); });
+  $('[data-rm-yes]').addEventListener('click', function () {
+    var ls = MONTHS[sel].lines, l = findLine(openId), idx = ls.indexOf(l);
+    if (idx < 0) return;
+    ls.splice(idx, 1); changed[l.cat] = 1;
+    if (SP.removed.indexOf(l.lid) < 0) { SP.removed.push(l.lid); saveSP(); }   /* STAGE 4 */
+    returnTo = $('[data-tx-h]');
+    closeLayer();
+    var keys = sortedCats(sel); if (keys.indexOf(cat) < 0) cat = defaultCat(keys);
+    renderTotal(); renderCats(); renderTx();
+    showToast('Expense removed', function () { ls.splice(idx, 0, l); SP.removed = SP.removed.filter(function (x) { return x !== l.lid; }); saveSP(); renderTotal(); renderCats(); renderTx(); });
+  });
+
+  /* ---------------- Add an expense ---------------- */
+  var modal = $('[data-modal]'), form = $('[data-form]');
+  var fAmt = $('[data-f="amt"]'), fDate = $('[data-f="date"]'), fCat = $('[data-f="cat"]'), fNote = $('[data-f="note"]');
+  (function () {
+    var o = document.createElement('option'); o.value = ''; o.textContent = 'Choose a category'; fCat.appendChild(o);
+    ORDER.forEach(function (k) { if (k === 'cash') return; var p = document.createElement('option'); p.value = k; p.textContent = LABELS[k]; fCat.appendChild(p); });
+  })();
+  function monthBounds() {
+    var k = MONTHS[sel].cfg.key, y = +k.slice(0, 4), mo = +k.slice(5, 7);
+    var last = new Date(y, mo, 0).getDate();
+    return { min: k + '-01', max: k + '-' + (last < 10 ? '0' : '') + last };
+  }
+  function setErr(input, id, msg) {
+    var e = document.getElementById(id);
+    if (msg) { input.setAttribute('aria-invalid', 'true'); e.hidden = false; $('span', e).textContent = msg; }
+    else { input.removeAttribute('aria-invalid'); e.hidden = true; }
+  }
+  function openAdd(from) {
+    form.reset();
+    var b = monthBounds(), t = new Date(), ts = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    fDate.min = b.min; fDate.max = b.max;
+    fDate.value = (ts >= b.min && ts <= b.max) ? ts : b.max;   /* today, or the closest day inside the selected month */
+    fCat.value = '';
+    [[fAmt, 'e-amt'], [fDate, 'e-date'], [fCat, 'e-cat']].forEach(function (p) { setErr(p[0], p[1], null); });
+    $('[data-save-err]').hidden = true;
+    openLayer(modal, from);
+    fAmt.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-add]'); if (b) { e.preventDefault(); openAdd(b); }
+  });
+  $('[data-mo-close]').addEventListener('click', closeLayer);
+  $('[data-mo-cancel]').addEventListener('click', closeLayer);
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = MONTHS[sel].cfg, b = monthBounds(), bad = [];
+    var raw = fAmt.value.trim().replace(/,/g, '');
+    if (!raw || +raw === 0) { setErr(fAmt, 'e-amt', 'Add an amount.'); bad.push(fAmt); }
+    else if (!/^\d+(\.\d{1,2})?$/.test(raw) || !/^[\d,]+(\.\d{1,2})?$/.test(fAmt.value.trim())) { setErr(fAmt, 'e-amt', 'Use numbers only, e.g. 120 or 1,200.'); bad.push(fAmt); }
+    else if (+raw > 999999) { setErr(fAmt, 'e-amt', 'That\'s more than ₪999,999. An extra zero, maybe?'); bad.push(fAmt); }   /* FIX ROUND 1 · QA nice-to-have 7 */
+    else setErr(fAmt, 'e-amt', null);
+    if (!fDate.value || fDate.value < b.min || fDate.value > b.max) { setErr(fDate, 'e-date', 'Pick a date in ' + m.name + ', or switch months first.'); bad.push(fDate); }
+    else setErr(fDate, 'e-date', null);
+    if (!fCat.value) { setErr(fCat, 'e-cat', 'Pick a category.'); bad.push(fCat); }
+    else setErr(fCat, 'e-cat', null);
+    if (bad.length) { bad[0].focus(); return; }
+
+    var save = $('[data-save]');
+    save.setAttribute('aria-busy', 'true'); save.setAttribute('aria-disabled', 'true');
+    save.innerHTML = '<span class="spin" aria-hidden="true"></span>Add expense';
+    setTimeout(function () {
+      save.removeAttribute('aria-busy'); save.removeAttribute('aria-disabled'); save.textContent = 'Add expense';
+      if (saveFailOnce) { saveFailOnce = false; $('[data-save-err]').hidden = false; save.focus(); return; }
+      if (state === 'empty' || state === 'loading') { closeLayer(); showToast('Expense added', null, true); return; }
+      var l = L(fCat.value, fNote.value.trim() || 'Expense you added', fDate.value, Math.round(+raw), 'manual', { manual: 1 });
+      /* STAGE 4 · saved to spending.added; it counts in this month's money out everywhere (decisions #6, #14) */
+      l.lid = 'add-' + Date.now().toString(36); l.cat0 = l.cat;
+      SP.added.push({ id: l.lid, month: m.key, date: l.date, name: l.m, amount: l.amt, category: l.cat }); saveSP();
+      MONTHS[sel].lines.push(l);
+      newId = l.id; changed[l.cat] = 1; changed.cash = 1;
+      returnTo = null; layer.hidden = true; scrim.hidden = true; layer = null;
+      cat = l.cat; view = null;   /* SCORECARD ROUND 2026-12-01: a new expense shows in its category */
+      /* PO REVIEW 2026-12-17 (#6): a cash expense sits under Bank account; if a card is picked, go back to All so it's visible */
+      if (paid === 'one' || paid === 'mer') { paid = 'all'; syncSeg(); }
+      $('[data-cats]').classList.remove('first');
+      renderTotal(); renderCats(); renderTx(); pushAddr(false);
+      if (isMobile()) document.body.classList.add('drill');
+      var nb = isMobile() ? $('.tlist [data-open="' + l.id + '"]') : $('.ttable [data-open="' + l.id + '"]');
+      if (nb) { nb.scrollIntoView({ block: 'nearest', behavior: motion ? 'smooth' : 'auto' }); nb.focus({ preventScroll: true }); }
+      showToast('Expense added', null, true);
+    }, 600);
+  });
+
+  /* ---------------- demo states: empty + loading ---------------- */
+  var EMPTY_ART = '<svg width="96" height="78" viewBox="0 0 120 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="bub-float"><circle cx="60" cy="50" r="34" fill="#fff" stroke="#8DB8F2" stroke-width="2.5"/><path d="M42 36a22 22 0 0 1 12-10" stroke="#C9DCF8" stroke-width="4"/><path d="M60 38v24M48 50h24" stroke="#0064E0" stroke-width="3"/></g><circle cx="20" cy="74" r="5" fill="#fff" stroke="#B9CCEA" stroke-width="2"/><circle cx="100" cy="24" r="4" fill="#fff" stroke="#B9CCEA" stroke-width="2"/></svg>';
+  function renderEmpty() {
+    var g = $('[data-content]');
+    g.innerHTML = '<section class="span-12 empty rise" style="--i:1" aria-labelledby="empty-h">' + EMPTY_ART +
+      '<h2 id="empty-h">No card spending for this month yet.</h2>' +
+      '<div class="acts"><a class="btn btn-primary" href="statement-upload.html?from=spending">Add a statement</a>' +
+      '<button class="btn btn-soft" type="button" data-add>Add a cash expense</button></div></section>';
+  }
+  function renderLoading() {
+    var sk = function (w, h, extra) { return '<span class="sk" style="width:' + w + ';height:' + h + 'px;' + (extra || '') + '"></span>'; };
+    $('[data-total]').innerHTML = sk('180px', 38, 'margin-top:4px');
+    $('[data-fixed]').innerHTML = sk('110px', 22); $('[data-flex]').innerHTML = sk('110px', 22);
+    var c = ''; for (var i = 0; i < 8; i++) c += '<li style="padding:14px 16px;display:grid;gap:8px">' + sk('70%', 14) + sk('45%', 10) + '</li>';
+    $('[data-cats]').innerHTML = c; $('[data-cats]').setAttribute('aria-busy', 'true');
+    $('[data-tx-h]').innerHTML = sk('260px', 20);
+    $('[data-tx-sum]').textContent = '';
+    var r = ''; for (var j = 0; j < 6; j++) r += '<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)">' + sk('80%', 14) + sk('70%', 12) + sk('60%', 14) + sk('70%', 12) + '</div>';
+    $('[data-tx-body]').innerHTML = '<p class="sr-only">Loading</p>' + r;
+    $('#tx').setAttribute('aria-busy', 'true');
+  }
+
+  /* ---------------- history ---------------- */
+  window.addEventListener('popstate', function (e) {
+    var s = e.state;
+    if (s) { view = s.view || null; paid = PAID_L[s.paid] ? s.paid : 'all'; syncSeg();   /* PO REVIEW 2026-12-17 (#6) */
+      setMonth(s.sel, false, s.cat); cat = s.cat; renderCats(); renderTx(); }
+    if (layer) closeLayer();
+    document.body.classList.remove('drill');
+  });
+
+  /* ---------------- init ---------------- */
+  var qs = new URLSearchParams(location.search);
+  var qm = qs.get('month'), qc = qs.get('category');
+  MONTHS.forEach(function (m, i) { if (m.cfg.key === qm) sel = i; });
+  /* SCORECARD ROUND 2026-12-01 (A20): ?view=fixed opens the Fixed & committed view (the Overview split line) */
+  if (qs.get('view') === 'fixed') view = 'fixed';
+  /* PO REVIEW 2026-12-17 (#6): ?paid=one|mer|bank opens the page filtered; anything else = All */
+  if (PAID_L[qs.get('paid')]) paid = qs.get('paid');
+  syncSeg();
+  /* SCORECARD ROUND 2026-12-01 (A19): the "usual" window, named; (A29) one October marker */
+  $('[data-usual-tt]').textContent = 'Your average for this category over the last 6 months (' + MONTHS[0].cfg.s + '–' + MONTHS[MONTHS.length - 1].cfg.s + ').';
+  if (/[?&]added=oct(&|$)/.test(location.search) || (S0 && S0.oct)) $('[data-oct-marker]').hidden = false;
+  if (ST && ST.derive().changes.fixed) $('[data-c3]').hidden = false;   /* STAGE 4 · C3 */
+  if (state === 'empty') { setMonth(sel, false); renderEmpty(); }
+  else if (state === 'loading') { setMonth(sel, false); renderLoading(); }
+  else {
+    var keys = sortedCats(sel);
+    cat = keys.indexOf(qc) >= 0 ? qc : defaultCat(keys);
+    setMonth(sel, false, cat);
+    pushAddr(true);
+    /* on a phone the view is a drill-in, like a category */
+    if (view === 'fixed' && isMobile()) document.body.classList.add('drill');
+    /* STAGE 4 · &tx=<key or line id> (Household / Plan "Check it"): open that line's category, scroll to the row,
+       mark it and open its detail panel (it shows the "Paid in parts" type). One-off: not kept in the address. */
+    var txq = qs.get('tx'), hit = null;
+    if (txq) MONTHS[sel].lines.forEach(function (l) { if (!hit && (l.key === txq || l.lid === txq)) hit = l; });
+    if (hit) {
+      if (hit.cat !== cat || view === 'fixed') { view = null; selectCat(hit.cat, {}); pushAddr(true); }
+      if (isMobile()) document.body.classList.add('drill');
+      var row = $$('[data-open="' + hit.id + '"]').filter(function (x) { return x.offsetParent !== null; })[0];
+      if (row) row.scrollIntoView({ block: 'center' });
+      openDetail(hit.id, row || null);
+    }
+  }
+  /* SCORECARD ROUND 2026-12-01 (D22): "Show other states" only with ?states; the old hashes stay as live aliases */
+  (function () {
+    var refBtn = $('[data-ref-toggle]'), ref = document.getElementById('ref-states');
+    if (!/[?&]states\b/.test(location.search)) { refBtn.remove(); return; }
+    refBtn.hidden = false;
+    document.body.classList.add('has-states');   /* PO REVIEW 2026-12-17 (#13): page gets bottom room for the pill */
+    refBtn.addEventListener('click', function () {
+      var show = ref.hidden;
+      ref.hidden = !show;
+      refBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+      $('span', refBtn).textContent = show ? 'Hide other states' : 'Show other states';
+      if (show) { ref.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' }); document.getElementById('ref-h').focus({ preventScroll: true }); }
+    });
+    window.addEventListener('hashchange', function () {
+      if (/^#(empty|loading|save-error)$/.test(location.hash)) location.reload();
+    });
+  })();
+
+  /* ---------------- count-up (once, plain total only) + failsafe ---------------- */
+  if (motion) {
+    var el = $('[data-total]');
+    if (el && el.dataset.value && state !== 'loading') {
+      var target = +el.dataset.value, t0 = null, dur = 1100;
+      el.textContent = money(0);
+      var step = function (ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur), k = 1 - Math.pow(1 - p, 3);
+        el.textContent = money(+el.dataset.value * k);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      setTimeout(function () { requestAnimationFrame(step); }, 250);
+      setTimeout(function () { el.textContent = money(+el.dataset.value); }, 3200);
+    }
+    setTimeout(function () { root.classList.add('settled'); }, 3200);
+  }
+})();
+</script>
+
+<script>
+/* =====================================================================
+   FIX ROUND 2026-11-22 – shared shell behaviour (identical on every app screen)
+   1. Mobile menu sheet (X-02): focus trap, Esc / scrim close, focus returns.
+   2. Month/scope bar scrolls away on scroll-down, returns on scroll-up (X-03).
+   ===================================================================== */
+(function () {
+  /* NOA ROUND 2026-11-22 (A03/B21): "Signed in as {name}" – the name typed on sign-up, default "Noa" */
+  var userName = 'Noa';
+  try { var stored = sessionStorage.getItem('br-name'); if (stored && stored.trim()) userName = stored.trim(); } catch (e) {}
+  Array.prototype.forEach.call(document.querySelectorAll('[data-user-name]'), function (el) { el.textContent = userName; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-user-av]'), function (el) { el.textContent = userName.charAt(0).toUpperCase(); });
+
+  /* SCORECARD ROUND 2026-12-01 (A29, D22): carry the October state – identical to overview.html.
+     Every in-app link keeps added=oct (+ unsure); never the landing page, never toast=1. */
+  (function carryState() {
+    if (window.BR && BR.state) return;   /* FIX ROUND 1 · QA nice-to-have 1 */
+    var s = location.search, carry = [];
+    if (/[?&]added=oct(&|$)/.test(s)) carry.push('added=oct');
+    var un = s.match(/[?&](unsure=[^&#]*)/);
+    if (un && carry.length) carry.push(un[1]);
+    if (!carry.length) return;
+    var APP = /^(overview|spending|debts|plan|consolidation|household|household-step|statement-[a-z-]+)\.html$/;
+    function fix(a) {
+      var h = a.getAttribute('href'); if (!h || a.hasAttribute('data-start-over')) return;   /* STAGE 4 */
+      var m = h.match(/^([^?#]*)(\?[^#]*)?(#.*)?$/);
+      if (!m || !APP.test(m[1])) return;
+      var q = m[2] || '', add = carry.filter(function (p) { return !new RegExp('[?&]' + p.split('=')[0] + '=').test(q); });
+      if (!add.length) return;
+      a.setAttribute('href', m[1] + (q ? q + '&' : '?') + add.join('&') + (m[3] || ''));
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('a[href]'), fix);
+    ['mouseover', 'focusin', 'mousedown', 'click', 'auxclick', 'contextmenu', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (a) fix(a);
+      }, { capture: true, passive: true });
+    });
+  })();
+
+  var btn = document.querySelector('[data-menu-btn]'), sheet = document.querySelector('[data-sheet]'),
+      scrim = document.querySelector('[data-sheet-scrim]');
+  if (btn && sheet && scrim) {
+    var closeBtn = sheet.querySelector('[data-sheet-close]'), returnTo = null;
+    var focusables = function () {
+      return Array.prototype.slice.call(sheet.querySelectorAll('a[href], button:not([disabled])'));
+    };
+    var open = function () {
+      returnTo = document.activeElement;
+      sheet.hidden = false; scrim.hidden = false;
+      sheet.classList.remove('enter'); void sheet.offsetWidth; sheet.classList.add('enter');
+      btn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('sheet-open');
+      closeBtn.focus();
+    };
+    var close = function (restore) {
+      if (sheet.hidden) return;
+      sheet.hidden = true; scrim.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('sheet-open');
+      if (restore !== false) (returnTo && document.contains(returnTo) ? returnTo : btn).focus();
+    };
+    btn.addEventListener('click', open);
+    closeBtn.addEventListener('click', function () { close(); });
+    scrim.addEventListener('click', function () { close(); });
+    sheet.addEventListener('click', function (e) { if (e.target.closest('a[href]')) close(false); });
+    document.addEventListener('keydown', function (e) {
+      if (sheet.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.key === 'Tab') {
+        var f = focusables(), first = f[0], last = f[f.length - 1];
+        if (!sheet.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+        else if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+        else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+      }
+    }, true);
+    window.matchMedia('(max-width: 860px)').addEventListener('change', function (e) { if (!e.matches) close(false); });
+  }
+
+  var bar = document.querySelector('[data-monthbar]');
+  if (bar) {
+    var mq = window.matchMedia('(max-width: 860px)'), lastY = window.pageYOffset, ticking = false;
+    var update = function () {
+      ticking = false;
+      var y = window.pageYOffset;
+      if (!mq.matches || y < 80) bar.classList.remove('is-away');
+      else if (y > lastY + 6) bar.classList.add('is-away');
+      else if (y < lastY - 6) bar.classList.remove('is-away');
+      if (Math.abs(y - lastY) > 6 || y < 80) lastY = y;
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    /* keyboard focus moving into a hidden bar brings it back */
+    bar.addEventListener('focusin', function () { bar.classList.remove('is-away'); });
+  }
+})();
+</script>
+</body>
+</html>
